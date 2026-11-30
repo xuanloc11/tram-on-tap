@@ -1,0 +1,61 @@
+(function (root) {
+  'use strict';
+  function createStore({ storage, key = 'tram-on-tap-bookmarks-v1' } = {}) {
+    let data = Object.create(null), error = null;
+    try {
+      const saved = JSON.parse(storage?.getItem(key) || '{}');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        for (const [subject, ids] of Object.entries(saved)) {
+          if (Array.isArray(ids)) data[subject] = [...new Set(ids.filter(id => typeof id === 'string'))];
+        }
+      }
+    } catch (e) { error = e; }
+    const get = subject => [...(data[subject] || [])];
+    function persist() {
+      try {
+        if (!storage) throw new Error('Storage unavailable');
+        storage.setItem(key, JSON.stringify(data)); error = null;
+      } catch (e) { error = e; }
+    }
+    function exportData() {
+      return { version: 1, subjects: Object.fromEntries(Object.entries(data).map(([subject, ids]) => [subject, [...ids]])) };
+    }
+    function importData(payload, { merge = true } = {}) {
+      const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+      const validString = value => typeof value === 'string' && value.length > 0 && value.length <= 200 && value.trim() === value && !/[\u0000-\u001f\u007f]/.test(value);
+      if (typeof merge !== 'boolean' || !plain(payload) || Object.keys(payload).length !== 2 || payload.version !== 1 || !Object.hasOwn(payload, 'subjects') || !plain(payload.subjects)) throw new Error('Dữ liệu sổ câu cần nhớ không hợp lệ.');
+      const entries = Object.entries(payload.subjects);
+      let total = 0;
+      if (entries.length > 1000) throw new Error('Sổ câu cần nhớ vượt quá giới hạn 1000 môn.');
+      const next = merge ? Object.assign(Object.create(null), exportData().subjects) : Object.create(null);
+      for (const [subject, ids] of entries) {
+        if (!validString(subject) || !Array.isArray(ids) || ids.length > 10000 || !ids.every(validString) || new Set(ids).size !== ids.length) throw new Error('Mã môn hoặc danh sách câu cần nhớ không hợp lệ.');
+        total += ids.length;
+        if (total > 50000) throw new Error('Sổ câu cần nhớ vượt quá giới hạn 50000 câu.');
+        next[subject] = [...new Set([...(merge ? next[subject] || [] : []), ...ids])];
+      }
+      if (Object.keys(next).length > 1000 || Object.values(next).some(ids => ids.length > 10000) || Object.values(next).reduce((sum,ids) => sum+ids.length,0) > 50000) throw new Error('Sổ câu cần nhớ sau khi gộp vượt quá giới hạn.');
+      data = next;
+      persist();
+      return exportData();
+    }
+    function toggle(subject, id) {
+      if (typeof subject !== 'string' || typeof id !== 'string') return false;
+      const ids = new Set(get(subject));
+      const added = !ids.has(id);
+      if (added) ids.add(id); else ids.delete(id);
+      data[subject] = [...ids];
+      persist();
+      return added;
+    }
+    return { get, toggle, exportData, importData, get error() { return error; } };
+  }
+  function render({ bank, subject, esc, ids }) {
+    const selected = new Set(ids);
+    const questions = bank.filter(q => q.subjectId === subject.id && selected.has(q.id));
+    return `<section class="bookmark-page"><div class="page-heading"><div><div class="eyebrow">GIỮ LẠI ĐỂ NHỚ LÂU</div><h1 tabindex="-1">Sổ câu cần nhớ</h1><p class="page-sub">${esc(subject.name)} · ${questions.length} câu đã lưu.</p></div></div><p class="bookmark-note">Mở đáp án để tự kiểm tra kiến thức. Câu lưu hiển thị nội dung mới nhất trong ngân hàng; câu đã xóa sẽ không còn xuất hiện.</p><div class="bookmark-list">${questions.map(q => `<article class="review-card bookmark-card"><div class="review-meta"><span>CHƯƠNG ${esc(q.chapter)}</span><button class="btn secondary" data-action="bookmark-toggle" data-id="${esc(q.id)}" aria-label="Bỏ lưu câu: ${esc(q.question)}">Bỏ lưu</button></div><h2>${esc(q.question)}</h2><ol class="bookmark-options" type="A">${q.options.map(option => `<li>${esc(option)}</li>`).join('')}</ol><details><summary>Xem đáp án & giải thích</summary><div class="review-explanation"><strong>Đáp án ${'ABCD'[q.answer]} · ${esc(q.options[q.answer])}</strong><p>${esc(q.explanation || 'Chưa có giải thích cho câu này.')}</p>${q.source ? `<small>${esc(q.source)}</small>` : ''}</div></details></article>`).join('') || '<div class="empty-state"><h2>Chưa có câu nào được lưu</h2><p>Lưu những câu cần nhớ khi luyện tập hoặc xem kết quả để ôn lại tại đây.</p><a href="#chapters" class="btn primary">Bắt đầu luyện tập</a></div>'}</div></section>`;
+  }
+  const api = { createStore, render };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.StudyBookmarks = api;
+})(globalThis);

@@ -44,6 +44,10 @@ Tiến độ không đồng bộ giữa thiết bị hoặc giữa bản ngoại
 
 ## Gợi ý ôn tập
 
+**Tra cứu câu hỏi** hỗ trợ tìm có hoặc không dấu theo nội dung, lựa chọn, giải thích và nguồn; lọc chương và phân trang 25 câu. Đáp án được thu gọn để bạn tự suy nghĩ trước khi xem.
+
+**Sổ câu cần nhớ** lưu câu hỏi theo từng môn từ trang tra cứu hoặc khi làm bài. Dấu nhớ tồn tại sau khi tải lại trang trong cùng trình duyệt, hiển thị nội dung mới nhất và tự ẩn câu đã xóa. Dấu nhớ độc lập với đánh dấu tạm trong từng bài thi và chưa nằm trong JSON sao lưu thư viện.
+
 Phiên bản hiện tại: **v0.2.2**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Các số liệu dựa trên lịch sử còn lưu trong trình duyệt và nội dung câu hỏi hiện tại.
 
 **Luyện câu chưa gặp** trong trang luyện theo bài chọn riêng những câu chưa được trả lời trong lịch sử còn lưu. Câu bỏ trống vẫn được đề xuất; câu đã đổi nội dung hoặc đáp án được xem là nội dung mới. Mỗi lượt tối đa 12 câu theo chương.
