@@ -9,7 +9,7 @@
   const W07_APPLIED_KEY = 'tram-on-tap-w07-applied';
   let library = L.createDefault(seedBank, E.CHAPTERS), localMode = false, localRevision = null;
   L.mergeBugReportWeek7(library, week7Bank);
-  let bank = [], lookup = new Map();
+  let bank = [], lookup = new Map(), bankSubjectId = null;
   const app = document.getElementById('app');
   const dialog = document.getElementById('confirm-dialog');
   const KEY = 'tram-on-tap-v1';
@@ -17,7 +17,7 @@
   let bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
   let goals = globalThis.StudyGoals.createStore(bookmarkStorage);
   let editingGoal = false;
-  let explorerQuery = '', explorerChapter = '', explorerPage = 1;
+  let explorerQuery = '', explorerChapter = '', explorerPage = 1, explorerStatus = 'all', explorerSavedOnly = false;
   let reviewScheduleDay = new Date().toDateString();
   let progressBlocked = false, progressFailure = '', migrationPending = false, completionFailure = false;
   const icons = { grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z', book: 'M3 4h6a4 4 0 0 1 3 1 4 4 0 0 1 3-1h6v16h-6a4 4 0 0 0-3 1 4 4 0 0 0-3-1H3z M12 5v16', file: 'M14 2H5v20h14V7z M14 2v6h5 M8 12h8 M8 16h6', clock: 'M12 8v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0', arrow: 'M4 12h16 M14 6l6 6-6 6', check: 'M5 12l4 4L19 6', flag: 'M5 22V3 M5 3c5-4 9 4 14 0v10c-5 4-9-4-14 0', history: 'M3 3v6h6 M3 9a9 9 0 1 1 0 6 M12 7v6l4 2', leaf: 'M20 3c-13-2-18 7-13 12 5 5 14 0 13-12z M4 21L15 9', close: 'M6 6l12 12 M6 18L18 6', bolt: 'M13 2L4 14h7l-1 8 10-13h-7z' };
@@ -86,7 +86,13 @@
   function subject() { return library.subjects.find(s => s.id === state.subjectId) || library.subjects[0]; }
   function subjectExams() { return library.exams.filter(e => e.subjectId === subject().id); }
   function subjectHistory() { return state.history.filter(a => a.subjectId === subject().id); }
-  function syncBank() { state.subjectId = subject().id; bank = library.questions.filter(q => q.subjectId === state.subjectId); lookup = new Map(bank.map(q => [q.id, q])); }
+  function resetExplorerFilters() { explorerQuery = ''; explorerChapter = ''; explorerPage = 1; explorerStatus = 'all'; explorerSavedOnly = false; }
+  function syncBank() {
+    const nextId = subject().id;
+    if (bankSubjectId !== null && bankSubjectId !== nextId) resetExplorerFilters();
+    bankSubjectId = nextId; state.subjectId = nextId;
+    bank = library.questions.filter(q => q.subjectId === nextId); lookup = new Map(bank.map(q => [q.id, q]));
+  }
   syncBank();
   function toast(message) { const el = document.getElementById('toast'); el.textContent = message; el.classList.add('visible'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 4500); }
   function save() {
@@ -347,9 +353,19 @@
     const elapsed = Math.max(0, Math.floor(a.mode === 'today' ? a.today.elapsedMs / 1000 : ((a.finishedAt || Date.now())-a.startedAt)/1000));
     shell(`${heading('MỖI LẦN LÀM LÀ MỘT LẦN HỌC', 'Bạn đã hoàn thành bài làm.', esc(a.label)+(a.reason === 'timeout' ? ' · Tự động nộp khi hết giờ' : ' · Cảm ơn bạn đã dành thời gian luyện tập.'))}<section class="result-overview"><div class="score-circle"><strong>${g.score.toFixed(1)}</strong><span>ĐIỂM / 10</span></div><div class="result-message"><span class="eyebrow">${g.score >= 8 ? 'GIỮ VỮNG PHONG ĐỘ' : g.score >= 5 ? 'BẠN ĐANG TIẾN BỘ' : 'CỨ TỪNG BƯỚC MỘT'}</span><h2>${g.score >= 8 ? 'Một lượt luyện rất chắc tay.' : g.score >= 5 ? 'Thêm một chút ôn, thêm nhiều tự tin.' : 'Đã biết chỗ cần ôn. Mình tiếp tục nhé.'}</h2><p><b>${g.correct}</b> câu đúng <span>·</span> <b>${g.rows.length-g.correct-g.unanswered}</b> câu sai <span>·</span> <b>${g.unanswered}</b> chưa trả lời <span>·</span> ${Math.floor(elapsed/60)} phút ${elapsed%60} giây</p><div class="result-actions">${btn('retry', 'Luyện một lượt khác '+icon('arrow'))}<a href="#history" class="btn secondary">Xem lịch sử</a></div></div></section><section class="chapter-results">${g.chapters.map(c => `<div><span>Bài ${c.id} · ${esc(c.short || c.title)}</span><strong>${c.correct}<small>/${c.total} đúng</small></strong><div class="track"><i style="width:${c.correct/c.total*100}%"></i></div></div>`).join('')}</section><div class="section-heading review-heading"><div><h2>Xem lại để nhớ lâu hơn</h2><p>Mỗi câu đúng tính 10/${g.rows.length} điểm; câu sai hoặc bỏ trống không có điểm.</p></div><div class="filter-group" aria-label="Lọc câu xem lại">${[['all','Tất cả ('+g.rows.length+')'],['wrong','Sai & bỏ trống ('+(g.rows.length-g.correct)+')'],['flags','Đánh dấu ('+a.flags.length+')']].map(([value,label]) => `<button data-action="filter" data-filter="${value}" class="${reviewFilter===value ? 'active' : ''}" aria-pressed="${reviewFilter===value}">${label}</button>`).join('')}</div></div><div class="review-list">${filtered.length ? filtered.map(q => `<article class="review-card"><div class="review-meta"><span>BÀI ${q.chapter} <span>·</span> CÂU ${g.rows.findIndex(x => x.id === q.id)+1}</span><span class="result-badge ${q.correct ? 'right' : 'wrong'}">${q.correct ? '✓ Đúng' : q.selected === undefined ? '— Chưa trả lời' : '✕ Sai'}</span></div><h3>${esc(q.question)}</h3><div class="review-options">${q.order.map((original,i) => `<div class="review-option ${original === q.answer ? 'right' : q.selected === original ? 'wrong' : ''}"><b>${'ABCD'[i]}.</b><span>${esc(q.options[original])}</span><small>${original === q.answer ? '✓ Đáp án đúng' : original === q.selected ? '✕ Bạn đã chọn' : ''}</small></div>`).join('')}</div><div class="review-explanation"><strong>Vì sao?</strong><p>${esc(q.explanation)}</p><small>${esc(q.source)}</small></div></article>`).join('') : '<div class="empty-state compact"><h3>Không có câu nào trong nhóm này.</h3><p>Bạn có thể chuyển sang Tất cả để xem lại bài làm.</p></div>'}</div>`, 'history');
   }
+  function refreshExplorerBookmarks(questionId) {
+    const draft = new FormData(document.getElementById('explorer-form'));
+    const open = [...document.querySelectorAll('[data-question-id]')].filter(el => el.querySelector('details')?.open).map(el => el.dataset.questionId);
+    render();
+    explorerPage = Number(document.querySelector('.explorer-result-status').dataset.currentPage);
+    for (const [name, value] of draft) { const input = document.getElementById('explorer-form').elements.namedItem(name); if (input) input.value = value; }
+    for (const card of document.querySelectorAll('[data-question-id]')) if (open.includes(card.dataset.questionId)) card.querySelector('details').open = true;
+    const button = [...document.querySelectorAll('[data-action="bookmark-toggle"]')].find(el => el.dataset.id === questionId);
+    (button || document.querySelector('.explorer-result-status'))?.focus({ preventScroll: true });
+  }
   function render() {
     if (route === 'today') { today(); showProgressWarning(); tick(); return; }
-    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
+    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
     showProgressWarning(); tick();
   }
   function showProgressWarning() {
@@ -366,8 +382,9 @@
     else if (action === 'today-again') { if (review?.subjectId) selectSubject(review.subjectId); location.hash = 'today'; }
     else if (action === 'goal-edit') { editingGoal = !editingGoal; home(); document.querySelector('#goal-form input')?.focus(); }
     else if (action === 'bookmarks-export') { const blob = new Blob([JSON.stringify(bookmarks.exportData(), null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'tram-on-tap-bookmarks.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    else if (action === 'explorer-reset') { resetExplorerFilters(); render(); document.querySelector('#explorer-form input')?.focus(); }
     else if (action === 'explorer-page') { explorerPage = Number(target.dataset.page) || 1; render(); document.querySelector('h1')?.focus(); }
-    else if (action === 'bookmark-toggle') { const q = bank.find(q => q.id === target.dataset.id); if (!q) return; const added = bookmarks.toggle(subject().id, q.id); if (route === 'bookmarks') render(); else { target.setAttribute('aria-pressed', String(added)); target.textContent = added ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'; } toast(bookmarks.error ? 'Chưa lưu được vào trình duyệt. Dấu nhớ chỉ giữ trong phiên này.' : added ? 'Đã thêm vào sổ câu cần nhớ.' : 'Đã bỏ khỏi sổ câu cần nhớ.'); }
+    else if (action === 'bookmark-toggle') { const q = bank.find(q => q.id === target.dataset.id); if (!q) return; const added = bookmarks.toggle(subject().id, q.id); if (route === 'bookmarks') render(); else if (route === 'explorer') refreshExplorerBookmarks(q.id); else { target.setAttribute('aria-pressed', String(added)); target.textContent = added ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'; } toast(bookmarks.error ? 'Chưa lưu được vào trình duyệt. Dấu nhớ chỉ giữ trong phiên này.' : added ? 'Đã thêm vào sổ câu cần nhớ.' : 'Đã bỏ khỏi sổ câu cần nhớ.'); }
     else if (action === 'random') start({ seed: crypto.getRandomValues(new Uint32Array(1))[0], label: 'Đề ngẫu nhiên', previousIds: subjectHistory().find(x => x.mode === 'exam')?.questions.map(q => q.id) || [] });
     else if (action === 'preset') { const config = library.exams.find(e => e.id === target.dataset.id); if (config) start({ config, examId: config.id, seed: config.presetNumber ? config.seed : crypto.getRandomValues(new Uint32Array(1))[0], presetNumber: config.presetNumber, label: config.name }); }
     else if (action === 'scheduled' || action === 'bookmarks-practice') {
@@ -396,7 +413,7 @@
       if (action === 'submit') { const left = a.questions.length-Object.keys(a.answers).length; confirm(a.mode === 'today' ? 'Hoàn thành lượt Hôm nay?' : 'Nộp bài làm?', left ? `Bạn còn ${left} câu chưa trả lời. Câu bỏ trống không được tính điểm. Bạn vẫn có thể quay lại làm tiếp.` : 'Bạn đã trả lời tất cả câu hỏi. Hoàn thành để xem điểm, đáp án và giải thích.', () => finish(), a.mode === 'today' ? 'Hoàn thành & xem kết quả' : 'Nộp bài & xem kết quả'); }
     }
   });
-  app.addEventListener('submit', event => { if (event.target.id === 'goal-form') { event.preventDefault(); const form = new FormData(event.target); try { goals.setGoal(subject().id, { questions: Number(form.get('questions')), minutes: Number(form.get('minutes')) }); editingGoal = false; home(); toast(goals.error ? 'Mục tiêu chỉ được giữ trong phiên này.' : 'Đã lưu mục tiêu học tập.'); } catch (error) { toast(error.message); } return; } if (event.target.id !== 'explorer-form') return; event.preventDefault(); const form = new FormData(event.target); explorerPage = 1; explorerQuery = String(form.get('query') || '').trim(); explorerChapter = String(form.get('chapter') || ''); render(); document.querySelector('h1')?.focus({ preventScroll: true }); });
+  app.addEventListener('submit', event => { if (event.target.id === 'goal-form') { event.preventDefault(); const form = new FormData(event.target); try { goals.setGoal(subject().id, { questions: Number(form.get('questions')), minutes: Number(form.get('minutes')) }); editingGoal = false; home(); toast(goals.error ? 'Mục tiêu chỉ được giữ trong phiên này.' : 'Đã lưu mục tiêu học tập.'); } catch (error) { toast(error.message); } return; } if (event.target.id !== 'explorer-form') return; event.preventDefault(); const form = new FormData(event.target); explorerPage = 1; explorerQuery = String(form.get('query') || '').trim(); explorerChapter = String(form.get('chapter') || ''); explorerStatus = String(form.get('learningStatus') || 'all'); explorerSavedOnly = form.get('savedOnly') === 'saved'; render(); document.querySelector('h1')?.focus({ preventScroll: true }); });
   app.addEventListener('submit', event => {
     if (event.target.id !== 'today-form') return;
     event.preventDefault();
@@ -414,7 +431,7 @@
       return;
     }
     if (event.target.id === 'bookmarks-import') { const file = event.target.files?.[0]; if (!file) return; try { if (file.size > 2 * 1024 * 1024) throw new Error('Tệp tối đa 2 MB.'); const payload = JSON.parse(await file.text()); bookmarks.importData(payload); render(); toast(bookmarks.error ? 'Đã nhập trong phiên này nhưng chưa lưu được vào trình duyệt.' : 'Đã gộp sổ câu cần nhớ.'); } catch (error) { toast(error.message || 'Tệp không hợp lệ.'); } finally { event.target.value = ''; } return; }
-    if (event.target.id === 'subject-select') { selectSubject(event.target.value); explorerChapter = ''; explorerQuery = ''; explorerPage = 1; review = null; if (route === 'exam' || route === 'result') { location.hash = 'home'; } else render(); return; }
+    if (event.target.id === 'subject-select') { selectSubject(event.target.value); review = null; if (route === 'exam' || route === 'result') { location.hash = 'home'; } else render(); return; }
     if (!event.target.matches('input[name="answer"]')) return;
     const a = state.active; if (!a || a.status !== 'active') return;
     if (a.mode === 'today' && a.today.paused) return;

@@ -13,7 +13,7 @@ const { chromium } = require('./browser-runtime.cjs');
   const first=await page.locator('.review-card h3').first().innerText();
   await page.locator('[data-action="explorer-page"][data-page="2"]').click();
   assert.notEqual(await page.locator('.review-card h3').first().innerText(),first);
-  await page.locator('[name="query"]').fill(first); await page.locator('#explorer-form button').click();
+  await page.locator('[name="query"]').fill(first); await page.locator('#explorer-form button[type="submit"]').click();
   assert.equal(await page.locator('.review-card').count(),1);
   await page.locator('details summary').click(); assert(await page.locator('details').evaluate(el=>el.open));
   const id=await page.locator('[data-action="bookmark-toggle"]').getAttribute('data-id');
@@ -30,7 +30,7 @@ const { chromium } = require('./browser-runtime.cjs');
   await page.locator('#bookmarks-import').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   assert.equal(await page.locator('.bookmark-card').count(),1,'Invalid import preserves bookmarks');
   await page.goto(url+'#explorer'); await page.locator('[name="query"]').fill('');
-  await page.locator('[name="chapter"]').selectOption('1'); await page.locator('#explorer-form button').click();
+  await page.locator('[name="chapter"]').selectOption('1'); await page.locator('#explorer-form button[type="submit"]').click();
   for(const text of await page.locator('.review-meta>span').allTextContents()) assert.equal(text,'CHƯƠNG 1');
   for(const width of [320,390,768,1440]) {await page.setViewportSize({width,height:1000}); assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'explorer overflow '+width);}
   await page.goto(url+'#chapters'); await page.locator('[data-action="practice"]').first().click(); await page.locator('#question-title').waitFor();
