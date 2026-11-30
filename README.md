@@ -54,6 +54,8 @@ Trong lượt Hôm nay, có thể đổi đáp án, đánh dấu và chuyển c�
 
 **Mục tiêu hôm nay** trên trang chủ cho phép đặt số câu và số phút theo từng môn. Tiến độ tính từ bài đã nộp trong ngày theo giờ trình duyệt; thời gian làm bài bao gồm lúc rời trang. Mục tiêu lưu trong trình duyệt hiện tại.
 
+**Kế hoạch trước ngày thi** dùng ngày kiểm tra của môn, tiến độ bền vững và lịch ôn để đếm câu đến hạn trước ngày thi cùng câu chưa từng gặp, sau đó chia thành nhịp ôn trung bình mỗi ngày. Trang chủ có lối tắt đến kế hoạch; trang riêng phân rã số liệu theo chương và liên kết đến Hôm nay, Lịch ôn tập và Tiến độ. Ước lượng tính mỗi câu một lần, chưa dự đoán các lần ôn lặp có thể phát sinh sau đó; nếu chưa đặt ngày kiểm tra, trang hướng dẫn cập nhật trong Môn học & chương.
+
 Trong **Sổ câu cần nhớ**, bạn có thể xuất JSON và nhập lại để gộp dấu nhớ. Tệp chỉ chứa mã môn/câu hỏi, cần thư viện tương ứng để hiển thị nội dung; nhập sai định dạng không thay thế dữ liệu hiện có.
 
 **Tra cứu câu hỏi** hỗ trợ tìm có hoặc không dấu theo nội dung, lựa chọn, giải thích và nguồn; lọc chương và phân trang 25 câu. Đáp án được thu gọn để bạn tự suy nghĩ trước khi xem.
@@ -88,6 +90,6 @@ Trong **Luyện theo bài**, mục **Ôn câu sai & bỏ trống** tạo lượt
 
 ## Kiểm tra
 
-`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, luyện câu đã lưu, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs` và `node explorer-practice-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
+`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs` và `node explorer-practice-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
 
 Các kiểm tra gồm phân bổ câu theo chương, thời lượng tùy chỉnh, lịch sử không đổi sau khi sửa đáp án, nhập/xuất JSON, dữ liệu nhập sai, chống ghi đè giữa hai cửa sổ, tải/xóa tệp, bảo toàn dữ liệu lỗi và bố cục 320–1440px.

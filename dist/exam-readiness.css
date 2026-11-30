@@ -1,0 +1,248 @@
+.exam-readiness-home,
+.exam-readiness-overview,
+.exam-readiness-date,
+.exam-readiness-date-message,
+.exam-readiness-metrics > article,
+.exam-readiness-chapter {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.exam-readiness-home {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  margin: 0 0 1.5rem;
+}
+
+.exam-readiness-home h2 {
+  margin: 0 0 .35rem;
+}
+
+.exam-readiness-home p,
+.exam-readiness-date-message p,
+.exam-readiness-chapter > p,
+.exam-readiness-note {
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.exam-readiness-home .eyebrow {
+  margin-bottom: .25rem;
+}
+
+.exam-readiness-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+}
+
+.exam-readiness-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.1rem;
+  background: #f3f6ec;
+}
+
+.exam-readiness-date .eyebrow {
+  margin-bottom: .5rem;
+}
+
+.exam-readiness-date time,
+.exam-readiness-no-date {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.exam-readiness-date-message {
+  padding: 1.1rem;
+}
+
+.exam-readiness-date-message strong {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: 1.05rem;
+}
+
+.exam-readiness-date-message .btn {
+  margin-top: 1rem;
+}
+
+.exam-readiness-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+
+.exam-readiness-metrics > article {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: 1rem;
+}
+
+.exam-readiness-metrics strong {
+  font-size: 1.35rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.exam-readiness-metrics span {
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.exam-readiness-metrics small {
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.exam-readiness-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1.75rem;
+}
+
+.exam-readiness-actions .btn {
+  flex: 1 1 12rem;
+  white-space: normal;
+  text-align: center;
+}
+
+.exam-readiness-chapters {
+  margin-bottom: 1rem;
+}
+
+.exam-readiness-chapter-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.exam-readiness-chapter {
+  padding: 1rem;
+}
+
+.exam-readiness-chapter-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .8rem;
+}
+
+.exam-readiness-chapter-heading h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.exam-readiness-chapter-heading .pill {
+  flex-shrink: 0;
+}
+
+.exam-readiness-chapter progress {
+  display: block;
+  width: 100%;
+  height: .6rem;
+  margin-bottom: .9rem;
+  accent-color: var(--green);
+}
+
+.exam-readiness-chapter-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem .8rem;
+  margin-bottom: .75rem;
+}
+
+.exam-readiness-chapter-stats span {
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.exam-readiness-chapter-stats b {
+  color: var(--ink);
+}
+
+.exam-readiness-chapter > p,
+.exam-readiness-note {
+  font-size: .8rem;
+}
+
+.exam-readiness-note {
+  max-width: 72ch;
+  margin-top: 1rem;
+}
+
+.exam-readiness-page .page-heading {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.exam-readiness-page .page-heading > div:first-child {
+  min-width: 0;
+}
+
+.exam-readiness-page .page-heading .btn {
+  max-width: 100%;
+}
+
+@media (min-width: 40.625rem) {
+  .exam-readiness-page .page-heading {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .exam-readiness-home {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .exam-readiness-home > div {
+    min-width: 0;
+  }
+
+  .exam-readiness-home .btn {
+    flex-shrink: 0;
+  }
+
+  .exam-readiness-overview {
+    grid-template-columns: minmax(13rem, .85fr) minmax(0, 1.5fr);
+    padding: 1.25rem;
+  }
+
+  .exam-readiness-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .exam-readiness-metrics > article,
+  .exam-readiness-date,
+  .exam-readiness-date-message,
+  .exam-readiness-chapter {
+    padding: 1.25rem;
+  }
+}
+
+@media (min-width: 53.125rem) {
+  .exam-readiness-chapter-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

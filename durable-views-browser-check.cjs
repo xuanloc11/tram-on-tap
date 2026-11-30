@@ -11,7 +11,7 @@ const NOW = new Date(2026,10,30,12).getTime(), DAY = n => new Date(2026,10,30+n)
 const KEY = 'tram-on-tap-v1', LIB = 'tram-on-tap-library-v2';
 function fixture() {
   const injection = '<img src=x onerror="window.__injected=1">';
-  const subject = {id:'durable',name:'Môn '+injection,chapters:[{id:1,title:'Chương '+injection},{id:2,title:'Chương hai'}]};
+  const subject = {id:'durable',name:'Môn '+injection,examDate:'2026-12-03',chapters:[{id:1,title:'Chương '+injection},{id:2,title:'Chương hai'}]};
   const other = {id:'other',name:'Môn khác',chapters:[{id:1,title:'Một'}]};
   const questions=Array.from({length:8},(_,i)=>({id:'dq'+i,subjectId:subject.id,chapter:i===7?2:1,question:'Câu '+i+' '+injection,options:['A '+injection,'B','C','D'],answer:0,explanation:'Giải thích',source:'Thử nghiệm'}));
   const library={version:2,subjects:[subject,other],questions:[...questions,{...questions[0],id:'other-q',subjectId:'other'}],exams:[]};
@@ -68,6 +68,15 @@ async function main(){
         await seed();
         assert.deepEqual(await metrics(),['4/8','3','40%','50']);
         assert.equal(await page.locator('.progress-page img').count(),0);
+        await go('readiness','.exam-readiness-page');
+        assert.equal(await page.locator('.exam-readiness-date time').getAttribute('datetime'),'2026-12-03');
+        assert.match(await page.locator('.exam-readiness-date-message').innerText(),/Còn 3 ngày/);
+        assert.equal(await page.locator('.exam-readiness-metrics article').count(),4);
+        assert.equal(await page.locator('.exam-readiness-chapter-list article').count(),2);
+        assert.equal(await page.locator('.exam-readiness-page img').count(),0,'subject and chapter injection must remain escaped');
+        await go('home','.exam-readiness-home');
+        assert.match(await page.locator('.exam-readiness-home').innerText(),/Kế hoạch trước ngày thi/);
+        await go('progress','.progress-page');
         const durableBytes=JSON.stringify((await state()).learning);
         await page.reload();await page.locator('.progress-page').waitFor();assert.deepEqual(await metrics(),['4/8','3','40%','50']);
         // The visible count and actual practice pool must match, including an answered-then-blank question.
@@ -93,6 +102,7 @@ async function main(){
         await go('home','.study-plan');assert.match(await page.locator('.study-plan').innerText(),/3 câu sai hoặc bỏ trống/);
         await go('chapters','.chapter-list');assert.match(await page.locator('.chapter-progress').first().innerText(),/40%/);
         await page.locator('#subject-select').selectOption('other');await page.locator('.chapter-list').waitFor();assert.match(await page.locator('.chapter-progress').first().innerText(),/Chưa luyện/);
+        await go('readiness','.exam-readiness-page');assert.equal(await page.locator('.exam-readiness-no-date').innerText(),'Chưa đặt ngày');
         await go('progress','.progress-page');assert.deepEqual((await metrics()).slice(0,3),['0/1','0','—']);
         await seed();
         const edited=structuredClone(f.library);edited.questions[0].question+=' mới';
@@ -116,7 +126,7 @@ async function main(){
         await page.waitForFunction(()=>document.querySelector('.review-forecast-days time')?.dateTime==='2026-12-01');
         assert.equal(await page.locator('.review-forecast-days strong').first().innerText(),'5 câu');
         await seed();
-        for(const route of ['progress','chapters','home','review']){
+        for(const route of ['progress','chapters','home','review','readiness']){
           await go(route,'main h1');
           for(const width of [320,375,414,768,1024,1280,1440]){
             await page.setViewportSize({width,height:1000});await noOverflow(mode+' '+route+' '+width);
