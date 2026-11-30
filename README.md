@@ -44,6 +44,10 @@ Tiến độ không đồng bộ giữa thiết bị hoặc giữa bản ngoại
 
 ## Gợi ý ôn tập
 
+**Mục tiêu hôm nay** trên trang chủ cho phép đặt số câu và số phút theo từng môn. Tiến độ tính từ bài đã nộp trong ngày theo giờ trình duyệt; thời gian làm bài bao gồm lúc rời trang. Mục tiêu lưu trong trình duyệt hiện tại.
+
+Trong **Sổ câu cần nhớ**, bạn có thể xuất JSON và nhập lại để gộp dấu nhớ. Tệp chỉ chứa mã môn/câu hỏi, cần thư viện tương ứng để hiển thị nội dung; nhập sai định dạng không thay thế dữ liệu hiện có.
+
 **Tra cứu câu hỏi** hỗ trợ tìm có hoặc không dấu theo nội dung, lựa chọn, giải thích và nguồn; lọc chương và phân trang 25 câu. Đáp án được thu gọn để bạn tự suy nghĩ trước khi xem.
 
 **Sổ câu cần nhớ** lưu câu hỏi theo từng môn từ trang tra cứu hoặc khi làm bài. Dấu nhớ tồn tại sau khi tải lại trang trong cùng trình duyệt, hiển thị nội dung mới nhất và tự ẩn câu đã xóa. Dấu nhớ độc lập với đánh dấu tạm trong từng bài thi và chưa nằm trong JSON sao lưu thư viện.
