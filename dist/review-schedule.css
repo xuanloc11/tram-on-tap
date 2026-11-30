@@ -1,0 +1,233 @@
+.review-schedule-page,
+.review-schedule-summary {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.review-schedule-heading > div,
+.review-schedule-section-heading > div,
+.review-schedule-summary-content {
+  min-width: 0;
+}
+
+.review-schedule-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.review-schedule-metrics > div,
+.review-schedule-chapter,
+.review-schedule-status,
+.review-schedule-summary {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.review-schedule-metrics dt,
+.review-schedule-chapter p,
+.review-schedule-status p,
+.review-schedule-section-heading p,
+.review-schedule-guidance p,
+.review-schedule-summary p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.review-schedule-metrics dd {
+  margin: .5rem 0 0;
+  color: var(--green);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-schedule-status {
+  margin-bottom: 1.5rem;
+  background: var(--bg);
+}
+
+.review-schedule-status h2,
+.review-schedule-summary h2,
+.review-schedule-chapter h3 {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.review-schedule-status p {
+  max-width: 65ch;
+  margin-top: .5rem;
+}
+
+.review-schedule-status .btn {
+  margin-top: 1rem;
+}
+
+.review-schedule-section-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.review-schedule-section-heading p {
+  max-width: 65ch;
+  margin-top: .5rem;
+}
+
+.review-schedule-chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.review-schedule-chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.review-schedule-chapter-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin: 1rem 0 .5rem;
+}
+
+.review-schedule-chapter-counts span {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.review-schedule-chapter-counts strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-schedule-next {
+  margin-bottom: 1rem;
+}
+
+.review-schedule-chapter > .btn {
+  margin-top: auto;
+}
+
+.review-schedule-page .btn,
+.review-schedule-summary .btn {
+  min-height: 44px;
+  max-width: 100%;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.review-schedule-page .btn:focus-visible,
+.review-schedule-summary .btn:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+
+.review-schedule-page .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.review-schedule-guidance {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.review-schedule-guidance h2 {
+  font-size: 14px;
+}
+
+.review-schedule-guidance p {
+  max-width: 65ch;
+  margin-top: .5rem;
+}
+
+.review-schedule-page .review-schedule-empty {
+  padding: 1.5rem 1rem;
+}
+
+.review-schedule-empty p {
+  max-width: 65ch;
+  margin: .5rem auto 1rem;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.review-schedule-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.review-schedule-summary .review-schedule-summary-count {
+  margin-top: .5rem;
+  color: var(--ink);
+}
+
+.review-schedule-summary-count strong {
+  color: var(--green);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-schedule-summary-note {
+  margin-top: .5rem;
+}
+
+@media (min-width: 651px) {
+  .review-schedule-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .review-schedule-metrics > div,
+  .review-schedule-chapter,
+  .review-schedule-status {
+    padding: 1.5rem;
+  }
+
+  .review-schedule-section-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .review-schedule-page .btn,
+  .review-schedule-summary .btn {
+    width: auto;
+  }
+
+  .review-schedule-summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .review-schedule-summary-content {
+    flex: 1;
+  }
+
+  .review-schedule-summary > .btn {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 851px) {
+  .review-schedule-chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

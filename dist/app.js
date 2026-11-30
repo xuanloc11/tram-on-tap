@@ -1,6 +1,7 @@
 (async () => {
   'use strict';
   const E = globalThis.QuizEngine;
+  const Learning = globalThis.StudyLearningState, Today = globalThis.StudyTodaySession;
   const seedBank = [...(globalThis.QUESTION_PART_12 || []), ...(globalThis.QUESTION_PART_3 || []), ...(globalThis.QUESTION_PART_45 || [])];
   const week7Bank = globalThis.QUESTION_PART_7 || [];
   const L = globalThis.StudyLibrary;
@@ -13,10 +14,12 @@
   const dialog = document.getElementById('confirm-dialog');
   const KEY = 'tram-on-tap-v1';
   let bookmarkStorage; try { bookmarkStorage = localStorage; } catch {} 
-  const bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
-  const goals = globalThis.StudyGoals.createStore(bookmarkStorage);
+  let bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
+  let goals = globalThis.StudyGoals.createStore(bookmarkStorage);
   let editingGoal = false;
   let explorerQuery = '', explorerChapter = '', explorerPage = 1;
+  let reviewScheduleDay = new Date().toDateString();
+  let progressBlocked = false, progressFailure = '', migrationPending = false, completionFailure = false;
   const icons = { grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z', book: 'M3 4h6a4 4 0 0 1 3 1 4 4 0 0 1 3-1h6v16h-6a4 4 0 0 0-3 1 4 4 0 0 0-3-1H3z M12 5v16', file: 'M14 2H5v20h14V7z M14 2v6h5 M8 12h8 M8 16h6', clock: 'M12 8v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0', arrow: 'M4 12h16 M14 6l6 6-6 6', check: 'M5 12l4 4L19 6', flag: 'M5 22V3 M5 3c5-4 9 4 14 0v10c-5 4-9-4-14 0', history: 'M3 3v6h6 M3 9a9 9 0 1 1 0 6 M12 7v6l4 2', leaf: 'M20 3c-13-2-18 7-13 12 5 5 14 0 13-12z M4 21L15 9', close: 'M6 6l12 12 M6 18L18 6', bolt: 'M13 2L4 14h7l-1 8 10-13h-7z' };
   const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name] || icons.book}"/></svg>`;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,16 +61,40 @@
     }
   }
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved) { state.active = E.upgradeAttempt(saved.active, seedBank); state.history = Array.isArray(saved.history) ? saved.history.map(a => E.upgradeAttempt(a, seedBank)).filter(a => a && a.status === 'done').slice(0, 50) : []; state.reviewId = typeof saved.reviewId === 'string' ? saved.reviewId : null; state.subjectId = library.subjects.some(s => s.id === saved.subjectId) ? saved.subjectId : library.subjects[0].id; }
-  } catch { storageWarning = true; }
+    const raw = localStorage.getItem(KEY), saved = raw === null ? null : JSON.parse(raw);
+    let migrationHistory = [];
+    if (raw !== null) {
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved) || !Array.isArray(saved.history)) throw new Error('Dữ liệu tiến độ không đọc được.');
+      migrationHistory = saved.history.map(a => E.upgradeAttempt(a, seedBank)).filter(a => a && a.status === 'done');
+      state = { ...state, ...saved, active: E.upgradeAttempt(saved.active, seedBank), history: migrationHistory.slice(0, 50), reviewId: typeof saved.reviewId === 'string' ? saved.reviewId : null, subjectId: library.subjects.some(s => s.id === saved.subjectId) ? saved.subjectId : library.subjects[0].id };
+      if (saved.active && !state.active) throw new Error('Bài đang làm không đọc được.');
+    }
+    if (Object.hasOwn(state, 'learning')) state.learning = Learning.validate(state.learning);
+    else { state.learning = Learning.migrate(migrationHistory, seedBank); migrationPending = raw !== null; }
+  } catch (error) {
+    storageWarning = true; progressBlocked = true;
+    progressFailure = 'Không đọc được tiến độ đã lưu. Dữ liệu cũ được giữ nguyên; hãy khôi phục bản sao tiến độ hợp lệ trước khi lưu tiếp.';
+    state.learning = Learning.empty();
+  }
+  if (!state.learning) state.learning = Learning.empty();
+  const savedSettings = state.todaySettings;
+  state.todaySettings = {};
+  if (savedSettings && typeof savedSettings === 'object' && !Array.isArray(savedSettings)) for (const [id, settings] of Object.entries(savedSettings)) {
+    if (['__proto__', 'prototype', 'constructor'].includes(id)) continue;
+    try { state.todaySettings[id] = Today.validateSettings(settings); } catch { storageWarning = true; }
+  }
   function subject() { return library.subjects.find(s => s.id === state.subjectId) || library.subjects[0]; }
   function subjectExams() { return library.exams.filter(e => e.subjectId === subject().id); }
   function subjectHistory() { return state.history.filter(a => a.subjectId === subject().id); }
   function syncBank() { state.subjectId = subject().id; bank = library.questions.filter(q => q.subjectId === state.subjectId); lookup = new Map(bank.map(q => [q.id, q])); }
   syncBank();
   function toast(message) { const el = document.getElementById('toast'); el.textContent = message; el.classList.add('visible'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 4500); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { if (!storageWarning) toast('Trình duyệt không lưu được tiến độ. Hãy giữ trang mở khi làm bài.'); storageWarning = true; } }
+  function save() {
+    if (progressBlocked) { toast(progressFailure); return false; }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); migrationPending = false; return true; }
+    catch { toast('Trình duyệt không lưu được tiến độ. Dữ liệu cũ được giữ nguyên. Hãy giữ trang mở và thử lưu lại.'); storageWarning = true; return false; }
+  }
+  if (migrationPending) save();
   async function saveLibrary(next) {
     L.validate(next);
     if (localMode) { const response = await fetch('/api/library', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ library: next, expectedRevision: localRevision }) }); if (!response.ok) { let message = 'Không lưu được dữ liệu. Máy chủ có thể đã dừng.'; try { message = (await response.json()).error || message; } catch {} throw new Error(message); } localRevision = (await response.json()).revision; }
@@ -75,6 +102,16 @@
     library = L.clone(next); syncBank(); save();
   }
   function selectSubject(id) { if (!library.subjects.some(s => s.id === id)) return; state.subjectId = id; syncBank(); save(); }
+  function exportProgress() { if (progressBlocked) throw new Error(progressFailure); return globalThis.StudyProgressBackup.create({ history: state.history, learning: state.learning, goals: goals.exportData(), bookmarks: bookmarks.exportData() }, seedBank); }
+  function validateProgress(payload) { return globalThis.StudyProgressBackup.validate(payload, seedBank); }
+  function restoreProgress(payload) {
+    const next = globalThis.StudyProgressBackup.restore(payload, { storage: bookmarkStorage, state, legacyBank: seedBank });
+    state = next;
+    progressBlocked = false; progressFailure = ''; completionFailure = false;
+    bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
+    goals = globalThis.StudyGoals.createStore(bookmarkStorage);
+    review = null; reviewFilter = 'all'; editingGoal = false;
+  }
   function confirm(title, copy, action, label) { document.getElementById('dialog-title').textContent = title; document.getElementById('dialog-copy').textContent = copy; dialog.querySelector('[value="submit"]').textContent = label; confirmAction = action; dialog.returnValue = ''; dialog.showModal(); }
   dialog.addEventListener('close', () => { const action = confirmAction; confirmAction = null; if (dialog.returnValue === 'submit' && action) action(); });
   function summary() {
@@ -83,13 +120,23 @@
   }
   function chapterStats(id) { const rows = subjectHistory().flatMap(a => E.grade(a, bank).rows).filter(q => q.chapter === id); return { count: rows.length, percent: rows.length ? Math.round(rows.filter(q => q.correct).length / rows.length * 100) : 0 }; }
   function shell(content, selected = route) {
-    const navs = [['home', 'grid', 'Góc học tập'], ['exams', 'file', 'Kho đề thi thử'], ['chapters', 'book', 'Luyện theo bài'], ['explorer', 'book', 'Tra cứu câu hỏi'], ['bookmarks', 'flag', 'Sổ câu cần nhớ'], ['progress', 'grid', 'Tiến độ ôn tập'], ['history', 'history', 'Lịch sử làm bài'], ['sources', 'leaf', 'Phạm vi ôn tập']];
+    const navs = [['home', 'grid', 'Góc học tập'], ['today', 'bolt', 'Hôm nay'], ['exams', 'file', 'Kho đề thi thử'], ['chapters', 'book', 'Luyện theo bài'], ['review', 'clock', 'Lịch ôn tập'], ['explorer', 'book', 'Tra cứu câu hỏi'], ['bookmarks', 'flag', 'Sổ câu cần nhớ'], ['progress', 'grid', 'Tiến độ ôn tập'], ['history', 'history', 'Lịch sử làm bài'], ['sources', 'leaf', 'Phạm vi ôn tập']];
     const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục']];
     const nav = items => items.map(([id,i,label]) => `<a href="#${id}" class="nav-item ${selected === id ? 'active' : ''}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'exams' ? `<span class="nav-count">${subjectExams().length}</span>` : ''}</a>`).join('');
     app.innerHTML = `<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${localMode ? 'Dữ liệu lưu trên máy chủ local' : 'Dữ liệu lưu trong trình duyệt'}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.2.2 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer></div>`;
   }
   function heading(kicker, title, sub, aside = '') { return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1 tabindex="-1">${title}</h1><p class="page-sub">${sub}</p></div>${aside}</div>`; }
+  function todaySettings() { return Today.validateSettings(state.todaySettings[subject().id] || Today.DEFAULT_SETTINGS); }
+  function todayHome() {
+    const settings = todaySettings(), active = state.active?.status === 'active' && state.active.mode === 'today';
+    return `<section class="today-home"><div><span class="eyebrow">MỖI NGÀY MỘT CHÚT</span><h2>Một lượt học cho hôm nay.</h2><p>${active ? 'Tiếp tục lượt học đã lưu, hoặc chuẩn bị lượt tiếp theo.' : `Dành ${settings.durationMinutes} phút ôn câu đến hạn và khám phá câu mới. Số câu là ước tính; bạn chủ động hoàn thành.`}</p></div><a class="btn primary today-home-cta" href="#today">${active ? 'Tiếp tục học Hôm nay' : 'Bắt đầu học Hôm nay'} ${icon('arrow')}</a></section>`;
+  }
+  function today() { shell(Today.render({ bank, history: state.history, learning: state.learning, subject: subject(), settings: todaySettings(), active: state.active, esc }), 'today'); }
   function studyPlan() { return globalThis.StudyPlan.render({ bank, history: state.history, subject: subject(), esc }); }
+  function reviewSchedule(summary = false) {
+    const data = globalThis.StudyReviewSchedule.summarize({ bank, history: state.history, learning: state.learning, subject: subject() });
+    return globalThis.StudyReviewScheduleView[summary ? 'renderSummary' : 'render']({ data, subject: subject(), esc });
+  }
   function dailyGoal() {
     const goal = goals.getGoal(subject().id);
     return globalThis.StudyGoals.render({ history: state.history, subject: subject(), goal, esc }) + (editingGoal ? `<form id="goal-form" class="explorer-form"><label>Số câu mỗi ngày<input name="questions" type="number" min="1" max="500" required value="${goal.questions}"></label><label>Số phút mỗi ngày<input name="minutes" type="number" min="1" max="240" required value="${goal.minutes}"></label><button class="btn primary" type="submit">Lưu mục tiêu</button></form>` : '');
@@ -99,7 +146,8 @@
     const count = config ? config.chapterCounts.reduce((sum,c) => sum+c.count,0) : 0;
     const date = course.examDate ? new Date(course.examDate+'T12:00:00').toLocaleDateString('vi-VN') : null;
     shell(`${heading('KHÔNG GIAN HỌC TẬP CỦA BẠN', 'Học điều mới. Chắc từng bước.', 'Chọn môn, luyện đề và tự xây ngân hàng kiến thức của mình.', date ? `<div class="exam-date">${icon('clock')}<div><small>NGÀY KIỂM TRA</small><strong>${esc(date)}</strong></div></div>` : '')}
-      ${dailyGoal()}${studyPlan()}<div class="home-grid"><section class="exam-feature"><div class="feature-content"><span class="pill light"><span class="status-dot"></span>${esc(course.name)}</span><h2>Một đề thử.<br>Thêm một lần tự tin.</h2><p>${config ? `Luyện ${count} câu từ ${config.chapterCounts.length} chương theo cấu trúc bạn chọn.` : 'Thêm câu hỏi và tạo đề đầu tiên cho môn học này.'}<br>Hiểu lời giải, rồi tiến thêm một bước.</p><div class="exam-facts"><div><strong>${count || '—'}</strong><span>câu / đề</span></div><div><strong>${config?.durationMinutes || '—'}</strong><span>phút</span></div><div><strong>${course.chapters.length}</strong><span>chương</span></div></div>${active ? btn('resume','Tiếp tục bài đang làm '+icon('arrow'),'cream') : config ? btn('random','Bắt đầu đề ngẫu nhiên '+icon('arrow'),'cream') : '<a href="#manage-exams" class="btn cream">Tạo đề đầu tiên '+icon('arrow')+'</a>'}<span class="feature-note">${active ? esc(state.active.subjectName || 'Kiểm thử phần mềm')+' · Tiến độ đã được lưu' : 'Có đáp án & giải thích sau khi nộp bài'}</span></div><div class="paper-art" aria-hidden="true"><div class="paper-back"></div><div class="paper-sheet"><div class="paper-top">TRẠM ÔN TẬP <span>✓</span></div><div class="paper-rule"></div><div class="paper-question">Sẵn sàng<br>thử sức?</div><div class="paper-option"><i></i><span></span></div><div class="paper-option checked"><i>✓</i><span></span></div><div class="paper-option"><i></i><span></span></div><div class="paper-option"><i></i><span></span></div><div class="paper-stamp">HỌC CHẮC<br><b>NHỚ LÂU</b></div></div><div class="spark s1">✳</div></div></section><aside class="study-note"><div class="note-pin"></div><span class="eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Thêm môn mới.<br>Mở rộng kiến thức.</h2><p>Tạo môn học, chia chương, thêm câu hỏi và đặt cấu trúc đề theo cách bạn cần.</p><a href="#manage-subjects" class="note-bottom">Quản lý môn học <span>↗</span></a></aside></div>
+      ${todayHome()}
+      ${dailyGoal()}${reviewSchedule(true)}${studyPlan()}<div class="home-grid"><section class="exam-feature"><div class="feature-content"><span class="pill light"><span class="status-dot"></span>${esc(course.name)}</span><h2>Một đề thử.<br>Thêm một lần tự tin.</h2><p>${config ? `Luyện ${count} câu từ ${config.chapterCounts.length} chương theo cấu trúc bạn chọn.` : 'Thêm câu hỏi và tạo đề đầu tiên cho môn học này.'}<br>Hiểu lời giải, rồi tiến thêm một bước.</p><div class="exam-facts"><div><strong>${count || '—'}</strong><span>câu / đề</span></div><div><strong>${config?.durationMinutes || '—'}</strong><span>phút</span></div><div><strong>${course.chapters.length}</strong><span>chương</span></div></div>${active ? btn('resume','Tiếp tục bài đang làm '+icon('arrow'),'cream') : config ? btn('random','Bắt đầu đề ngẫu nhiên '+icon('arrow'),'cream') : '<a href="#manage-exams" class="btn cream">Tạo đề đầu tiên '+icon('arrow')+'</a>'}<span class="feature-note">${active ? esc(state.active.subjectName || 'Kiểm thử phần mềm')+' · Tiến độ đã được lưu' : 'Có đáp án & giải thích sau khi nộp bài'}</span></div><div class="paper-art" aria-hidden="true"><div class="paper-back"></div><div class="paper-sheet"><div class="paper-top">TRẠM ÔN TẬP <span>✓</span></div><div class="paper-rule"></div><div class="paper-question">Sẵn sàng<br>thử sức?</div><div class="paper-option"><i></i><span></span></div><div class="paper-option checked"><i>✓</i><span></span></div><div class="paper-option"><i></i><span></span></div><div class="paper-option"><i></i><span></span></div><div class="paper-stamp">HỌC CHẮC<br><b>NHỚ LÂU</b></div></div><div class="spark s1">✳</div></div></section><aside class="study-note"><div class="note-pin"></div><span class="eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Thêm môn mới.<br>Mở rộng kiến thức.</h2><p>Tạo môn học, chia chương, thêm câu hỏi và đặt cấu trúc đề theo cách bạn cần.</p><a href="#manage-subjects" class="note-bottom">Quản lý môn học <span>↗</span></a></aside></div>
       <section class="stats-row" aria-label="Tiến độ học tập"><div>${icon('file')}<span><strong>${stats.count}</strong><small>Bài đã hoàn thành</small></span></div><div>${icon('bolt')}<span><strong>${stats.best}<em> / 10</em></strong><small>Điểm cao nhất</small></span></div><div>${icon('check')}<span><strong>${subjectExams().length}</strong><small>Đề của môn đang chọn</small></span></div><div>${icon('book')}<span><strong>${bank.length}</strong><small>Câu hỏi trong môn</small></span></div></section>
       <section><div class="section-heading"><div><h2>Ôn chắc từng chương</h2><p>${course.chapters.length} chương · ${esc(course.name)}</p></div><a href="#chapters" class="text-link">Luyện theo chương ${icon('arrow')}</a></div>${chapterList()}</section>
       <section class="bottom-strip"><div class="strip-icon">${icon('file')}</div><div><h2>Thư viện học tập, do bạn xây dựng</h2><p>${localMode ? 'Tài liệu và ngân hàng câu hỏi được lưu trên máy chủ local của bạn.' : 'Quản lý môn, câu hỏi và đề thi. Xuất bản sao lưu để dùng trên máy khác.'}</p></div><a href="#manage-questions" class="btn secondary">Quản lý câu hỏi ${icon('arrow')}</a></section>`, 'home');
@@ -140,91 +188,245 @@
         if (!course) throw new Error('Môn học này đã được xóa. Hãy chọn môn đang có để luyện tiếp.');
         const config = options.config || library.exams.find(e => e.id === options.examId) || library.exams.find(e => e.subjectId === course.id);
         if (options.mode !== 'practice' && !config) throw new Error('Môn học chưa có đề thi. Hãy tạo đề trong Quản lý đề thi.');
-        const attempt = E.makeAttempt(library.questions.filter(q => q.subjectId === course.id && (!options.questionIds || options.questionIds.includes(q.id))), { ...options, subjectId: course.id, subjectName: course.name, chapters: course.chapters, chapterCounts: config?.chapterCounts, durationMinutes: config?.durationMinutes, examId: options.mode === 'practice' ? null : config.id, previousIds: options.previousIds || [] });
+        const focused = focusedQuestions(options.practiceKind, course, options.chapter);
+        if (focused && !focused.length) {
+          returnToPractice(course, options.practiceKind);
+          return;
+        }
+        const questionIds = focused ? focused.map(q => q.id) : options.questionIds;
+        const attempt = E.makeAttempt(library.questions.filter(q => q.subjectId === course.id && (!questionIds || questionIds.includes(q.id))), { ...options, subjectId: course.id, subjectName: course.name, chapters: course.chapters, chapterCounts: config?.chapterCounts, durationMinutes: config?.durationMinutes, examId: options.mode === 'practice' ? null : config.id, previousIds: options.previousIds || [] });
         attempt.practiceKind = options.practiceKind || null;
-        state.subjectId = course.id; syncBank(); state.active = attempt; save(); route = 'exam'; if (location.hash !== '#exam') location.hash = 'exam'; else render();
+        state.subjectId = course.id; syncBank(); state.active = attempt; completionFailure = false; save(); route = 'exam'; if (location.hash !== '#exam') location.hash = 'exam'; else render();
       } catch (error) { toast(error.message); }
     };
     if (state.active?.status === 'active') confirm('Bắt đầu bài mới?', 'Bài đang làm chưa được nộp. Bắt đầu bài mới sẽ thay thế phần làm dở hiện tại.', go, 'Bắt đầu bài mới'); else go();
   }
+  function focusedQuestions(kind, course, chapter) {
+    const subjectBank = library.questions.filter(q => q.subjectId === course.id);
+    let pool;
+    if (kind === 'scheduled') return globalThis.StudyReviewSchedule.selectDue({ bank: subjectBank, history: state.history, learning: state.learning, subject: course }, chapter);
+    if (kind === 'bookmarks') pool = globalThis.StudyBookmarks.selectQuestions({ bank: subjectBank, subject: course, ids: bookmarks.get(course.id) });
+    else if (kind === 'mistakes') pool = E.mistakeQuestions(subjectBank, state.history, course.id);
+    else if (kind === 'unseen') pool = E.unseenQuestions(subjectBank, state.history, course.id);
+    return pool ? pool.filter(q => q.chapter === chapter) : null;
+  }
+  function returnToPractice(course, kind) {
+    selectSubject(course.id);
+    toast(kind === 'bookmarks' ? 'Chương này chưa có câu đã lưu để luyện.' : 'Bạn đã hoàn thành nhóm câu này. Hãy chọn chương khác để tiếp tục.');
+    const next = kind === 'scheduled' ? 'review' : kind === 'bookmarks' ? 'bookmarks' : 'chapters';
+    if (location.hash === '#'+next) render(); else location.hash = next;
+  }
+  function persistToday(next) {
+    if (progressBlocked) throw new Error(progressFailure);
+    localStorage.setItem(KEY, JSON.stringify(next)); state = next; migrationPending = false;
+  }
+  function startToday(settings) {
+    const courseId = subject().id;
+    const go = () => {
+      try {
+        const course = library.subjects.find(s => s.id === courseId);
+        if (!course) throw new Error('Môn học này đã được xóa.');
+        const seed = crypto.getRandomValues(new Uint32Array(1))[0], now = Date.now();
+        const pool = library.questions.filter(q => q.subjectId === course.id);
+        const selection = Today.select({ bank: pool, history: state.history, learning: state.learning, subject: course, now, seed, ...settings });
+        if (!selection.counts.total) { toast('Hiện không có câu đến hạn hoặc chưa gặp.'); render(); return; }
+        const attempt = E.makeAttempt(pool, { seed, now, mode: 'today', questionIds: selection.questionIds, today: settings, subjectId: course.id, subjectName: course.name, chapters: course.chapters, label: 'Hôm nay · '+settings.durationMinutes+' phút' });
+        persistToday({ ...state, subjectId: course.id, active: attempt, todaySettings: { ...state.todaySettings, [course.id]: settings } });
+        completionFailure = false; syncBank(); route = 'exam';
+        if (location.hash !== '#exam') location.hash = 'exam'; else render();
+      } catch (error) { toast(progressBlocked ? progressFailure : 'Chưa bắt đầu được lượt học: '+error.message); }
+    };
+    if (state.active?.status === 'active') confirm('Bắt đầu bài mới?', 'Bài đang làm chưa được nộp. Bắt đầu lượt Hôm nay sẽ thay thế phần làm dở hiện tại.', go, 'Bắt đầu bài mới'); else go();
+  }
+  function changeTodayTimer(paused) {
+    try {
+      const a = state.active; if (a?.mode !== 'today' || a.status !== 'active') return;
+      persistToday({ ...state, subjectId: paused ? state.subjectId : a.subjectId, active: Today[paused ? 'pause' : 'resume'](a) });
+      if (!paused) { state.subjectId = a.subjectId; syncBank(); route = 'exam'; if (location.hash !== '#exam') { location.hash = 'exam'; return; } }
+      render(); document.querySelector(`[data-action="${paused ? 'today-resume' : 'today-pause'}"]`)?.focus({ preventScroll: true });
+    } catch (error) { toast(progressBlocked ? progressFailure : 'Chưa lưu được trạng thái tạm dừng / tiếp tục. Hãy thử lại.'); }
+  }
   function finish(reason = 'manual') {
     const a = state.active; if (!a || a.status !== 'active') return;
     if (dialog.open) { confirmAction = null; dialog.close('cancel'); }
-    a.status = 'done'; a.finishedAt = reason === 'timeout' ? a.deadline : Date.now(); a.reason = reason;
-    state.history = [a, ...state.history.filter(x => x.id !== a.id)].slice(0,50); state.reviewId = a.id; review = a; reviewFilter = 'all'; save(); route = 'result';
+    try {
+      if (progressBlocked) throw new Error(progressFailure);
+      const now = Date.now();
+      const done = a.mode === 'today' ? Today.complete(a, now) : { ...a, status: 'done', finishedAt: reason === 'timeout' ? a.deadline : now, reason };
+      const next = Learning.commitAttempt({ storage: bookmarkStorage, key: KEY, state, attempt: done, legacyBank: seedBank, now });
+      state = next; migrationPending = false; completionFailure = false;
+      review = state.active; reviewFilter = 'all'; route = 'result';
+    } catch (error) {
+      completionFailure = true;
+      toast(progressBlocked ? progressFailure : 'Chưa lưu được kết quả. Bài đang làm và tiến độ cũ được giữ nguyên. Hãy thử Hoàn thành / Nộp bài lại.');
+      exam(); return;
+    }
     if (location.hash !== '#result') location.hash = 'result'; else render();
   }
   function timeText(seconds) { return `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`; }
   function tick() {
+    const day = new Date().toDateString();
+    if (day !== reviewScheduleDay && !dialog.open && !(route === 'home' && editingGoal)) {
+      reviewScheduleDay = day;
+      if (route === 'home' || route === 'review' || route === 'today') render();
+    }
+    if (state.active?.status === 'active' && state.active.mode === 'today') {
+      const timer = document.getElementById('today-timer');
+      if (timer) timer.textContent = timeText(Math.floor(Today.elapsed(state.active) / 1000));
+    }
     const a = state.active; if (!a || a.status !== 'active' || a.mode !== 'exam') return;
     const left = E.remaining(a); const el = document.getElementById('timer');
     if (el) { el.textContent = timeText(left); el.parentElement.classList.toggle('urgent', left <= 300); }
     if (left === 300 && !a.warned) { a.warned = true; save(); toast('Còn 5 phút. Bạn hãy kiểm tra các câu chưa trả lời.'); }
-    if (left === 0) { finish('timeout'); toast('Đã hết thời gian. Bài làm đã được tự động nộp.'); }
+    if (left === 0 && !completionFailure) { finish('timeout'); if (!completionFailure) toast('Đã hết thời gian. Bài làm đã được tự động nộp.'); }
   }
-  function exam() {
+  function legacyExam() {
     const a = state.active; if (!a || a.status !== 'active') { route = 'exams'; exams(); return; }
-    if (a.mode === 'exam' && E.remaining(a) === 0) { finish('timeout'); return; }
+    if (a.mode === 'exam' && E.remaining(a) === 0 && !completionFailure) { finish('timeout'); return; }
     const item = a.questions[a.current], q = (a.questionSnapshots || seedBank).find(q => q.id === item.id), answered = Object.keys(a.answers).length;
     const selected = a.answers[q.id], revealed = a.mode === 'practice' && selected !== undefined;
     shell(`<div class="exam-heading"><div><a href="#home" class="back-link">← Góc học tập</a><h1 tabindex="-1">${esc(a.label)}</h1><p>${a.mode === 'exam' ? a.questions.length+' câu · '+(esc(a.subjectName || 'Kiểm thử phần mềm'))+' · Mỗi câu một đáp án đúng' : 'Luyện '+a.questions.length+' câu · Không giới hạn thời gian · Giải thích ngay'}</p></div><div class="timer-box ${a.mode === 'practice' ? 'practice-timer' : ''}">${icon(a.mode === 'exam' ? 'clock' : 'book')}<div><small>${a.mode === 'exam' ? 'THỜI GIAN CÒN LẠI' : 'CHẾ ĐỘ LUYỆN TẬP'}</small><strong id="timer" ${a.mode === 'exam' ? 'role="timer" aria-label="Thời gian còn lại"' : ''}>${a.mode === 'exam' ? timeText(E.remaining(a)) : 'Cứ bình tĩnh'}</strong></div></div></div><div class="exam-layout"><section class="question-card"><div class="question-top"><button class="btn secondary" data-action="bookmark-toggle" data-id="${esc(q.id)}" aria-pressed="${bookmarks.get(subject().id).includes(q.id)}">${bookmarks.get(subject().id).includes(q.id) ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'}</button><span class="pill">Bài ${q.chapter} · ${esc((a.chapterSnapshots || E.CHAPTERS).find(c => c.id === q.chapter)?.short || (a.chapterSnapshots || E.CHAPTERS).find(c => c.id === q.chapter)?.title || 'Chương '+q.chapter)}</span><button class="flag-button ${a.flags.includes(q.id) ? 'flagged' : ''}" data-action="flag" aria-pressed="${a.flags.includes(q.id)}">${icon('flag')} ${a.flags.includes(q.id) ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}</button></div><p class="question-counter">CÂU ${String(a.current+1).padStart(2,'0')} <span>/ ${a.questions.length}</span></p><fieldset class="answers" ${revealed ? 'disabled' : ''}><legend><h2 id="question-title" tabindex="-1">${esc(q.question)}</h2></legend>${item.order.map((original,i) => `<label class="answer ${selected === original ? 'selected' : ''} ${revealed && original === q.answer ? 'correct' : ''} ${revealed && selected === original && original !== q.answer ? 'incorrect' : ''}"><input type="radio" name="answer" value="${original}" ${selected === original ? 'checked' : ''}><span class="answer-letter">${'ABCD'[i]}</span><span class="answer-text">${esc(q.options[original])}</span>${revealed && original === q.answer ? '<span class="answer-status">✓ Đúng</span>' : revealed && original === selected ? '<span class="answer-status">✕ Sai</span>' : '<span class="radio-mark"></span>'}</label>`).join('')}</fieldset>${revealed ? `<div class="explanation"><strong>${selected === q.answer ? '✓ Chính xác!' : 'Cùng xem lại nhé.'}</strong><p>${esc(q.explanation)}</p><small>${esc(q.source)}</small></div>` : ''}<div class="question-controls">${btn('prev', '← Câu trước', 'secondary', a.current === 0 ? 'disabled' : '')}<span>${a.current+1} / ${a.questions.length}</span>${a.current === a.questions.length-1 ? btn('submit', 'Nộp bài '+icon('check')) : btn('next', 'Câu tiếp '+icon('arrow'))}</div></section><aside class="question-sidebar"><div class="navigator"><h2>Phiếu trả lời</h2><div class="answer-progress"><strong>${answered}<span>/${a.questions.length} câu đã làm</span></strong><span>${Math.round(answered/a.questions.length*100)}%</span></div><div class="track"><i style="width:${answered/a.questions.length*100}%"></i></div><div class="question-grid">${a.questions.map((item,i) => `<button class="q-dot ${a.answers[item.id] !== undefined ? 'answered' : ''} ${i === a.current ? 'current' : ''} ${a.flags.includes(item.id) ? 'has-flag' : ''}" data-action="jump" data-index="${i}" aria-label="Câu ${i+1}${a.answers[item.id] !== undefined ? ', đã trả lời' : ', chưa trả lời'}${a.flags.includes(item.id) ? ', đã đánh dấu' : ''}" ${i === a.current ? 'aria-current="step"' : ''}>${i+1}</button>`).join('')}</div><div class="nav-legend"><span><i class="legend-dot done"></i>Đã trả lời</span><span><i class="legend-dot"></i>Chưa trả lời</span><span><i class="legend-dot marked"></i>Đánh dấu</span></div>${btn('submit', 'Nộp bài & xem kết quả', 'primary wide')}</div><p class="save-hint">${icon('check')} ${storageWarning ? 'Chưa lưu được tiến độ. Hãy giữ trang mở.' : 'Tự động lưu sau mỗi câu trả lời.'}${a.mode === 'exam' ? '<br>Đồng hồ vẫn chạy khi bạn rời trang.' : ''}</p></aside></div>`, a.mode === 'exam' ? 'exams' : 'chapters');
   }
+  function exam() {
+    const a = state.active;
+    if (a?.status !== 'active' || a.mode !== 'today') {
+      legacyExam();
+      if (completionFailure) {
+        const main = document.getElementById('main');
+        main?.insertAdjacentHTML('afterbegin', `<div class="progress-save-warning" role="alert"><p>Chưa lưu được kết quả. Dữ liệu cũ được giữ nguyên; hãy thử nộp lại.</p>${btn('submit', 'Thử nộp lại')}</div>`);
+      }
+      return;
+    }
+    const item = a.questions[a.current], q = a.questionSnapshots.find(q => q.id === item.id), selected = a.answers[q.id];
+    const elapsed = timeText(Math.floor(Today.elapsed(a) / 1000));
+    const header = `<div class="exam-heading"><div><a href="#today" class="back-link">← Hôm nay</a><h1 tabindex="-1">${esc(a.label)}</h1><p>${esc(a.subjectName)} · ${a.questions.length} câu · Ước tính ${a.today.durationMinutes} phút · Chỉ cập nhật lịch ôn khi hoàn thành</p></div><div class="timer-box practice-timer">${icon('clock')}<div><small>THỜI GIAN ĐÃ HỌC</small><strong id="today-timer" role="timer" aria-label="Thời gian đã học">${elapsed}</strong></div></div></div>`;
+    if (a.today.paused) {
+      shell(`${header}<section class="today-paused question-card" aria-labelledby="today-paused-title"><h2 id="today-paused-title">Lượt học đang tạm dừng</h2><p>Đã trả lời ${Object.keys(a.answers).length}/${a.questions.length} câu. Câu trả lời, vị trí và dấu đánh dấu được giữ nguyên khi tải lại trang.</p>${btn('today-resume', 'Tiếp tục học '+icon('arrow'))}<a href="#today" class="btn secondary">Về Hôm nay</a></section>`, 'today'); return;
+    }
+    const options = item.order.map((original, i) => `<label class="answer ${selected === original ? 'selected' : ''}"><input type="radio" name="answer" value="${original}" ${selected === original ? 'checked' : ''}><span class="answer-letter">${'ABCD'[i]}</span><span class="answer-text">${esc(q.options[original])}</span><span class="radio-mark"></span></label>`).join('');
+    const navigation = a.questions.map((item,i) => `<button class="question-dot ${i === a.current ? 'current' : ''} ${a.answers[item.id] !== undefined ? 'answered' : ''} ${a.flags.includes(item.id) ? 'flagged' : ''}" data-action="jump" data-index="${i}" aria-label="Câu ${i+1}${a.answers[item.id] !== undefined ? ', đã trả lời' : ', chưa trả lời'}${a.flags.includes(item.id) ? ', đã đánh dấu' : ''}" ${i === a.current ? 'aria-current="step"' : ''}>${i+1}</button>`).join('');
+    shell(`${header}
+      ${completionFailure ? '<p class="progress-save-warning" role="alert">Chưa lưu được kết quả. Bài đang làm và tiến độ cũ được giữ nguyên. Hãy thử Hoàn thành lại.</p>' : ''}
+      <div class="exam-layout today-exam">
+        <section class="question-card">
+          <div class="question-top">
+            <button class="btn secondary" data-action="bookmark-toggle" data-id="${esc(q.id)}" aria-pressed="${bookmarks.get(a.subjectId).includes(q.id)}">${bookmarks.get(a.subjectId).includes(q.id) ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'}</button>
+            <span class="pill">${esc(a.chapterSnapshots.find(c => c.id === q.chapter)?.title || 'Chương '+q.chapter)}</span>
+            <button class="flag-button ${a.flags.includes(q.id) ? 'flagged' : ''}" data-action="flag" aria-pressed="${a.flags.includes(q.id)}">${icon('flag')} ${a.flags.includes(q.id) ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}</button>
+          </div>
+          <p class="question-counter">CÂU ${String(a.current+1).padStart(2,'0')} <span>/ ${a.questions.length}</span></p>
+          <fieldset class="answers"><legend><h2 id="question-title" tabindex="-1">${esc(q.question)}</h2></legend>${options}</fieldset>
+          <div class="question-nav">${btn('prev','← Câu trước','secondary',a.current === 0 ? 'disabled' : '')}${a.current < a.questions.length-1 ? btn('next','Câu tiếp '+icon('arrow')) : btn('submit','Hoàn thành '+icon('check'))}</div>
+        </section>
+        <aside class="navigator">
+          <div class="navigator-heading"><h2>Tiến độ lượt học</h2><span>${Object.keys(a.answers).length}/${a.questions.length}</span></div>
+          <div class="question-grid">${navigation}</div>
+          <p class="navigator-note">Bạn có thể đổi đáp án đến khi chọn Hoàn thành. Đáp án và giải thích xuất hiện sau khi hoàn thành.</p>
+          <div class="today-session-actions">${btn('today-pause','Tạm dừng','secondary')}${btn('submit','Hoàn thành '+icon('check'))}</div>
+        </aside>
+      </div>`, 'today');
+  }
   function results() {
+    legacyResults();
+    const a = review;
+    if (a?.mode !== 'today') return;
+    document.getElementById('main')?.classList.add('today-result');
+    const course = library.subjects.find(s => s.id === a.subjectId) || { id: a.subjectId, name: a.subjectName, chapters: a.chapterSnapshots };
+    const data = Today.completionSummary({ attempt: a, bank: library.questions, subject: course, learning: state.learning, now: Math.max(Date.now(), a.finishedAt) });
+    const next = data.nextDueAt === null ? 'Chưa có ngày ôn tiếp theo.' : 'Ngày ôn tiếp theo: '+new Date(data.nextDueAt).toLocaleDateString('vi-VN')+'.';
+    const section = `<section class="today-result-summary" aria-labelledby="today-result-title"><h2 id="today-result-title">Tổng kết lượt Hôm nay</h2><p>${data.answered}/${data.total} câu đã trả lời · ${data.correct} đúng · ${data.wrong} sai · ${data.unanswered} bỏ trống.</p><p>Còn ${data.remainingDue} câu đến hạn · ${data.remainingUnseen} câu chưa gặp. ${esc(next)}</p><a href="#review" class="btn secondary">Xem lịch ôn tập</a></section>`;
+    document.querySelector('.result-overview')?.insertAdjacentHTML('afterend', section);
+    const retry = document.querySelector('[data-action="retry"]');
+    if (retry) { retry.dataset.action = 'today-again'; retry.textContent = 'Chuẩn bị lượt Hôm nay tiếp theo'; }
+  }
+  function legacyResults() {
     const a = review || state.history.find(x => x.id === state.reviewId) || (state.active?.status === 'done' ? state.active : state.history[0]); if (!a) { history(); return; } review = a;
     const g = E.grade(a, bank); const filtered = g.rows.filter(q => reviewFilter === 'all' || reviewFilter === 'wrong' && !q.correct || reviewFilter === 'flags' && a.flags.includes(q.id));
-    const elapsed = Math.max(0, Math.floor(((a.finishedAt || Date.now())-a.startedAt)/1000));
+    const elapsed = Math.max(0, Math.floor(a.mode === 'today' ? a.today.elapsedMs / 1000 : ((a.finishedAt || Date.now())-a.startedAt)/1000));
     shell(`${heading('MỖI LẦN LÀM LÀ MỘT LẦN HỌC', 'Bạn đã hoàn thành bài làm.', esc(a.label)+(a.reason === 'timeout' ? ' · Tự động nộp khi hết giờ' : ' · Cảm ơn bạn đã dành thời gian luyện tập.'))}<section class="result-overview"><div class="score-circle"><strong>${g.score.toFixed(1)}</strong><span>ĐIỂM / 10</span></div><div class="result-message"><span class="eyebrow">${g.score >= 8 ? 'GIỮ VỮNG PHONG ĐỘ' : g.score >= 5 ? 'BẠN ĐANG TIẾN BỘ' : 'CỨ TỪNG BƯỚC MỘT'}</span><h2>${g.score >= 8 ? 'Một lượt luyện rất chắc tay.' : g.score >= 5 ? 'Thêm một chút ôn, thêm nhiều tự tin.' : 'Đã biết chỗ cần ôn. Mình tiếp tục nhé.'}</h2><p><b>${g.correct}</b> câu đúng <span>·</span> <b>${g.rows.length-g.correct-g.unanswered}</b> câu sai <span>·</span> <b>${g.unanswered}</b> chưa trả lời <span>·</span> ${Math.floor(elapsed/60)} phút ${elapsed%60} giây</p><div class="result-actions">${btn('retry', 'Luyện một lượt khác '+icon('arrow'))}<a href="#history" class="btn secondary">Xem lịch sử</a></div></div></section><section class="chapter-results">${g.chapters.map(c => `<div><span>Bài ${c.id} · ${esc(c.short || c.title)}</span><strong>${c.correct}<small>/${c.total} đúng</small></strong><div class="track"><i style="width:${c.correct/c.total*100}%"></i></div></div>`).join('')}</section><div class="section-heading review-heading"><div><h2>Xem lại để nhớ lâu hơn</h2><p>Mỗi câu đúng tính 10/${g.rows.length} điểm; câu sai hoặc bỏ trống không có điểm.</p></div><div class="filter-group" aria-label="Lọc câu xem lại">${[['all','Tất cả ('+g.rows.length+')'],['wrong','Sai & bỏ trống ('+(g.rows.length-g.correct)+')'],['flags','Đánh dấu ('+a.flags.length+')']].map(([value,label]) => `<button data-action="filter" data-filter="${value}" class="${reviewFilter===value ? 'active' : ''}" aria-pressed="${reviewFilter===value}">${label}</button>`).join('')}</div></div><div class="review-list">${filtered.length ? filtered.map(q => `<article class="review-card"><div class="review-meta"><span>BÀI ${q.chapter} <span>·</span> CÂU ${g.rows.findIndex(x => x.id === q.id)+1}</span><span class="result-badge ${q.correct ? 'right' : 'wrong'}">${q.correct ? '✓ Đúng' : q.selected === undefined ? '— Chưa trả lời' : '✕ Sai'}</span></div><h3>${esc(q.question)}</h3><div class="review-options">${q.order.map((original,i) => `<div class="review-option ${original === q.answer ? 'right' : q.selected === original ? 'wrong' : ''}"><b>${'ABCD'[i]}.</b><span>${esc(q.options[original])}</span><small>${original === q.answer ? '✓ Đáp án đúng' : original === q.selected ? '✕ Bạn đã chọn' : ''}</small></div>`).join('')}</div><div class="review-explanation"><strong>Vì sao?</strong><p>${esc(q.explanation)}</p><small>${esc(q.source)}</small></div></article>`).join('') : '<div class="empty-state compact"><h3>Không có câu nào trong nhóm này.</h3><p>Bạn có thể chuyển sang Tất cả để xem lại bài làm.</p></div>'}</div>`, 'history');
   }
   function render() {
-    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ bank, history: state.history, subject: subject(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
-    tick();
+    if (route === 'today') { today(); showProgressWarning(); tick(); return; }
+    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ bank, history: state.history, subject: subject(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
+    showProgressWarning(); tick();
+  }
+  function showProgressWarning() {
+    if (progressBlocked) document.getElementById('main')?.insertAdjacentHTML('afterbegin', `<div class="progress-save-warning" role="alert">${esc(progressFailure)} <a href="#manage-data">Sao lưu & khôi phục</a></div>`);
   }
   function goQuestion(index) { const a = state.active; a.current = Math.max(0, Math.min(a.questions.length-1,index)); save(); exam(); document.getElementById('question-title')?.focus({ preventScroll: true }); if (innerWidth < 850) window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  const managementContext = { getLibrary: () => library, getSubjectId: () => subject().id, isLocalServer: () => localMode, onSave: saveLibrary, onSelectSubject: selectSubject, navigate: next => { location.hash = next; }, refresh: render, toast, confirm, esc, icon, heading };
+  const managementContext = { getLibrary: () => library, getSubjectId: () => subject().id, isLocalServer: () => localMode, onSave: saveLibrary, onSelectSubject: selectSubject, exportProgress, validateProgress, restoreProgress, navigate: next => { location.hash = next; }, refresh: render, toast, confirm, esc, icon, heading };
   globalThis.StudyManagement.mount(managementContext);
   app.addEventListener('click', event => {
     const target = event.target.closest('[data-action]'); if (!target) return;
     const action = target.dataset.action, a = state.active;
-    if (action === 'goal-edit') { editingGoal = !editingGoal; home(); document.querySelector('#goal-form input')?.focus(); }
+    if (action === 'today-pause') changeTodayTimer(true);
+    else if (action === 'today-resume') changeTodayTimer(false);
+    else if (action === 'today-again') { if (review?.subjectId) selectSubject(review.subjectId); location.hash = 'today'; }
+    else if (action === 'goal-edit') { editingGoal = !editingGoal; home(); document.querySelector('#goal-form input')?.focus(); }
     else if (action === 'bookmarks-export') { const blob = new Blob([JSON.stringify(bookmarks.exportData(), null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'tram-on-tap-bookmarks.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
     else if (action === 'explorer-page') { explorerPage = Number(target.dataset.page) || 1; render(); document.querySelector('h1')?.focus(); }
     else if (action === 'bookmark-toggle') { const q = bank.find(q => q.id === target.dataset.id); if (!q) return; const added = bookmarks.toggle(subject().id, q.id); if (route === 'bookmarks') render(); else { target.setAttribute('aria-pressed', String(added)); target.textContent = added ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'; } toast(bookmarks.error ? 'Chưa lưu được vào trình duyệt. Dấu nhớ chỉ giữ trong phiên này.' : added ? 'Đã thêm vào sổ câu cần nhớ.' : 'Đã bỏ khỏi sổ câu cần nhớ.'); }
     else if (action === 'random') start({ seed: crypto.getRandomValues(new Uint32Array(1))[0], label: 'Đề ngẫu nhiên', previousIds: subjectHistory().find(x => x.mode === 'exam')?.questions.map(q => q.id) || [] });
     else if (action === 'preset') { const config = library.exams.find(e => e.id === target.dataset.id); if (config) start({ config, examId: config.id, seed: config.presetNumber ? config.seed : crypto.getRandomValues(new Uint32Array(1))[0], presetNumber: config.presetNumber, label: config.name }); }
+    else if (action === 'scheduled' || action === 'bookmarks-practice') {
+      const kind = action === 'scheduled' ? 'scheduled' : 'bookmarks', chapter = Number(target.dataset.chapter);
+      start({ practiceKind: kind, seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter, label: (kind === 'scheduled' ? 'Ôn đến hạn · ' : 'Luyện câu đã lưu · ')+(subject().chapters.find(c => c.id === chapter)?.title || 'Chương '+chapter) });
+    }
     else if (action === 'unseen') start({ practiceKind: 'unseen', seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter: Number(target.dataset.chapter), questionIds: E.unseenQuestions(bank, state.history, subject().id).map(q => q.id), label: target.textContent.trim() });
     else if (action === 'mistakes') start({ practiceKind: 'mistakes', seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter: Number(target.dataset.chapter), questionIds: E.mistakeQuestions(bank, state.history, subject().id).map(q => q.id), label: 'Ôn câu sai · '+(subject().chapters.find(c => c.id === Number(target.dataset.chapter))?.title || '') });
     else if (action === 'practice') start({ seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter: Number(target.dataset.chapter), label: 'Luyện Bài '+target.dataset.chapter+' · '+(subject().chapters.find(c => c.id === Number(target.dataset.chapter))?.short || 'Luyện tập') });
-    else if (action === 'resume') { if (a?.subjectId) selectSubject(a.subjectId); location.hash = 'exam'; }
+    else if (action === 'resume') { if (a?.mode === 'today') { changeTodayTimer(false); return; } if (a?.subjectId) selectSubject(a.subjectId); location.hash = 'exam'; }
     else if (action === 'review') { review = state.history.find(x => x.id === target.dataset.id); state.reviewId = review?.id || null; save(); reviewFilter = 'all'; location.hash = 'result'; if (route === 'result') results(); }
     else if (action === 'history-all') { historyAll = !historyAll; history(); }
     else if (action === 'filter') { reviewFilter = target.dataset.filter; results(); }
-    else if (action === 'retry' && review) { const reviewBank = library.questions.filter(q => q.subjectId === review.subjectId); const focused = review.practiceKind === 'mistakes' ? E.mistakeQuestions(reviewBank, state.history, review.subjectId) : review.practiceKind === 'unseen' ? E.unseenQuestions(reviewBank, state.history, review.subjectId) : null; if (focused && !focused.some(q => q.chapter === review.chapter)) { toast('Bạn đã hoàn thành nhóm câu này. Hãy chọn chương khác để tiếp tục.'); location.hash = 'chapters'; return; } start({ practiceKind: review.practiceKind, questionIds: focused?.map(q => q.id), seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: review.mode, chapter: review.chapter, subjectId: review.subjectId, examId: review.examId, label: review.mode === 'exam' ? 'Đề ngẫu nhiên' : review.label, previousIds: review.questions.map(q => q.id) }); }
+    else if (action === 'retry' && review) {
+      const course = library.subjects.find(s => s.id === review.subjectId), focused = course && focusedQuestions(review.practiceKind, course, review.chapter);
+      if (focused && !focused.length) { returnToPractice(course, review.practiceKind); return; }
+      start({ practiceKind: review.practiceKind, seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: review.mode, chapter: review.chapter, subjectId: review.subjectId, examId: review.examId, label: review.mode === 'exam' ? 'Đề ngẫu nhiên' : review.label, previousIds: review.questions.map(q => q.id) });
+    }
     else if (a?.status === 'active') {
-      if (a.mode === 'exam' && E.remaining(a) === 0) { tick(); return; }
+      if (a.mode === 'today' && a.today.paused) return;
+      if (a.mode === 'exam' && E.remaining(a) === 0) { if (action === 'submit' && completionFailure) finish('timeout'); else tick(); return; }
       if (action === 'next') goQuestion(a.current+1);
       if (action === 'prev') goQuestion(a.current-1);
       if (action === 'jump') goQuestion(Number(target.dataset.index));
       if (action === 'flag') { const id = a.questions[a.current].id; a.flags = a.flags.includes(id) ? a.flags.filter(x => x !== id) : [...a.flags,id]; save(); exam(); app.querySelector('[data-action="flag"]')?.focus(); }
-      if (action === 'submit') { const left = a.questions.length-Object.keys(a.answers).length; confirm('Nộp bài làm?', left ? `Bạn còn ${left} câu chưa trả lời. Câu bỏ trống không được tính điểm. Bạn vẫn có thể quay lại làm tiếp.` : 'Bạn đã trả lời tất cả câu hỏi. Nộp bài để xem điểm, đáp án và giải thích.', () => finish(), 'Nộp bài & xem kết quả'); }
+      if (action === 'submit') { const left = a.questions.length-Object.keys(a.answers).length; confirm(a.mode === 'today' ? 'Hoàn thành lượt Hôm nay?' : 'Nộp bài làm?', left ? `Bạn còn ${left} câu chưa trả lời. Câu bỏ trống không được tính điểm. Bạn vẫn có thể quay lại làm tiếp.` : 'Bạn đã trả lời tất cả câu hỏi. Hoàn thành để xem điểm, đáp án và giải thích.', () => finish(), a.mode === 'today' ? 'Hoàn thành & xem kết quả' : 'Nộp bài & xem kết quả'); }
     }
   });
   app.addEventListener('submit', event => { if (event.target.id === 'goal-form') { event.preventDefault(); const form = new FormData(event.target); try { goals.setGoal(subject().id, { questions: Number(form.get('questions')), minutes: Number(form.get('minutes')) }); editingGoal = false; home(); toast(goals.error ? 'Mục tiêu chỉ được giữ trong phiên này.' : 'Đã lưu mục tiêu học tập.'); } catch (error) { toast(error.message); } return; } if (event.target.id !== 'explorer-form') return; event.preventDefault(); const form = new FormData(event.target); explorerPage = 1; explorerQuery = String(form.get('query') || '').trim(); explorerChapter = String(form.get('chapter') || ''); render(); document.querySelector('h1')?.focus({ preventScroll: true }); });
+  app.addEventListener('submit', event => {
+    if (event.target.id !== 'today-form') return;
+    event.preventDefault();
+    try { const form = new FormData(event.target); startToday(Today.validateSettings({ durationMinutes: Number(form.get('durationMinutes')), newShare: Number(form.get('newShare')) })); }
+    catch (error) { toast(error.message); }
+  });
   app.addEventListener('change', async event => {
+    if (event.target.closest('#today-form')) {
+      const inputId = event.target.id, form = event.target.closest('form');
+      if (!form.reportValidity()) return;
+      try {
+        const data = new FormData(form), settings = Today.validateSettings({ durationMinutes: Number(data.get('durationMinutes')), newShare: Number(data.get('newShare')) });
+        state.todaySettings[subject().id] = settings; save(); today(); showProgressWarning(); document.getElementById(inputId)?.focus({ preventScroll: true });
+      } catch (error) { toast(error.message); }
+      return;
+    }
     if (event.target.id === 'bookmarks-import') { const file = event.target.files?.[0]; if (!file) return; try { if (file.size > 2 * 1024 * 1024) throw new Error('Tệp tối đa 2 MB.'); const payload = JSON.parse(await file.text()); bookmarks.importData(payload); render(); toast(bookmarks.error ? 'Đã nhập trong phiên này nhưng chưa lưu được vào trình duyệt.' : 'Đã gộp sổ câu cần nhớ.'); } catch (error) { toast(error.message || 'Tệp không hợp lệ.'); } finally { event.target.value = ''; } return; }
     if (event.target.id === 'subject-select') { selectSubject(event.target.value); explorerChapter = ''; explorerQuery = ''; explorerPage = 1; review = null; if (route === 'exam' || route === 'result') { location.hash = 'home'; } else render(); return; }
     if (!event.target.matches('input[name="answer"]')) return;
     const a = state.active; if (!a || a.status !== 'active') return;
+    if (a.mode === 'today' && a.today.paused) return;
     if (a.mode === 'exam' && E.remaining(a) === 0) { tick(); return; }
     const id = a.questions[a.current].id;
     if (a.mode === 'practice' && a.answers[id] !== undefined) return;
     const value = Number(event.target.value); if (!Number.isInteger(value) || value < 0 || value > 3) return;
     a.answers[id] = value; save(); exam();
-    if (a.mode === 'exam') app.querySelector(`input[value="${value}"]`)?.focus(); else app.querySelector('[data-action="next"], [data-action="submit"]')?.focus({ preventScroll: true });
+    if (a.mode !== 'practice') app.querySelector(`input[value="${value}"]`)?.focus(); else app.querySelector('[data-action="next"], [data-action="submit"]')?.focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', () => { route = location.hash.slice(1) || 'home'; render(); document.querySelector('h1')?.focus({ preventScroll: true }); window.scrollTo(0,0); });
   document.querySelector('.skip').addEventListener('click', event => { event.preventDefault(); document.getElementById('main')?.focus(); document.getElementById('main')?.scrollIntoView(); });
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
   route = location.hash.slice(1) || 'home'; render(); setInterval(tick, 1000);
-  if (storageWarning) toast('Một phần dữ liệu trình duyệt không đọc được. Hãy giữ bản sao lưu; các dữ liệu đã lưu chưa bị thay thế.');
+  if (storageWarning) toast(progressBlocked ? progressFailure : 'Một phần dữ liệu trình duyệt không đọc được hoặc chưa lưu được. Hãy giữ bản sao lưu; các dữ liệu đã lưu chưa bị thay thế.');
 })();

@@ -40,7 +40,78 @@
   }
   function backup(ctx) {
     const data = ctx.getLibrary();
-    return heading(ctx, 'Giữ lại công sức học tập.', 'Xuất một bản dữ liệu trước khi đổi máy hoặc nhập một thư viện mới.') + `<div class="manage-backup-grid"><section class="manage-panel"><span class="eyebrow">01 · XUẤT DỮ LIỆU</span><h2>Một bản sao để an tâm.</h2><p>Bản JSON gồm ${data.subjects.length} môn học, ${data.questions.length} câu hỏi và ${data.exams.length} đề thi.</p><p>Các tệp đã tải lên và lịch sử làm bài không nằm trong bản JSON này. Tệp trên máy cần được sao lưu riêng cùng thư mục dữ liệu.</p>${button('export','Tải bản sao JSON ↓','','primary')}</section><section class="manage-panel"><span class="eyebrow">02 · NHẬP DỮ LIỆU</span><h2>Khôi phục thư viện học tập.</h2><p>Chọn bản JSON đã xuất từ Trạm ôn tập. Hệ thống sẽ kiểm tra dữ liệu và hỏi lại trước khi thay thế thư viện hiện tại.</p><form data-manage-form="import" class="manage-import-form"><label class="manage-field"><span>Bản sao lưu JSON (tối đa 5 MB)</span><input type="file" name="backup" accept=".json,application/json" required></label><button class="btn secondary" type="submit">Kiểm tra & nhập dữ liệu</button></form></section></div><div class="manage-panel manage-backup-note"><h2>Không cần tài khoản.</h2><p>Dữ liệu được lưu trên bản ứng dụng bạn đang dùng. Khi chạy máy chủ local, hãy giữ thư mục dữ liệu và xuất bản sao định kỳ. Trên bản website tĩnh, dữ liệu được lưu trong trình duyệt và không tự đồng bộ sang thiết bị khác.</p></div>`;
+    return heading(ctx, 'Giữ lại công sức học tập.', 'Xuất một bản dữ liệu trước khi đổi máy hoặc nhập một thư viện mới.') + `<div class="manage-backup-grid"><section class="manage-panel"><span class="eyebrow">01 · XUẤT DỮ LIỆU</span><h2>Một bản sao để an tâm.</h2><p>Bản JSON gồm ${data.subjects.length} môn học, ${data.questions.length} câu hỏi và ${data.exams.length} đề thi.</p><p>Các tệp đã tải lên và lịch sử làm bài không nằm trong bản JSON này. Tệp trên máy cần được sao lưu riêng cùng thư mục dữ liệu.</p>${button('export','Tải bản sao JSON ↓','','primary')}</section><section class="manage-panel"><span class="eyebrow">02 · NHẬP DỮ LIỆU</span><h2>Khôi phục thư viện học tập.</h2><p>Chọn bản JSON đã xuất từ Trạm ôn tập. Hệ thống sẽ kiểm tra dữ liệu và hỏi lại trước khi thay thế thư viện hiện tại.</p><form data-manage-form="import" class="manage-import-form"><label class="manage-field"><span>Bản sao lưu JSON (tối đa 5 MB)</span><input type="file" name="backup" accept=".json,application/json" required></label><button class="btn secondary" type="submit">Kiểm tra & nhập dữ liệu</button></form></section></div>${progressBackup()}<div class="manage-panel manage-backup-note"><h2>Không cần tài khoản.</h2><p>Dữ liệu được lưu trên bản ứng dụng bạn đang dùng. Khi chạy máy chủ local, hãy giữ thư mục dữ liệu và xuất bản sao định kỳ. Trên bản website tĩnh, dữ liệu được lưu trong trình duyệt và không tự đồng bộ sang thiết bị khác.</p></div>`;
+  }
+  function progressBackup() {
+    return `<section class="manage-progress-backup" aria-labelledby="manage-progress-title">
+      <div class="manage-progress-heading"><h2 id="manage-progress-title">Tiến độ học tập</h2><p>Bản sao v2 gồm tiến độ và lịch ôn bền vững từng câu, tối đa 50 lượt làm bài đã nộp gần nhất, mục tiêu hằng ngày và dấu nhớ của tất cả các môn. Bài đang làm dở không nằm trong bản sao lưu; bài dở trên thiết bị khôi phục được giữ nguyên.</p><p>Khôi phục thay thế cả tiến độ bền vững hiện tại. Với bản sao v1, lịch ôn được dựng lại chỉ từ lịch sử trong tệp; những lần ôn cũ hơn không có trong tệp sẽ không thể khôi phục.</p></div>
+      <div class="manage-progress-grid">
+        <section class="manage-panel manage-progress-panel" aria-labelledby="manage-progress-export-title"><span class="eyebrow">03 · XUẤT TIẾN ĐỘ</span><h3 id="manage-progress-export-title">Mang theo những lần ôn tập.</h3><p>Lịch sử lưu bản chụp câu hỏi và đáp án để bạn xem lại độc lập, kể cả khi chưa có thư viện tương ứng.</p><p>Dấu nhớ cần đúng thư viện môn học và câu hỏi tương ứng. Hãy tải thêm bản sao thư viện ở phía trên khi chuyển sang thiết bị khác.</p>${button('export-progress','Tải bản sao tiến độ JSON ↓','aria-describedby="manage-progress-export-error"','primary')}<p id="manage-progress-export-error" class="manage-form-error" data-progress-error role="alert" tabindex="-1" hidden></p></section>
+        <section class="manage-panel manage-progress-panel" aria-labelledby="manage-progress-import-title"><span class="eyebrow">04 · KHÔI PHỤC TIẾN ĐỘ</span><h3 id="manage-progress-import-title">Tiếp nối việc học trên máy này.</h3><p>Chọn bản sao tiến độ JSON từ Trạm ôn tập. Bạn sẽ được xem số lượt làm bài, mục tiêu và dấu nhớ trước khi xác nhận.</p><form data-manage-form="import-progress" class="manage-progress-form" novalidate aria-busy="false"><label class="manage-field"><span>Bản sao tiến độ JSON (tối đa 20 MB)</span><input type="file" name="progress-backup" accept=".json,application/json" aria-describedby="manage-progress-import-help manage-progress-import-error" required></label><p id="manage-progress-import-help" class="manage-progress-help">Khôi phục sẽ thay thế toàn bộ lịch sử đã nộp, mục tiêu và dấu nhớ hiện tại. Thư viện và bài đang làm dở được giữ nguyên. Hãy xuất bản sao tiến độ hiện tại nếu bạn muốn giữ lại.</p><p id="manage-progress-import-error" class="manage-form-error" data-progress-error role="alert" tabindex="-1" hidden></p><button class="btn secondary" type="submit">Kiểm tra & khôi phục</button></form></section>
+      </div>
+    </section>`;
+  }
+  function progressCounts(payload) {
+    return { history: payload.history.length, goals: Object.keys(payload.goals).length, bookmarks: Object.values(payload.bookmarks.subjects).reduce((total, ids) => total + ids.length, 0) };
+  }
+  function clearProgressError(container) {
+    const error = container.querySelector('[data-progress-error]');
+    if (error) { error.textContent = ''; error.hidden = true; }
+    container.querySelector('[name="progress-backup"]')?.removeAttribute('aria-invalid');
+  }
+  function showProgressError(error, ctx, container, invalidFile = false) {
+    const message = error?.message || 'Không thể hoàn thành thao tác với bản sao tiến độ. Hãy thử lại.';
+    const target = container?.querySelector('[data-progress-error]');
+    if (!container?.isConnected || !target) { ctx.toast(message); return; }
+    if (invalidFile) container.querySelector('[name="progress-backup"]')?.setAttribute('aria-invalid', 'true');
+    target.hidden = false; target.textContent = message; target.focus();
+  }
+  function progressBusy(form, label = '') {
+    const busy = Boolean(label), submit = form.querySelector('[type="submit"]'), input = form.querySelector('[name="progress-backup"]');
+    form.dataset.progressBusy = String(busy); form.setAttribute('aria-busy', String(busy));
+    if (submit) { submit.disabled = busy; submit.textContent = label || 'Kiểm tra & khôi phục'; }
+    if (input) input.disabled = busy;
+  }
+  function progressFormCurrent(form) { return form.isConnected && currentRoute === 'manage-data'; }
+  async function restoreProgress(next, form, ctx) {
+    if (!progressFormCurrent(form) || form.dataset.progressBusy === 'true') return;
+    progressBusy(form, 'Đang khôi phục tiến độ…');
+    let saved = false, failure;
+    try {
+      await ctx.restoreProgress(next);
+      form.querySelector('[name="progress-backup"]').value = ''; clearProgressError(form); saved = true;
+    } catch (error) { failure = error; }
+    finally { progressBusy(form); }
+    if (!saved) { showProgressError(failure, ctx, form); return; }
+    if (progressFormCurrent(form)) { refresh(ctx); document.querySelector('[data-manage-form="import-progress"] [name="progress-backup"]')?.focus({ preventScroll: true }); }
+    ctx.toast('Đã khôi phục tiến độ học tập.');
+  }
+  async function importProgress(form, ctx) {
+    if (!progressFormCurrent(form) || form.dataset.progressBusy === 'true' || document.getElementById('confirm-dialog')?.open) return;
+    clearProgressError(form); progressBusy(form, 'Đang kiểm tra tệp…');
+    let next, failure;
+    try {
+      const file = form.querySelector('[name="progress-backup"]').files[0];
+      if (!file?.size) throw new Error('Hãy chọn bản sao tiến độ JSON có nội dung.');
+      if (file.size > (root.StudyProgressBackup?.MAX_BYTES ?? 20*1024*1024)) throw new Error('Bản sao tiến độ vượt quá 20 MB. Hãy chọn tệp nhỏ hơn.');
+      if (typeof ctx.validateProgress !== 'function' || typeof ctx.restoreProgress !== 'function') throw new Error('Chưa thể khôi phục tiến độ. Hãy tải lại trang rồi thử lại.');
+      const text = await file.text();
+      if (!progressFormCurrent(form)) return;
+      let payload;
+      try { payload = JSON.parse(text); } catch { throw new Error('Tệp không phải JSON hợp lệ. Hãy chọn bản sao tiến độ đã xuất từ Trạm ôn tập.'); }
+      next = ctx.validateProgress(payload);
+    } catch (error) { failure = error; }
+    finally { progressBusy(form); }
+    if (!progressFormCurrent(form)) return;
+    if (!next) { showProgressError(failure, ctx, form, true); return; }
+    try {
+      const counts = progressCounts(next); let confirmed = false;
+      form.querySelector('[type="submit"]')?.focus({ preventScroll: true });
+      ctx.confirm('Khôi phục tiến độ học tập?', `Bản sao lưu có ${counts.history} lượt làm bài đã nộp, ${counts.goals} mục tiêu theo môn và ${counts.bookmarks} dấu nhớ trên tất cả các môn. Khôi phục sẽ THAY THẾ toàn bộ tiến độ bền vững, lịch sử đã nộp, mục tiêu và dấu nhớ hiện tại. ${next.version === 1 ? 'Bản v1: lịch ôn được dựng lại chỉ từ lịch sử trong tệp; các lần ôn cũ hơn không nằm trong tệp sẽ không khôi phục được. ' : 'Bản v2 giữ tiến độ từng nội dung câu hỏi. '}Thư viện học tập và bài đang làm dở trên máy này được giữ nguyên.`, async () => {
+        if (confirmed) return; confirmed = true;
+        await restoreProgress(next, form, ctx);
+      }, 'Khôi phục tiến độ');
+    } catch (error) { showProgressError(error, ctx, form); }
   }
   function fileSize(size) { return size < 1024*1024 ? `${Math.max(1,Math.round(size/1024))} KB` : `${(size/(1024*1024)).toFixed(1)} MB`; }
   function filesView(ctx) {
@@ -142,11 +213,23 @@
       confirmDelete(ctx,'Xóa đề thi này?', 'Đề thi sẽ được xóa khỏi kho đề. Câu hỏi trong ngân hàng và lịch sử bài đã làm vẫn được giữ.',next,'Đã xóa đề thi.');
     } else if (action === 'export') {
       const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href=url; a.download='tram-on-tap-sao-luu-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); ctx.toast('Đã tạo bản sao lưu môn học, câu hỏi và đề thi.');
+    } else if (action === 'export-progress') {
+      const panel = el.closest('.manage-progress-panel'); clearProgressError(panel);
+      try {
+        if (typeof ctx.exportProgress !== 'function') throw new Error('Chưa thể sao lưu tiến độ. Hãy tải lại trang rồi thử lại.');
+        const payload = ctx.exportProgress(), json = JSON.stringify(payload, null, 2);
+        if (!json) throw new Error('Chưa đọc được tiến độ học tập để sao lưu. Hãy thử lại.');
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+        try { a.href = url; a.download = 'tram-on-tap-tien-do-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); }
+        finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        ctx.toast('Đã tạo bản sao tiến độ học tập của tất cả các môn.');
+      } catch (error) { showProgressError(error, ctx, panel); }
     } else if (action === 'refresh-files') { await loadFiles(ctx); }
     else if (action === 'delete-file') { const f = files.items.find(x => x.id === id); if (!f) return; ctx.confirm('Xóa tệp '+f.name+'?', 'Tệp sẽ bị xóa khỏi thư mục dữ liệu trên máy chủ local. Thao tác này không thể hoàn tác.', async () => { try { await api('/api/files/'+encodeURIComponent(id),{method:'DELETE'}); await loadFiles(ctx); ctx.toast('Đã xóa tệp tài liệu.'); } catch(error) { ctx.toast(error.message); } },'Xóa tệp'); }
   }
   async function handleSubmit(event, ctx = context) {
     const form = event.target.closest('form[data-manage-form]'); if (!form || !ctx) return; event.preventDefault();
+    if (form.dataset.manageForm === 'import-progress') { await importProgress(form, ctx); return; }
     if (!form.reportValidity()) return;
     const type = form.dataset.manageForm, values = new FormData(form), data = ctx.getLibrary();
     if (type === 'chapter-list') { closeEditor(); return; }
