@@ -67,6 +67,25 @@
       .sort((a, b) => Number(a.correct) - Number(b.correct) || a.dueAt - b.dueAt)
       .slice(0, 12).map(row => row.question);
   }
-  const api = { summarize, selectDue };
+  function forecast(context) {
+    const now = context.now === undefined ? Date.now() : context.now;
+    const data = summarize({ ...context, now });
+    const days = Array.from({ length: 7 }, (_, i) => {
+      // Set each target calendar date before normalizing: some zones skip midnight itself.
+      const start = new Date(now); start.setDate(start.getDate() + i); start.setHours(0, 0, 0, 0);
+      const end = new Date(now); end.setDate(end.getDate() + i + 1); end.setHours(0, 0, 0, 0);
+      if (!validTime(start.getTime()) || !validTime(end.getTime())) throw new Error('Khoảng dự báo nằm ngoài phạm vi ngày được hỗ trợ.');
+      return { startAt: start.getTime(), endAt: end.getTime(), count: 0 };
+    });
+    let outside = 0, laterToday = 0;
+    for (const row of data.questions) {
+      if (row.dueAt === null) continue;
+      const day = days.find((day, i) => (i === 0 || row.dueAt >= day.startAt) && row.dueAt < day.endAt);
+      if (day) { day.count++; if (day === days[0] && row.dueAt > now) laterToday++; }
+      else outside++;
+    }
+    return { days, dueNow: data.due, laterToday, outside, scheduled: data.reviewed, unseen: data.unseen, inWindow: days.reduce((n, day) => n + day.count, 0) };
+  }
+  const api = { summarize, selectDue, forecast };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.StudyReviewSchedule = api;
 })(globalThis);
