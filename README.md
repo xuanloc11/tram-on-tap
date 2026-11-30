@@ -42,6 +42,16 @@ Trong bản ZIP mới, giải nén toàn bộ rồi mở `start-local.cmd` để
 
 Tiến độ không đồng bộ giữa thiết bị hoặc giữa bản ngoại tuyến và bản trực tuyến. Xóa dữ liệu trình duyệt sẽ xóa lịch sử. Bộ đề phủ các chủ đề chính; không bảo đảm mọi chi tiết của tài liệu và không phải đề thi chính thức.
 
+## Gợi ý ôn tập
+
+Phiên bản hiện tại: **v0.2.2**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Các số liệu dựa trên lịch sử còn lưu trong trình duyệt và nội dung câu hỏi hiện tại.
+
+**Luyện câu chưa gặp** trong trang luyện theo bài chọn riêng những câu chưa được trả lời trong lịch sử còn lưu. Câu bỏ trống vẫn được đề xuất; câu đã đổi nội dung hoặc đáp án được xem là nội dung mới. Mỗi lượt tối đa 12 câu theo chương.
+
+Trang chủ có mục **Hôm nay ôn gì?** gợi ý tối đa ba chương của môn đang chọn: ưu tiên chương còn câu sai hoặc bỏ trống, sau đó đến chương ít luyện. Có thể bắt đầu luyện ngay từ gợi ý.
+
+Trong **Luyện theo bài**, mục **Ôn câu sai & bỏ trống** tạo lượt luyện tối đa 12 câu mỗi chương, không giới hạn giờ và có giải thích sau khi trả lời. Gợi ý dựa trên lần làm gần nhất của từng câu trong 50 lượt lịch sử được giữ lại. Trả lời đúng ở lượt mới sẽ loại câu khỏi danh sách; câu đã đổi nội dung, lựa chọn hoặc đáp án không kế thừa lỗi cũ. Dữ liệu ôn tập thuộc trình duyệt hiện tại.
+
 ## Kiểm tra
 
 `npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, chuyển dữ liệu cũ và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs` và `node browser-management-check.cjs` trong môi trường có Playwright/Chrome. Đường dẫn trình duyệt của hai công cụ này theo máy phát triển; bản ứng dụng không phụ thuộc chúng.

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { chromium } = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1105-1297-0_26.1105.1297.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+const { chromium } = require('./browser-runtime.cjs');
 (async () => {
   fs.mkdirSync('output/playwright', { recursive: true });
   const browser = await chromium.launch({ headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
@@ -19,6 +19,15 @@ const { chromium } = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRu
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Home overflows at ${width}px`);
     }
     await page.screenshot({ path: 'output/playwright/home-desktop.png', fullPage: true });
+    await page.goto(pathToFileURL(path.resolve('dist/index.html')).href+'#progress');
+    await page.locator('h1').waitFor();
+    for (const width of [320,390,768,1024,1440]) {
+      await page.setViewportSize({ width, height: 1050 });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Progress overflows at ${width}px`);
+    }
+    assert(await page.locator('[data-action="practice"]').count() > 0, 'Progress offers chapter practice');
+    await page.goto(pathToFileURL(path.resolve('dist/index.html')).href+'#home');
+    await page.locator('h1').waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: 'output/playwright/home-mobile.png', fullPage: true });
     await page.locator('[data-action="random"]').first().click();
@@ -90,10 +99,10 @@ const { chromium } = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRu
     await page.reload();
     assert.equal(await page.locator('.score-circle strong').innerText(), '10.0', 'Reload preserves the selected historical attempt');
     await page.locator('a[href="#sources"]').first().click();
-    assert.equal(await page.locator('.sources-list article').count(), 5);
+    assert.equal(await page.locator('.sources-list article').count(), await page.evaluate(() => StudyLibrary.createDefault([...QUESTION_PART_12, ...QUESTION_PART_3, ...QUESTION_PART_45], QuizEngine.CHAPTERS).subjects[0].chapters.length + 1));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('a[href="#exams"]').first().click();
-    assert.equal(await page.locator('.exam-card').count(), 12);
+    assert.equal(await page.locator('.exam-card').count(), 14);
     await page.locator('[data-action="preset"][data-number="2"]').click();
     await page.locator('#question-title').waitFor();
     await page.screenshot({ path: 'output/playwright/exam-mobile.png', fullPage: true });

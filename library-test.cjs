@@ -6,6 +6,31 @@ const E = require('./dist/engine');
 const L = require('./dist/library');
 const bank = [...QUESTION_PART_12, ...QUESTION_PART_3, ...QUESTION_PART_45];
 const original = L.createDefault(bank, E.CHAPTERS);
+// Review suggestions must follow the newest answer and current question content.
+{
+  const course = original.subjects[0];
+  const attempt = E.makeAttempt(original.questions, { seed: 42, mode: 'practice', chapter: course.chapters[0].id, subjectId: course.id, chapters: course.chapters });
+  attempt.status = 'done';
+  attempt.finishedAt = 1000;
+  const question = attempt.questionSnapshots[0];
+  attempt.answers[question.id] = (question.answer + 1) % 4;
+  assert.equal(E.unseenQuestions(original.questions, [attempt], course.id).length, original.questions.length - 1, 'Only answered questions count as seen');
+  assert.equal(E.unseenQuestions(original.questions, [attempt], 'another-subject').length, 0, 'Coverage is subject-scoped');
+  const initial = E.mistakeQuestions(original.questions, [attempt], course.id);
+  assert(initial.some(q => q.id === question.id), 'Wrong answers are suggested');
+  assert.equal(initial.length, attempt.questions.length, 'Unanswered questions are also suggested');
+  const corrected = structuredClone(attempt);
+  corrected.finishedAt = 2000;
+  corrected.answers[question.id] = question.answer;
+  assert(!E.mistakeQuestions(original.questions, [attempt, corrected], course.id).some(q => q.id === question.id), 'Newest correct answer removes the question regardless of history order');
+  assert.equal(E.mistakeQuestions(original.questions, [attempt], 'another-subject').length, 0);
+  const edited = structuredClone(original.questions);
+  edited.find(q => q.id === question.id).question += ' updated';
+  assert(E.unseenQuestions(edited, [attempt], course.id).some(q => q.id === question.id), 'Updated content can be practiced anew');
+  assert(!E.mistakeQuestions(edited, [attempt], course.id).some(q => q.id === question.id), 'Edited questions do not inherit stale mistakes');
+  const review = E.makeAttempt(initial, { seed: 12, mode: 'practice', chapter: course.chapters[0].id, subjectId: course.id, chapters: course.chapters });
+  assert(E.isValidAttempt(review, original.questions), 'Focused review can be saved and resumed');
+}
 assert.equal(L.validate(original), true);
 assert.equal(original.questions.length, 168);
 assert.equal(original.exams.length, 12);

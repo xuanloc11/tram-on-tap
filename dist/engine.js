@@ -99,6 +99,15 @@
     result.chapterCounts = result.chapterSnapshots.map(c => ({ chapterId: c.id, count: result.questionSnapshots.filter(q => q.chapter === c.id).length }));
     return isValidAttempt(result, legacyBank) ? result : null;
   }
+  function unseenQuestions(bank, history, subjectId) {
+    const seen = new Set();
+    for (const a of history.filter(a => a.status === 'done' && a.subjectId === subjectId)) {
+      for (const row of grade(a, bank).rows) {
+        if (row.selected !== undefined) seen.add(JSON.stringify([row.id, row.question, row.options, row.answer]));
+      }
+    }
+    return bank.filter(q => q.subjectId === subjectId && !seen.has(JSON.stringify([q.id, q.question, q.options, q.answer])));
+  }
   function mistakeQuestions(bank, history, subjectId) {
     const latest = new Map();
     const current = new Map(bank.filter(q => q.subjectId === subjectId).map(q => [q.id, q]));
@@ -113,7 +122,7 @@
     return [...current.values()].filter(q => latest.get(q.id));
   }
   function remaining(a, now = Date.now()) { return a.deadline === null ? null : Math.max(0, Math.ceil((a.deadline - now) / 1000)); }
-  const api = { mistakeQuestions, CHAPTERS, DURATION, rng, shuffle, validateBank, makeAttempt, isValidAttempt, grade, upgradeAttempt, remaining };
+  const api = { unseenQuestions, mistakeQuestions, CHAPTERS, DURATION, rng, shuffle, validateBank, makeAttempt, isValidAttempt, grade, upgradeAttempt, remaining };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.QuizEngine = api;
 })(globalThis);
