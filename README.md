@@ -74,6 +74,8 @@ Trong **Sổ câu cần nhớ**, phần **Luyện những câu đã lưu** bắt
 
 Phiên bản hiện tại: **v0.2.2**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
 
+Trang **Bộ công cụ 20 chức năng** bổ sung một không gian thao tác riêng trong điều hướng: câu hỏi ngẫu nhiên, câu yếu, câu đến hạn, câu chưa trả lời, chuỗi ngày học, mục tiêu tuần, hẹn giờ tập trung, Pomodoro, ghi chú nhanh, đếm ngược kỳ thi, phân bố độ khó, chủ đề nổi bật, độ chính xác gần đây, xu hướng điểm, lịch học 7 ngày, sao lưu/khôi phục bộ công cụ, giao diện nền tối/gọn và hướng dẫn phím tắt. Các thiết lập, ghi chú và hẹn giờ được lưu bền vững trong trình duyệt hiện tại.
+
 **Luyện câu chưa trả lời** trong trang luyện theo chương và Tiến độ chọn những nội dung chưa từng được chọn đáp án theo tiến độ bền vững, tối đa 12 câu mỗi lượt trong chương. Câu chỉ từng bỏ trống vẫn được đề xuất. Nếu đã từng chọn đáp án rồi bỏ trống ở lượt sau, câu vẫn tính vào độ phủ đã trả lời và thuộc nhóm cần ôn lại, không quay về nhóm chưa trả lời. Khác với nhóm này, **chưa gặp** trong Hôm nay/lịch ôn nghĩa là chưa từng có lượt ôn hoàn thành.
 
 Trang chủ có mục **Hôm nay ôn gì?** gợi ý tối đa ba chương của môn đang chọn: ưu tiên chương còn câu sai hoặc bỏ trống, sau đó đến chương ít luyện. Có thể bắt đầu luyện ngay từ gợi ý.

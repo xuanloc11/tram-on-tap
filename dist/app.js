@@ -16,6 +16,8 @@
   let bookmarkStorage; try { bookmarkStorage = localStorage; } catch {} 
   let bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
   let goals = globalThis.StudyGoals.createStore(bookmarkStorage);
+  let toolkitStore = globalThis.StudyToolkit.createStore({ storage: bookmarkStorage });
+  let toolkitUI;
   let editingGoal = false;
   let explorerQuery = '', explorerChapter = '', explorerPage = 1, explorerStatus = 'all', explorerSavedOnly = false;
   let reviewScheduleDay = new Date().toDateString();
@@ -127,7 +129,7 @@
   function learningContext(course = subject()) { return { bank: library.questions, history: state.history, learning: state.learning, subject: course }; }
   function practicePool(kind, course = subject()) { return globalThis.StudyLearningView.selectQuestions(learningContext(course), kind); }
   function shell(content, selected = route) {
-    const navs = [['home', 'grid', 'Góc học tập'], ['today', 'bolt', 'Hôm nay'], ['readiness', 'clock', 'Kế hoạch trước ngày thi'], ['exams', 'file', 'Kho đề thi thử'], ['chapters', 'book', 'Luyện theo bài'], ['review', 'clock', 'Lịch ôn tập'], ['explorer', 'book', 'Tra cứu câu hỏi'], ['bookmarks', 'flag', 'Sổ câu cần nhớ'], ['progress', 'grid', 'Tiến độ ôn tập'], ['history', 'history', 'Lịch sử làm bài'], ['sources', 'leaf', 'Phạm vi ôn tập']];
+    const navs = [['home', 'grid', 'Góc học tập'], ['today', 'bolt', 'Hôm nay'], ['readiness', 'clock', 'Kế hoạch trước ngày thi'], ['exams', 'file', 'Kho đề thi thử'], ['chapters', 'book', 'Luyện theo bài'], ['review', 'clock', 'Lịch ôn tập'], ['explorer', 'book', 'Tra cứu câu hỏi'], ['bookmarks', 'flag', 'Sổ câu cần nhớ'], ['progress', 'grid', 'Tiến độ ôn tập'], ['history', 'history', 'Lịch sử làm bài'], ['toolkit', 'bolt', 'Bộ công cụ 20 chức năng'], ['sources', 'leaf', 'Phạm vi ôn tập']];
     const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục']];
     const nav = items => items.map(([id,i,label]) => `<a href="#${id}" class="nav-item ${selected === id ? 'active' : ''}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'exams' ? `<span class="nav-count">${subjectExams().length}</span>` : ''}</a>`).join('');
     app.innerHTML = `<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${localMode ? 'Dữ liệu lưu trên máy chủ local' : 'Dữ liệu lưu trong trình duyệt'}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.2.2 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer></div>`;
@@ -149,6 +151,9 @@
   function dailyGoal() {
     const goal = goals.getGoal(subject().id);
     return globalThis.StudyGoals.render({ history: state.history, subject: subject(), goal, esc }) + (editingGoal ? `<form id="goal-form" class="explorer-form"><label>Số câu mỗi ngày<input name="questions" type="number" min="1" max="500" required value="${goal.questions}"></label><label>Số phút mỗi ngày<input name="minutes" type="number" min="1" max="240" required value="${goal.minutes}"></label><button class="btn primary" type="submit">Lưu mục tiêu</button></form>` : '');
+  }
+  function toolkitPage() {
+    return shell(toolkitUI.render(), 'toolkit');
   }
   function home() {
     const stats = summary(), course = subject(), config = subjectExams()[0], active = state.active?.status === 'active';
@@ -317,6 +322,7 @@
       const timer = document.getElementById('today-timer');
       if (timer) timer.textContent = timeText(Math.floor(Today.elapsed(state.active) / 1000));
     }
+    toolkitUI?.tick();
     const a = state.active; if (!a || a.status !== 'active' || a.mode !== 'exam') return;
     const left = E.remaining(a); const el = document.getElementById('timer');
     if (el) { el.textContent = timeText(left); el.parentElement.classList.toggle('urgent', left <= 300); }
@@ -405,7 +411,7 @@
   }
   function render() {
     if (route === 'today') { today(); showProgressWarning(); tick(); return; }
-    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'readiness') shell(examReadiness(), 'readiness'); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
+    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'readiness') shell(examReadiness(), 'readiness'); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'toolkit') toolkitPage(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
     showProgressWarning(); tick();
   }
   function showProgressWarning() {
@@ -414,6 +420,20 @@
   function goQuestion(index) { const a = state.active; a.current = Math.max(0, Math.min(a.questions.length-1,index)); save(); exam(); document.getElementById('question-title')?.focus({ preventScroll: true }); if (innerWidth < 850) window.scrollTo({ top: 0, behavior: 'smooth' }); }
   const managementContext = { getLibrary: () => library, getSubjectId: () => subject().id, isLocalServer: () => localMode, onSave: saveLibrary, onSelectSubject: selectSubject, exportProgress, validateProgress, restoreProgress, navigate: next => { location.hash = next; }, refresh: render, toast, confirm, esc, icon, heading };
   globalThis.StudyManagement.mount(managementContext);
+  function startToolkitExam(options) {
+    const go = () => {
+      try {
+        if (!library.subjects.some(s => s.id === options.subject.id)) throw new Error('Môn học đã bị xóa. Hãy chọn môn đang có.');
+        const attempt = globalThis.StudyToolkit.customAttempt({ ...options, seed: crypto.getRandomValues(new Uint32Array(1))[0], now: Date.now() });
+        persistState({ ...state, active: attempt, subjectId: options.subject.id });
+        completionFailure = false; syncBank(); route = 'exam';
+        if (location.hash === '#exam') render(); else location.hash = 'exam';
+      } catch (error) { toast(error.message); }
+    };
+    if (state.active?.status === 'active') confirm('Bắt đầu đề tùy chỉnh?', 'Đề mới sẽ thay thế bài đang làm dở. Chỉ khi nộp bài mới cập nhật tiến độ.', go, 'Bắt đầu đề mới'); else go();
+  }
+  toolkitUI = globalThis.StudyToolkitUI.create({ store: toolkitStore, getContext: () => ({ bank: library.questions, history: state.history, learning: progressBlocked ? undefined : state.learning, subject: subject(), bookmarks: bookmarks.get(subject().id) }), refresh: render, toast, confirm, heading, startCustom: startToolkitExam });
+  toolkitUI.mount(app);
   app.addEventListener('click', event => {
     const target = event.target.closest('[data-action]'); if (!target) return;
     const action = target.dataset.action, a = state.active;
@@ -442,6 +462,12 @@
     else if (action === 'filter') { reviewFilter = target.dataset.filter; results(); }
     else if (action === 'retry' && review && Object.hasOwn(review, 'explorerFilters') && review.practiceKind !== 'explorer') toast('Bộ lọc và loại lượt luyện không khớp. Hãy tra cứu và chọn lại nhóm câu.');
     else if (action === 'retry' && review?.practiceKind === 'explorer') startExplorerPractice({ subjectId: review.subjectId, chapter: review.chapter, filters: review.explorerFilters, previousIds: review.questions.map(q => q.id) });
+    else if (action === 'retry' && review?.mode === 'exam' && review.examId === null) {
+      const course = library.subjects.find(s => s.id === review.subjectId);
+      if (!course) { toast('Môn học đã bị xóa. Hãy chọn môn đang có.'); return; }
+      const ids = new Set(review.questions.map(q => q.id));
+      startToolkitExam({ subject: course, bank: library.questions.filter(q => q.subjectId === course.id && ids.has(q.id)), count: review.questions.length, durationMinutes: review.durationMinutes });
+    }
     else if (action === 'retry' && review) {
       const course = library.subjects.find(s => s.id === review.subjectId), focused = course && focusedQuestions(review.practiceKind, course, review.chapter);
       if (focused && !focused.length) { returnToPractice(course, review.practiceKind); return; }
@@ -488,6 +514,14 @@
   });
   window.addEventListener('hashchange', () => { route = location.hash.slice(1) || 'home'; render(); document.querySelector('h1')?.focus({ preventScroll: true }); window.scrollTo(0,0); });
   document.querySelector('.skip').addEventListener('click', event => { event.preventDefault(); document.getElementById('main')?.focus(); document.getElementById('main')?.scrollIntoView(); });
+  document.addEventListener('keydown', event => {
+    const active = state.active;
+    if (route !== 'exam' || !active || active.status !== 'active' || document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.target.closest('textarea,select,[contenteditable="true"],input:not([type="radio"])')) return;
+    if (active.mode === 'today' && active.today.paused || active.mode === 'exam' && E.remaining(active) === 0) return;
+    const action = event.key === 'ArrowRight' ? 'next' : event.key === 'ArrowLeft' ? 'prev' : event.key.toLowerCase() === 'f' ? 'flag' : null;
+    if (action) { const control = app.querySelector(`[data-action="${action}"]`); if (control && !control.disabled) { event.preventDefault(); control.click(); } }
+    else if (/^[1-4]$/.test(event.key)) { const input = app.querySelectorAll('input[name="answer"]')[Number(event.key) - 1]; if (input && !input.closest('fieldset[disabled]')) { event.preventDefault(); input.click(); } }
+  });
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
   route = location.hash.slice(1) || 'home'; render(); setInterval(tick, 1000);
