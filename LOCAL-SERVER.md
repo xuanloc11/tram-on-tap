@@ -8,12 +8,12 @@ Nếu cổng 4173 đã được dùng, có thể chọn cổng khác bằng bi�
 
 ## Dữ liệu và tệp
 
-- Môn học, chương, câu hỏi và đề thi được lưu tại `data/library.json`.
+- Môn học, chương, bài lý thuyết, câu hỏi và đề thi được lưu tại `data/library.json`.
 - Tệp đã tải lên nằm trong `data/uploads`; danh sách tệp nằm tại `data/files.json`.
 - Hỗ trợ PDF, DOCX, PPTX, XLSX, TXT, CSV, JSON, PNG, JPG và ZIP; tối đa 25 MB mỗi tệp.
-- Tệp được tải xuống dưới dạng tệp đính kèm. Hệ thống không chạy hoặc tự chuyển tệp thành câu hỏi.
+- Tệp trong **Tệp tài liệu** được tải xuống dưới dạng tệp đính kèm. Để chuyển CSV/TSV thành câu hỏi, dùng **Ngân hàng câu hỏi → Thêm câu hỏi từ CSV / TSV** rồi kiểm tra và xác nhận nhập; hệ thống không tự nhập tệp đính kèm.
 - Muốn xóa một môn có tệp, hãy xóa các tệp của môn đó trước. Việc thay thế thư viện cũng giữ nguyên quy tắc này để tránh mất liên kết tệp.
-- Thư mục `data` không được đưa lên GitHub. Để sao lưu đầy đủ, dừng máy chủ và sao chép toàn bộ thư mục `data`; file JSON xuất từ giao diện chỉ chứa môn, chương, câu hỏi và đề thi, không chứa tệp đính kèm hoặc lịch sử cá nhân của trình duyệt.
+- Thư mục `data` không được đưa lên GitHub. Để sao lưu đầy đủ, dừng máy chủ và sao chép toàn bộ thư mục `data`; file JSON thư viện xuất từ giao diện chứa môn, chương, bài lý thuyết đã lưu, câu hỏi và đề thi, không chứa tệp đính kèm hoặc lịch sử cá nhân của trình duyệt.
 
 Không có chức năng tài khoản theo yêu cầu. Bất kỳ ai sử dụng trình duyệt trên máy này khi máy chủ đang mở đều có thể quản lý dữ liệu. Bản website được lưu trữ trên Internet không có quyền ghi tệp vào máy bạn; muốn dùng phần quản lý tệp, hãy mở bản chạy ở địa chỉ localhost bên trên.
 

@@ -28,6 +28,25 @@ Bản local lưu môn/lý thuyết/câu hỏi/đề ở `data/library.json`; t�
 
 JSON thư viện không chứa bản nháp lý thuyết, tệp đính kèm hay lịch sử trình duyệt. Để chuyển cả kết quả học tập, tải thêm **bản sao tiến độ JSON** trong **Sao lưu & khôi phục → Tiến độ học tập**. Bản website tĩnh lưu thư viện trong trình duyệt; phần tải tệp lên ổ đĩa cần bản chạy bằng `start-local.cmd`.
 
+## Nhập hàng loạt và chia sẻ môn học
+
+Trong **Ngân hàng câu hỏi**, khối **Thêm câu hỏi từ CSV / TSV** giúp chuyển nội dung từ bảng tính vào đúng môn đang chọn. Dùng mẫu CSV/TSV có sẵn, chọn tệp UTF-8 hoặc dán bảng đã sao chép; dấu phẩy, chấm phẩy và tab có thể được nhận diện tự động. Mỗi lần tối đa **5 MiB và 2.000 dòng câu hỏi**. Tạo chương trước khi nhập. Mở **Nhập hàng loạt · CSV / TSV** để hiện biểu mẫu; đóng phần này vẫn giữ nội dung trong thẻ hiện tại.
+
+Các cột bắt buộc là `question,A,B,C,D,answer`. Có thể thêm `chapter,explanation,source,topic,level`; `chapter` là **mã số chương đang có**, không phải tiêu đề. Nếu dòng không có mã chương, chọn chương mặc định trong biểu mẫu. Đáp án nhận **A–D hoặc 1–4**, mức độ nhận **Cơ bản** hoặc **Vận dụng**. Bốn lựa chọn phải khác nhau. Dùng dấu ngoặc kép cho ô có dấu phân cách hoặc xuống dòng, và gõ hai dấu ngoặc kép liền nhau để giữ một dấu ngoặc kép trong ô. Nên tải mẫu từ ứng dụng để dùng đúng định dạng.
+
+**Phân tích & xem trước** hiển thị số câu có thể thêm, câu trùng và dòng lỗi, kèm số dòng và lý do; có thể tải báo cáo JSON. Mặc định bỏ qua câu trùng và chặn cả đợt nếu còn dòng lỗi. Chỉ khi bật tùy chọn nhập những dòng hợp lệ mới được bỏ qua các dòng sai. Câu trùng được nhận diện trong cùng chương theo nội dung, bốn lựa chọn và đáp án đúng, kể cả khi thứ tự lựa chọn đổi; không xóa dấu tiếng Việt. Sửa nội dung hoặc tùy chọn sẽ yêu cầu kiểm tra lại. Chỉ nút xác nhận nhập mới lưu thư viện; lỗi lưu hoặc xung đột cửa sổ được báo và giữ nội dung đang nhập.
+
+Có thể xuất câu hỏi của **cả môn hoặc một chương** thành CSV UTF-8 để sửa hoặc chia sẻ. Bản xuất thêm dấu bảo vệ trước ô có nguy cơ được bảng tính hiểu thành công thức, cùng cột định dạng `__tram_format`. Giữ nguyên cột này khi muốn nhập lại đúng nội dung gốc; CSV bên ngoài không có dấu định dạng sẽ giữ nguyên dấu nháy đơn do người dùng gõ. Đây là dữ liệu câu hỏi, không phải CSV kết quả làm bài.
+
+Trong **Sao lưu & khôi phục**, khối chia sẻ môn học cho phép:
+
+- Xuất **gói một môn JSON** gồm chương, câu hỏi, cấu trúc đề và bài lý thuyết đã lưu.
+- Chọn gói môn để xem tên và số lượng nội dung, rồi thêm thành **môn mới với mã riêng**. Môn đang có được giữ nguyên; đây là thao tác thêm, khác với khôi phục toàn bộ thư viện.
+- Nhân bản môn đang chọn thành một bản riêng để biên soạn tiếp.
+- Xuất các bài lý thuyết đã lưu của môn thành Markdown, xếp theo chương và phần tài liệu chung.
+
+Gói môn phiên bản 1 dùng định dạng `tram-on-tap-course`, giới hạn 5 MiB và 2.000 câu hỏi/đề/chương; tổng thư viện vẫn tối đa 1.000 bài lý thuyết. Gói chia sẻ **không gồm ngày kiểm tra cá nhân, tiến độ, lịch sử, dấu nhớ, sổ tay, bản nháp hay tệp đính kèm**. Nhập hoặc nhân bản tạo mã môn/câu hỏi mới nên không chuyển tiến độ; muốn chuyển kết quả, dùng bản sao toàn bộ thư viện và bản sao tiến độ có mã tương ứng. Các thao tác nhập/xuất nội dung không ghi thêm lượt học hoặc thay đổi lịch ôn.
+
 ## Lý thuyết của bạn
 
 Mở **Lý thuyết** trên thanh điều hướng rồi chọn **Soạn lý thuyết**. Mỗi bài có tiêu đề tối đa 200 ký tự, nội dung tối đa 100.000 ký tự, một chương hoặc **Lý thuyết chung cho môn**, và tối đa 12 thẻ khác nhau, mỗi thẻ 40 ký tự, ngăn cách bằng dấu phẩy. Có thể chỉnh sửa hoặc xóa bài đã lưu; thao tác xóa cần xác nhận và không xóa câu hỏi. Thư viện chứa tối đa 1.000 bài lý thuyết.
@@ -180,7 +199,7 @@ Trong **Luyện tập & ghi nhớ**, mục **Ôn câu sai & bỏ trống** tạo
 
 ## Kiểm tra
 
-`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, lõi lý thuyết (`study-materials-test.cjs`), mô hình Trạm/Lộ trình (`study-station-test.cjs`), chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, bộ công cụ học tập, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs`, `node explorer-practice-browser-check.cjs`, `node study-toolkit-browser-check.cjs`, `node study-workspace-browser-check.cjs`, `node study-materials-browser-check.cjs` và `node study-station-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
+`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, lõi nhập/xuất (`study-transfer-test.cjs`), lõi lý thuyết (`study-materials-test.cjs`), mô hình Trạm/Lộ trình (`study-station-test.cjs`), chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, bộ công cụ học tập, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs`, `node explorer-practice-browser-check.cjs`, `node study-toolkit-browser-check.cjs`, `node study-workspace-browser-check.cjs`, `node study-materials-browser-check.cjs` và `node study-station-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
 
 `study-workspace-browser-check.cjs` kiểm tra các công cụ trong đúng màn hình, liên kết trực tiếp và tiêu điểm bàn phím, chuyển từ bộ sưu tập/phân tích sang thẻ ghi nhớ, ghi chú theo môn, in, sao lưu và hẹn giờ khi chuyển trang; dùng dữ liệu thử riêng ở cả chế độ mở tệp và máy chủ local.
 
@@ -191,3 +210,5 @@ Trong **Luyện tập & ghi nhớ**, mục **Ôn câu sai & bỏ trống** tạo
 Các kiểm tra gồm phân bổ câu theo chương, thời lượng tùy chỉnh, lịch sử không đổi sau khi sửa đáp án, nhập/xuất JSON, dữ liệu nhập sai, chống ghi đè giữa hai cửa sổ, tải/xóa tệp, bảo toàn dữ liệu lỗi và bố cục 320–1440px.
 
 `npm run test:portable:browser` (hoặc `node portable-browser-check.cjs`) kiểm tra nút tải ZIP qua HTTP và nội dung tệp tải, Cài đặt ở 320–1440 px, cùng việc tạo/đọc/tải lại lý thuyết ngoại tuyến từ gói đã giải nén. Chạy `npm run build:portable` trước kiểm tra này.
+
+`npm run test:transfer:browser` kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt với dữ liệu thử riêng, ở chế độ mở tệp và máy chủ local, cùng các kích thước mobile/desktop.
