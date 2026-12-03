@@ -178,6 +178,26 @@ async function readerBookmarkChecks(h) {
   console.log('PASS ' + h.mode + ' native question reader: full choices, collapsed answer, read-only state, Escape/focus return/no leaked trap, course-scoped bookmark persistence and quota failure truth.');
 }
 
+async function bookmarkLimitChecks(h) {
+  const { page } = h, f = fixture();
+  f.bookmarks[MAIN] = ['sq01', ...Array.from({ length: 9999 }, (_, index) => 'saved-limit-' + index)];
+  require('../../dist/bookmarks').normalizeData({ version: 1, subjects: f.bookmarks });
+  await h.reset(f); const before = await h.personal(), raw = await page.evaluate(key => localStorage.getItem(key), BOOK);
+  await search(h, { query: 'sq00' }); await openQuestion(h, 'sq00'); assert.equal(await detailAction(page, 'bookmark').getAttribute('aria-pressed'), 'false');
+  await detailAction(page, 'bookmark').click(); const warning = dialog(page).locator('[data-library-search-reader-error]'); await warning.waitFor({ state: 'visible' });
+  assert((await warning.innerText()).trim().length > 0, 'The per-course bookmark limit is reported visibly'); assert.equal(await detailAction(page, 'bookmark').getAttribute('aria-pressed'), 'false', 'Rejected addition does not claim saved state');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), BOOK) === raw, true, 'Rejected 10001st bookmark preserves the exact durable raw store'); await unchanged(h, before);
+  if (h.mode === 'file') await h.screenshot('bookmark-limit-rejected');
+  await close(h); await search(h, { query: 'sq01' }); await openQuestion(h, 'sq01'); assert.equal(await detailAction(page, 'bookmark').getAttribute('aria-pressed'), 'true');
+  await detailAction(page, 'bookmark').click(); assert.equal(await detailAction(page, 'bookmark').getAttribute('aria-pressed'), 'false', 'Removing a saved current question still works after a rejected addition');
+  const removed = await h.saved(BOOK); assert.equal(removed[MAIN].length, 9999); assert.equal(removed[MAIN].includes('sq01'), false); assert.deepEqual(removed[OTHER], before[BOOK][OTHER]);
+  const expected = clone(before); expected[BOOK] = removed; await unchanged(h, expected);
+  await close(h); await search(h, { query: 'sq00' }); await openQuestion(h, 'sq00'); await detailAction(page, 'bookmark').click(); assert.equal(await detailAction(page, 'bookmark').getAttribute('aria-pressed'), 'true', 'Store remains usable and accepts a new bookmark after space is freed');
+  assert.equal(await dialog(page).locator('[data-library-search-reader-error]').isVisible(), false); const recovered = await h.saved(BOOK); assert.equal(recovered[MAIN].length, 10000); assert.equal(recovered[MAIN].includes('sq00'), true); assert.equal(recovered[MAIN].includes('sq01'), false); expected[BOOK] = recovered; await unchanged(h, expected);
+  await close(h); await page.reload(); await root(page).waitFor(); await openQuestion(h, 'sq00'); assert.equal(await detailAction(page, 'bookmark').getAttribute('aria-pressed'), 'true', 'Successful recovery remains saved after reload'); await close(h);
+  console.log('PASS ' + h.mode + ' bookmark limit: valid 10000-ID course rejects the 10001st visibly with unchanged aria/raw/personal state; removal succeeds, new save recovers and persists after reload.');
+}
+
 async function navigationChecks(h) {
   const { page } = h; await h.reset(); const before = await h.personal();
   await search(h, { subjectId: MAIN, kind: 'material' }); await page.locator('[data-library-search-action="page"][data-library-search-page="2"]').click(); const list = page.url(), ids = await resultIds(page), id = ids[0];
@@ -336,7 +356,7 @@ async function main() {
       if (process.env.SEARCH_MODE && process.env.SEARCH_MODE !== mode) continue; const h = await harness(browser, server, mode);
       try {
         if (!process.env.SEARCH_FOCUS || process.env.SEARCH_FOCUS === 'functional') {
-          const checks = [queryChecks, scopePaginationChecks, readerBookmarkChecks, navigationChecks, practiceChecks, invalidChecks, entryChecks, timedExpiryChecks, homeEntryLayoutChecks, draftBackChecks, expiryFailureChecks], only = process.env.SEARCH_CHECK?.split(',');
+          const checks = [queryChecks, scopePaginationChecks, readerBookmarkChecks, bookmarkLimitChecks, navigationChecks, practiceChecks, invalidChecks, entryChecks, timedExpiryChecks, homeEntryLayoutChecks, draftBackChecks, expiryFailureChecks], only = process.env.SEARCH_CHECK?.split(',');
           if (only) assert.deepEqual(only.filter(name => !checks.some(check => check.name === name)), [], 'SEARCH_CHECK names must match an existing functional group');
           for (const check of checks) if (!only || only.includes(check.name)) { console.log('RUN ' + mode + ' ' + check.name); await check(h); }
         }

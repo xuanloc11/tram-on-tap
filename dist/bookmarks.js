@@ -67,7 +67,9 @@
       const ids = new Set(get(subject));
       const added = !ids.has(id);
       if (added) ids.add(id); else ids.delete(id);
-      data[subject] = [...ids];
+      const nextIds = [...ids];
+      if (strict) normalizeData({ version: 1, subjects: { ...data, [subject]: nextIds } });
+      data[subject] = nextIds;
       persist();
       if (strict && error) {
         if (existed) data[subject] = previous; else delete data[subject];

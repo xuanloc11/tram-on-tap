@@ -29,6 +29,30 @@ for(const badRaw of ['{bad','[]','null','42','{"s":"wrong"}','{"s":[1]}','{"s":[
 }
 assert.throws(()=>B.createStore().toggle('s','q',{strict:true}),/bộ nhớ/);
 assert.throws(()=>strictStore.toggle('s','q',{strict:'yes'}),/Tùy chọn/);
+function atLimit(subjects) {
+  B.normalizeData({version:1,subjects});
+  let raw=JSON.stringify(subjects), writes=0;
+  const storage={getItem:()=>raw,setItem:(_,next)=>{writes++;raw=next;}};
+  return {store:B.createStore({storage}),storage,get raw(){return raw;},get writes(){return writes;}};
+}
+const subjectLimit=atLimit({s:Array.from({length:10000},(_,i)=>'q'+i)}), subjectRaw=subjectLimit.raw;
+assert.throws(()=>subjectLimit.store.toggle('s','overflow',{strict:true}),/không hợp lệ|giới hạn/);
+assert.equal(subjectLimit.raw,subjectRaw); assert.equal(subjectLimit.writes,0); assert.equal(subjectLimit.store.get('s').length,10000);
+assert.equal(subjectLimit.store.toggle('s','q0',{strict:true}),false,'Rejected addition does not lock removals');
+assert.equal(subjectLimit.store.toggle('s','replacement',{strict:true}),true);
+assert.equal(B.createStore({storage:subjectLimit.storage}).get('s').length,10000);
+const totalLimit=atLimit(Object.fromEntries(Array.from({length:10},(_,s)=>['s'+s,Array.from({length:5000},(_,q)=>'q'+q)]))), totalRaw=totalLimit.raw;
+assert.throws(()=>totalLimit.store.toggle('s0','overflow',{strict:true}),/50000/);
+assert.equal(totalLimit.raw,totalRaw); assert.equal(totalLimit.writes,0); assert.equal(totalLimit.store.get('s0').length,5000);
+assert.equal(totalLimit.store.toggle('s0','q0',{strict:true}),false);
+assert.equal(totalLimit.store.toggle('s0','replacement',{strict:true}),true);
+B.normalizeData({version:1,subjects:JSON.parse(totalLimit.raw)});
+const courseLimit=atLimit(Object.fromEntries(Array.from({length:1000},(_,s)=>['s'+s,[]]))), courseRaw=courseLimit.raw;
+assert.throws(()=>courseLimit.store.toggle('new-subject','q',{strict:true}),/1000/);
+assert.equal(courseLimit.raw,courseRaw); assert.equal(courseLimit.writes,0); assert.deepEqual(courseLimit.store.get('new-subject'),[]);
+assert.equal(courseLimit.store.toggle('s0','q',{strict:true}),true,'Existing subjects remain writable at the subject-count cap');
+assert.equal(courseLimit.store.toggle('s0','q',{strict:true}),false);
+B.normalizeData({version:1,subjects:JSON.parse(courseLimit.raw)});
 assert.equal(store.toggle('s','q'),true); assert.deepEqual(store.get('s'),['q']); assert.deepEqual(store.get('other'),[]);
 const copy = store.get('s'); copy.push('bad'); assert.deepEqual(store.get('s'),['q']);
 assert.deepEqual(B.createStore({storage}).get('s'),['q']);
