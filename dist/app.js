@@ -228,7 +228,7 @@
   function settingsPage() {
     const fromFile = location.protocol === 'file:';
     const transfer = '<a class="btn secondary" href="#manage-data">Sao lưu & chuyển dữ liệu</a>';
-    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-portable.zip" download="tram-on-tap-0.8.0-portable.zip">Tải app cho máy tính · ZIP</a>';
+    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-0.8.0-portable.zip" download="tram-on-tap-0.8.0-portable.zip">Tải app cho máy tính · ZIP</a>';
     return heading('KHÔNG GIAN HỌC CỦA BẠN', 'Cài đặt', 'Chọn cách hiển thị và các phím tắt phù hợp với bạn.') +
       '<section class="study-download" aria-labelledby="download-title"><div><p class="eyebrow">MANG KHÔNG GIAN HỌC THEO BẠN</p><h2 id="download-title">Dùng Trạm ôn tập trên máy tính</h2><p>Giải nén gói tải về rồi mở <strong>Mo-Tram-On-Tap.cmd</strong> trên Windows, hoặc mở <strong>app/index.html</strong> bằng Chrome, Edge hay Firefox. Không cần tài khoản hoặc Node.js.</p><p class="download-note">Bản ZIP chạy bằng trình duyệt, dùng được khi mất mạng với phông chữ dự phòng. Dữ liệu bản web và bản tải về lưu riêng: xuất thư viện, tiến độ và bộ công cụ trong Sao lưu & khôi phục để chuyển sang nơi mới. Tệp đính kèm trên ổ đĩa cần bản máy chủ local.</p></div><div class="download-actions">' + download + transfer + '</div></section>' +
       '<p><a class="btn secondary" href="#toolkit">Tìm tất cả tính năng & ghim lối tắt</a></p>';

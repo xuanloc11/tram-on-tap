@@ -5,7 +5,8 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 
 const ROOT_FOLDER = 'Tram-on-tap';
-const DEFAULT_OUTPUT = 'dist/downloads/tram-on-tap-portable.zip';
+const defaultOutput = version => 'dist/downloads/tram-on-tap-' + version + '-portable.zip';
+const DEFAULT_OUTPUT = defaultOutput(require('../package.json').version);
 const LEGAL_FILES = ['LICENSE','THIRD_PARTY_NOTICES.md','licenses/BeVietnamPro-OFL.txt'];
 const ASSET_EXTENSIONS = new Set(['.html','.css','.js','.mjs','.svg','.png','.jpg','.jpeg','.gif','.webp','.avif','.ico','.woff','.woff2','.ttf','.otf']);
 const PRIVATE_SEGMENTS = new Set(['downloads','data','output','node_modules','credentials','secrets']);
@@ -203,7 +204,7 @@ function buildPortable({rootDir = path.resolve(__dirname, '..'), outputPath} = {
   entries.push({name:ROOT_FOLDER+'/SHA256SUMS.txt',bytes:Buffer.from(manifest,'utf8')});
   entries.sort((a,b)=>compareNames(a.name,b.name));
   const bytes = zip(entries);
-  outputPath = path.resolve(rootDir,outputPath || DEFAULT_OUTPUT);
+  outputPath = path.resolve(rootDir,outputPath || defaultOutput(version));
   if (path.extname(outputPath).toLowerCase() !== '.zip') throw new Error('Tệp đầu ra phải có phần mở rộng .zip.');
   assertNoSymlinks(outputPath);
   fs.mkdirSync(path.dirname(outputPath),{recursive:true});

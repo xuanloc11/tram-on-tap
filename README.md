@@ -130,7 +130,7 @@ Khi xóa chương, bài lý thuyết của chương được chuyển về **Lý
 
 ## Bản portable và chế độ ngoại tuyến
 
-1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
+1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-0.8.0-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
 2. Giải nén toàn bộ gói ZIP, giữ nguyên thư mục `Tram-on-tap` và các tệp bên trong.
 3. Trên Windows, mở `Tram-on-tap/Mo-Tram-On-Tap.cmd`; hoặc mở `Tram-on-tap/app/index.html` bằng Chrome, Edge hay Firefox. Dùng bản portable không cần Node.js hoặc tài khoản.
 
@@ -138,7 +138,7 @@ Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng d�
 
 Dữ liệu gắn với trình duyệt và địa chỉ/đường dẫn mở ứng dụng, không được ghi ngược vào ZIP. Bản web, bản máy chủ local và bản giải nén có vùng lưu dữ liệu riêng; chuyển vị trí thư mục cũng có thể làm trình duyệt dùng vùng lưu khác. Trước khi chuyển, vào **Sao lưu & khôi phục** xuất **thư viện**, **tiến độ học tập** và **bộ công cụ**, rồi nhập các bản tương ứng ở nơi mới (thư viện trước để có đúng mã môn/câu hỏi). Bản nháp lý thuyết chưa lưu không nằm trong các bản sao; hãy lưu bài vào thư viện hoặc giữ nội dung riêng trước khi chuyển. Tệp đính kèm trên ổ đĩa cần máy chủ local và sao lưu riêng thư mục dữ liệu; máy chủ này không được đóng gói trong bản portable.
 
-Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; vị trí đầu ra mặc định là `dist/downloads/tram-on-tap-portable.zip`.
+Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; tên ZIP mặc định tự lấy phiên bản từ `package.json`, theo mẫu `dist/downloads/tram-on-tap-<version>-portable.zip` (bản hiện tại: `tram-on-tap-0.8.0-portable.zip`). Khi tăng phiên bản, lần đóng gói sau tạo tên mới và giữ nguyên các gói có tên phiên bản cũ.
 
 Nếu nhận bản ZIP của mã nguồn, giải nén toàn bộ rồi mở `start-local.cmd` để dùng đầy đủ phần quản lý tệp; máy vẫn cần Node.js như hướng dẫn trên.
 

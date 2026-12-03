@@ -5,7 +5,7 @@ output/
 node_modules/
 data/
 
-!dist/downloads/tram-on-tap-portable.zip
+!dist/downloads/tram-on-tap-*-portable.zip
 
 # Local copies extracted from the portable download.
 /dist/downloads/*/

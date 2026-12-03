@@ -6,12 +6,15 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('../helpers/browser-runtime.cjs');
 const { createServer } = require('../../server.cjs');
+const { version } = require('../../package.json');
+const archiveName = 'tram-on-tap-' + version + '-portable.zip';
+const archiveHref = '/downloads/' + archiveName;
 
 async function main() {
   const output = path.resolve(PROJECT_ROOT, 'output');
   await fs.mkdir(output, { recursive: true });
   const temporary = await fs.mkdtemp(path.join(output, 'portable-browser-'));
-  const archive = path.resolve(PROJECT_ROOT, 'dist/downloads/tram-on-tap-portable.zip');
+  const archive = path.resolve(PROJECT_ROOT, 'dist/downloads', archiveName);
   const extracted = path.join(temporary, 'extracted');
   const zipBytes = await fs.readFile(archive);
   execFileSync('python', ['-c', 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', archive, extracted]);
@@ -27,15 +30,17 @@ async function main() {
     const download = page.locator('.study-download a[download]'); await download.waitFor();
     assert.equal(await page.locator('main h1').innerText(), 'Cài đặt');
     assert.equal(await page.locator('main #tk-preferences').count(), 1, 'Existing settings remain integrated');
+    assert.equal(new URL(await download.getAttribute('href'), page.url()).pathname, archiveHref, 'Settings links to the versioned archive on disk');
+    assert.equal(await download.getAttribute('download'), archiveName, 'Settings uses the versioned download filename');
     if (!process.env.PORTABLE_SKIP_DOWNLOAD) {
       const address = 'http://127.0.0.1:' + server.address().port;
-      const head = await page.request.head(address + '/downloads/tram-on-tap-portable.zip');
+      const head = await page.request.head(address + archiveHref);
       assert.equal(head.status(), 200); assert.equal(head.headers()['content-type'], 'application/zip');
       assert.equal(Number(head.headers()['content-length']), zipBytes.length);
       assert.equal((await head.body()).length, 0);
       assert.equal((await page.request.get(address + '/downloads/not-a-release.zip')).status(), 404);
       const [receipt] = await Promise.all([page.waitForEvent('download'), download.click()]);
-      assert.equal(receipt.suggestedFilename(), 'tram-on-tap-' + require('../../package.json').version + '-portable.zip');
+      assert.equal(receipt.suggestedFilename(), archiveName);
       assert.deepEqual(await fs.readFile(await receipt.path()), zipBytes, 'HTTP download is the verified package');
       console.log('PASS portable HTTP download: exact ZIP bytes, filename, MIME and HEAD.');
     }

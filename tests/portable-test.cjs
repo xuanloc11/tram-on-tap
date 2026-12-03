@@ -108,6 +108,7 @@ function fixture() {
 function builderChecks() {
   assert.equal(crc32(Buffer.from('123456789')),0xcbf43926,'CRC-32 matches the independent standard test vector');
   const rootDir=fixture(), result=buildPortable({rootDir});
+  assert.equal(result.outputPath,path.join(rootDir,'dist/downloads/tram-on-tap-1.2.3-test+portable-portable.zip'),'Default filename includes the exact fixture package version, including prerelease/build metadata');
   assert.deepEqual(result.files,['app.js','assets/base.css','assets/mark.svg','assets/second.css','index.html']);
   const first=fs.readFileSync(result.outputPath);
   fs.utimesSync(path.join(rootDir,'dist/app.js'),new Date(1000),new Date(2000));
@@ -151,6 +152,10 @@ function builderChecks() {
   assert.throws(()=>buildPortable({rootDir}),/liên kết tượng trưng/,'Directory symlinks/junctions are never followed');
   assert.deepEqual(fs.readFileSync(result.outputPath),first);
   fs.writeFileSync(index,original);
+  fs.writeFileSync(path.join(rootDir,'package.json'),JSON.stringify({version:'2.0.0'}));
+  const upgraded=buildPortable({rootDir});
+  assert.equal(path.basename(upgraded.outputPath),'tram-on-tap-2.0.0-portable.zip','A later version automatically gets a different filename');
+  assert.deepEqual(fs.readFileSync(result.outputPath),first,'Building a new version preserves the previously named archive');
   const cli=spawnSync(process.execPath,[path.join(PROJECT_ROOT,'scripts','build-portable.cjs'),path.join(temporary,'cli.zip')],{encoding:'utf8',timeout:30000,windowsHide:true});
   assert.equal(cli.status,0,cli.stderr);
   const cliResult=JSON.parse(cli.stdout);assert.equal(cliResult.outputPath,path.join(temporary,'cli.zip'));
