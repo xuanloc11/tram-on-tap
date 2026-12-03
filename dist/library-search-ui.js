@@ -238,7 +238,7 @@
       });
       root.addEventListener?.('hashchange', () => { closeReader(false); if (lastHash !== hash()) lastHash = null; });
     }
-    return { render, mount, close: () => closeReader(false) };
+    return { render, mount, openQuestion, close: () => closeReader(false) };
   }
   const api = { create };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

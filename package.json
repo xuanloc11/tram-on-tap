@@ -1,6 +1,6 @@
 {
   "name": "tram-on-tap",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "license": "MIT",
   "description": "Trạm ôn tập nhiều môn với quản lý dữ liệu và tệp trên máy cá nhân",
@@ -12,7 +12,8 @@
     "test:portable:browser": "node tests/browser/portable-browser-check.cjs",
     "test:transfer:browser": "node tests/browser/study-transfer-browser-check.cjs",
     "test:batch:browser": "node tests/browser/question-batch-browser-check.cjs",
-    "test:search:browser": "node tests/browser/library-search-browser-check.cjs"
+    "test:search:browser": "node tests/browser/library-search-browser-check.cjs",
+    "test:health:browser": "node tests/browser/library-health-browser-check.cjs"
   },
   "engines": {
     "node": ">=20"

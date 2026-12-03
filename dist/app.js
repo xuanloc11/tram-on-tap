@@ -19,7 +19,7 @@
   let bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
   let goals = globalThis.StudyGoals.createStore(bookmarkStorage);
   let toolkitStore = globalThis.StudyToolkit.createStore({ storage: bookmarkStorage });
-  let toolkitUI, materialsUI, transferUI, questionBatchUI, librarySearchUI;
+  let toolkitUI, materialsUI, transferUI, questionBatchUI, librarySearchUI, libraryHealthUI;
   let routeTool = '';
   const studyAreas = {
     chapters: { keys: ['random','flash','recall'], title: 'Chọn cách ghi nhớ', copy: 'Luyện theo chương ở trên, hoặc tự kiểm tra, lật thẻ và viết lại ý chính ngay tại đây.' },
@@ -197,7 +197,7 @@
     if (selected !== 'library-search') librarySearchUI?.close();
     const navs = [['home', 'grid', 'Trạm của bạn'], ['today', 'bolt', 'Hôm nay'], ['roadmap', 'leaf', 'Lộ trình ôn tập'], ['chapters', 'book', 'Luyện tập & ghi nhớ'], ['exams', 'file', 'Kho đề thi thử'], ['review', 'clock', 'Lịch ôn tập'], ['focus', 'clock', 'Tập trung']];
     const personal = [['library-search','search','Tìm trong thư viện'],['materials','book','Lý thuyết'],['notebook','leaf','Sổ tay & bộ sưu tập'],['explorer','book','Tra cứu câu hỏi'],['bookmarks','flag','Sổ câu cần nhớ'],['progress','grid','Tiến độ ôn tập'],['history','history','Lịch sử làm bài'],['readiness','clock','Kế hoạch trước ngày thi'],['sources','leaf','Phạm vi ôn tập']];
-    const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục'],['settings','grid','Cài đặt']];
+    const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['library-health','check','Kiểm tra thư viện'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục'],['settings','grid','Cài đặt']];
     const nav = (items, className = 'nav-item') => items.map(([id,i,label]) => `<a href="#${id}" class="${className} ${selected === id ? 'active' : ''}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'exams' ? `<span class="nav-count">${subjectExams().length}</span>` : ''}</a>`).join('');
     const storageLabel = localMode ? 'Dữ liệu lưu trên máy chủ local' : 'Dữ liệu lưu trong trình duyệt';
     const mobileHeader = `<header class="mobile-header"><a href="#home" class="mobile-brand" aria-label="Trạm ôn tập · Trang chủ"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><button type="button" class="mobile-menu-toggle" data-mobile-action="open" data-mobile-entry="header" aria-controls="mobile-menu" aria-expanded="false">${icon('grid')}<span>Menu</span></button></header>`;
@@ -207,7 +207,7 @@
     if (route === selected) content += contextTools(selected);
     mobileUI.beforeRender();
     app.dataset.mobileExam = String(route === 'exam');
-    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><a class="library-search-shortcut" href="#library-search" aria-keyshortcuts="Control+Shift+F Meta+Shift+F">${icon('search')}<span>Tìm thư viện</span></a><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.9.0 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
+    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><a class="library-search-shortcut" href="#library-search" aria-keyshortcuts="Control+Shift+F Meta+Shift+F">${icon('search')}<span>Tìm thư viện</span></a><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.10.0 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
     mobileUI.afterRender({ route, selected });
   }
   function heading(kicker, title, sub, aside = '') { return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1 tabindex="-1">${title}</h1><p class="page-sub">${sub}</p></div>${aside}</div>`; }
@@ -234,7 +234,7 @@
   function settingsPage() {
     const fromFile = location.protocol === 'file:';
     const transfer = '<a class="btn secondary" href="#manage-data">Sao lưu & chuyển dữ liệu</a>';
-    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-0.9.0-portable.zip" download="tram-on-tap-0.9.0-portable.zip">Tải app cho máy tính · ZIP</a>';
+    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-0.10.0-portable.zip" download="tram-on-tap-0.10.0-portable.zip">Tải app cho máy tính · ZIP</a>';
     return heading('KHÔNG GIAN HỌC CỦA BẠN', 'Cài đặt', 'Chọn cách hiển thị và các phím tắt phù hợp với bạn.') +
       '<section class="study-download" aria-labelledby="download-title"><div><p class="eyebrow">MANG KHÔNG GIAN HỌC THEO BẠN</p><h2 id="download-title">Dùng Trạm ôn tập trên máy tính</h2><p>Giải nén gói tải về rồi mở <strong>Mo-Tram-On-Tap.cmd</strong> trên Windows, hoặc mở <strong>app/index.html</strong> bằng Chrome, Edge hay Firefox. Không cần tài khoản hoặc Node.js.</p><p class="download-note">Bản ZIP chạy bằng trình duyệt, dùng được khi mất mạng với phông chữ dự phòng. Dữ liệu bản web và bản tải về lưu riêng: xuất thư viện, tiến độ và bộ công cụ trong Sao lưu & khôi phục để chuyển sang nơi mới. Tệp đính kèm trên ổ đĩa cần bản máy chủ local.</p></div><div class="download-actions">' + download + transfer + '</div></section>' +
       '<p><a class="btn secondary" href="#toolkit">Tìm tất cả tính năng & ghim lối tắt</a></p>';
@@ -533,7 +533,7 @@
   }
   function render() {
     if (route === 'today') { today(); showProgressWarning(); tick(); return; }
-    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'readiness') shell(examReadiness(), 'readiness'); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'library-search') shell(librarySearchUI.render(), 'library-search'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'roadmap') roadmap(); else if (route === 'materials') shell(materialsUI.render(), 'materials'); else if (route === 'notebook') shell(heading('KIẾN THỨC DO BẠN XÂY DỰNG','Sổ tay & bộ sưu tập',esc(subject().name)+' · Lưu ý chính và gom câu hỏi theo cách của bạn.'), 'notebook'); else if (route === 'focus') shell(heading('MỖI KHOẢNG HỌC ĐỀU CÓ GIÁ TRỊ','Tập trung', 'Hẹn giờ tiếp tục chạy khi chuyển trang. Dùng cùng Hôm nay, luyện tập hoặc sổ tay.'), 'focus'); else if (route === 'settings') shell(settingsPage(), 'settings'); else if (route === 'toolkit') toolkitPage(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
+    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'readiness') shell(examReadiness(), 'readiness'); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'library-search') shell(librarySearchUI.render(), 'library-search'); else if (route === 'library-health') shell(libraryHealthUI.render(), 'library-health'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'roadmap') roadmap(); else if (route === 'materials') shell(materialsUI.render(), 'materials'); else if (route === 'notebook') shell(heading('KIẾN THỨC DO BẠN XÂY DỰNG','Sổ tay & bộ sưu tập',esc(subject().name)+' · Lưu ý chính và gom câu hỏi theo cách của bạn.'), 'notebook'); else if (route === 'focus') shell(heading('MỖI KHOẢNG HỌC ĐỀU CÓ GIÁ TRỊ','Tập trung', 'Hẹn giờ tiếp tục chạy khi chuyển trang. Dùng cùng Hôm nay, luyện tập hoặc sổ tay.'), 'focus'); else if (route === 'settings') shell(settingsPage(), 'settings'); else if (route === 'toolkit') toolkitPage(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
     showProgressWarning(); tick();
   }
   function showProgressWarning() {
@@ -587,6 +587,24 @@
     }
   });
   librarySearchUI.mount(app);
+  libraryHealthUI = globalThis.StudyLibraryHealthUI.create({
+    getLibrary: () => library, heading, esc, toast,
+    navigate: params => {
+      const query = new URLSearchParams(params || {}).toString(), next = '#library-health' + (query ? '?' + query : '');
+      if (location.hash === next) { render(); focusRoute(); } else location.hash = next;
+    },
+    openQuestion: (subjectId, id) => {
+      if (!library.questions.some(q => q.subjectId === subjectId && q.id === id)) throw Error('Câu hỏi không còn trong môn này. Hãy quét lại thư viện.');
+      librarySearchUI.openQuestion(subjectId, id, document.activeElement);
+    },
+    openChapter: (subjectId, chapter, destination) => {
+      const course = library.subjects.find(s => s.id === subjectId);
+      if (!['explorer', 'materials'].includes(destination) || !course?.chapters.some(c => c.id === chapter)) throw Error('Chương không còn trong môn này. Hãy quét lại thư viện.');
+      const next = '#library-search?' + new URLSearchParams({ subjectId, chapter: String(chapter), kind: destination === 'explorer' ? 'question' : 'material' });
+      if (location.hash === next) { render(); focusRoute(); } else location.hash = next;
+    }
+  });
+  libraryHealthUI.mount(app);
   app.addEventListener('click', event => {
     const target = event.target.closest('[data-action]'); if (!target) return;
     const action = target.dataset.action, a = state.active;

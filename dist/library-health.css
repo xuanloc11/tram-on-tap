@@ -1,0 +1,97 @@
+/* Read-only editorial dashboard, using the shared study palette. */
+.library-health-page {
+  --lh-reading: .9375rem;
+  --lh-meta: .8125rem;
+  --lh-padding: 1rem;
+  min-width: 0; max-width: 100%; color: var(--study-ink);
+  font-family: var(--font); font-size: var(--lh-reading); line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+:root[data-toolkit-theme="dark"] .workspace:has(.library-health-page),
+:root[data-toolkit-theme="dark"] .library-health-page { background: var(--study-surface); }
+.library-health-page *, .library-health-page *::before, .library-health-page *::after { box-sizing: border-box; min-width: 0; }
+.library-health-page [hidden] { display: none !important; }
+.library-health-page :is(h1, h2, h3, p, dl, dd) { margin: 0; }
+.library-health-page :is(h1, h2, h3) { color: inherit; font-weight: 650; line-height: 1.5; letter-spacing: -.025em; }
+.library-health-page .page-heading { display: block; margin-bottom: 1.25rem; }
+.library-health-page h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.library-health-page h2 { font-size: 1.125rem; }
+.library-health-page h3 { font-size: 1.0625rem; }
+.library-health-page .eyebrow { color: var(--study-accent); }
+.library-health-page .page-sub { max-width: 70ch; margin-top: .5rem; color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page :is(.lh-disclaimer, .lh-stale) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; margin-bottom: 1.25rem; padding: var(--lh-padding); border: 1px solid var(--study-line); border-radius: var(--radius, .75rem); background: var(--study-soft); color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page :is(.lh-disclaimer, .lh-stale) p { max-width: 85ch; }
+.library-health-page .lh-stale { border-color: var(--study-accent); }
+.library-health-page .lh-form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: .875rem; margin-bottom: 1.25rem; padding: var(--lh-padding); border: 1px solid var(--study-line); border-radius: var(--radius, .75rem); background: var(--study-surface); }
+.library-health-page .lh-wide { grid-column: 1 / -1; }
+.library-health-page .lh-field { display: flex; flex-direction: column; gap: .375rem; font-size: var(--lh-meta); font-weight: 550; }
+.library-health-page select { display: block; width: 100%; max-width: 100%; min-height: 2.75rem; padding: .625rem .75rem; border: 1px solid var(--study-line); border-radius: .5rem; background: var(--study-surface); color: var(--study-ink); font: inherit; font-size: 1rem; font-weight: 400; line-height: 1.6; }
+.library-health-page select[aria-invalid="true"] { border-color: var(--study-ink); }
+.library-health-page .lh-field-error { color: var(--study-ink); font-weight: 400; }
+.library-health-page .lh-help { max-width: 85ch; color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page .lh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.library-health-page .lh-form-actions { align-self: end; }
+.library-health-page .lh-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-width: 2.75rem; max-width: 100%; min-height: 2.75rem; margin: 0; padding: .625rem .875rem;
+  border: 1px solid var(--study-line); border-radius: .5rem; background: var(--study-surface); color: var(--study-accent);
+  font: inherit; font-size: var(--lh-meta); font-weight: 550; line-height: 1.5; text-align: center; white-space: normal; overflow-wrap: anywhere;
+  cursor: pointer; touch-action: manipulation; transition: border-color .16s ease;
+}
+.library-health-page .lh-primary { border-color: var(--study-accent); background: var(--study-accent); color: var(--study-surface); }
+.library-health-page .lh-button:hover:not(:disabled) { border-color: var(--study-accent); background: var(--study-soft); color: var(--study-ink); }
+.library-health-page .lh-button:active:not(:disabled) { opacity: .75; }
+.library-health-page .lh-button:disabled { opacity: 1; background: var(--study-soft); color: var(--study-ink); border-style: dashed; cursor: not-allowed; }
+.library-health-page :is(button, select, [tabindex]):focus-visible,
+.library-health-page .lh-error:focus { outline: 3px solid var(--study-accent); outline-offset: 3px; }
+.library-health-page .lh-error { max-width: 100%; padding: .75rem; border: 1px solid var(--study-ink); border-radius: .5rem; background: var(--study-soft); color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page .lh-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; margin-bottom: 1.5rem; }
+.library-health-page .lh-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: 1.5rem; }
+.library-health-page .lh-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.library-health-page .lh-metrics > div { display: flex; flex-direction: column; justify-content: space-between; gap: .375rem; padding: var(--lh-padding); border: 1px solid var(--study-line); border-radius: var(--radius, .75rem); background: var(--study-surface); }
+.library-health-page .lh-metrics dt { color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page .lh-metrics dd { color: var(--study-accent); font-size: clamp(1.5rem, 3vw, 1.875rem); font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.library-health-page .lh-categories { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+.library-health-page .lh-categories > div { display: flex; justify-content: space-between; align-items: baseline; gap: .875rem; padding: .75rem var(--lh-padding); border: 1px solid var(--study-line); border-radius: .5rem; background: var(--study-surface); font-size: var(--lh-meta); }
+.library-health-page .lh-categories dd { flex: 0 0 auto; color: var(--study-accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+.library-health-page .lh-subjects { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.library-health-page .lh-subject { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: var(--lh-padding); border: 1px solid var(--study-line); border-radius: var(--radius, .75rem); background: var(--study-surface); }
+.library-health-page .lh-subject dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .875rem; }
+.library-health-page .lh-subject dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; font-size: var(--lh-meta); }
+.library-health-page .lh-subject dd { color: var(--study-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.library-health-page .lh-results-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+.library-health-page .lh-status { color: var(--study-ink); font-size: var(--lh-meta); font-variant-numeric: tabular-nums; }
+.library-health-page .lh-status strong { font-weight: 650; }
+.library-health-page .lh-issues { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.library-health-page .lh-issue { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .625rem; padding: var(--lh-padding); border: 1px solid var(--study-line); border-radius: var(--radius, .75rem); background: var(--study-surface); }
+.library-health-page .lh-issue > p { max-width: 85ch; }
+.library-health-page .lh-labels { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page .lh-labels > span { max-width: 100%; }
+.library-health-page .lh-kind { padding: .125rem .5rem; border: 1px solid var(--study-line); border-radius: .375rem; background: var(--study-soft); color: var(--study-ink); font-weight: 550; }
+.library-health-page .lh-excerpt { padding-left: .75rem; border-left: 2px solid var(--study-line); color: var(--study-ink); font-size: var(--lh-reading); line-height: 1.8; white-space: pre-wrap; }
+.library-health-page .lh-id { color: var(--study-ink); font-size: var(--lh-meta); }
+.library-health-page code { color: inherit; font-size: 1em; white-space: normal; overflow-wrap: anywhere; }
+.library-health-page .lh-issue-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .5rem; padding-top: .125rem; }
+.library-health-page .lh-question-link { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; max-width: 100%; }
+.library-health-page .lh-empty { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 1.5rem var(--lh-padding); border: 1px dashed var(--study-line); border-radius: var(--radius, .75rem); background: var(--study-surface); }
+.library-health-page .lh-empty p { max-width: 65ch; }
+.library-health-page .lh-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem; margin-top: .75rem; }
+.library-health-page .lh-pagination > span { color: var(--study-ink); font-size: var(--lh-meta); text-align: center; font-variant-numeric: tabular-nums; }
+:root[data-toolkit-reading="large"] .library-health-page { --lh-reading: 1.0625rem; --lh-meta: .9375rem; }
+:root[data-toolkit-reading="large"] .library-health-page h3 { font-size: 1.1875rem; }
+:root[data-toolkit-theme="dark"] .library-health-page { color-scheme: dark; }
+@media (min-width: 650px) {
+  .library-health-page { --lh-padding: 1.25rem; }
+  .library-health-page .lh-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-health-page .lh-form-actions { grid-column: 1 / -1; }
+  .library-health-page .lh-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .library-health-page .lh-categories, .library-health-page .lh-subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1050px) {
+  .library-health-page .lh-form { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+  .library-health-page .lh-form-actions { grid-column: auto; max-width: 23rem; }
+  .library-health-page .lh-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-health-page *, .library-health-page *::before, .library-health-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

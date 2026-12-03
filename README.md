@@ -21,6 +21,7 @@ Các lệnh sau chạy từ thư mục gốc của kho mã:
 | `npm run test:transfer:browser` | Kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt thật |
 | `npm run test:batch:browser` | Kiểm tra chọn và biên tập nhiều câu hỏi, gồm giao diện mobile |
 | `npm run test:search:browser` | Kiểm tra tìm kiếm toàn thư viện, mở nội dung và chuyển sang luyện tập |
+| `npm run test:health:browser` | Kiểm tra gợi ý biên soạn, nhóm trùng, phạm vi chương và báo cáo thư viện |
 
 ### Cấu trúc kho mã
 
@@ -62,6 +63,7 @@ Xem [hướng dẫn bản local](docs/LOCAL-SERVER.md) để đổi cổng, sao 
 - **Môn học & chương:** thêm, sửa, xóa môn; chia chương, mô tả và đặt ngày kiểm tra.
 - **Lý thuyết:** soạn, chỉnh sửa, đọc và xóa bài theo môn; gắn với chương hoặc để chung, thêm thẻ, xem trước Markdown và chuyển sang luyện tập.
 - **Ngân hàng câu hỏi:** quản lý nội dung, bốn lựa chọn, đáp án đúng, giải thích, nguồn và mức độ; tìm kiếm, lọc chương và phân trang.
+- **Kiểm tra thư viện:** xem thông tin biên soạn còn thiếu, nhóm câu trùng và chương chưa có nội dung; lọc theo môn/loại gợi ý, mở nội dung và tải báo cáo JSON.
 - **Quản lý đề:** đặt tên, thời gian 1–180 phút và số câu từng chương. Kiểm tra đủ câu trước khi lưu.
 - **Tệp tài liệu:** tải lên, liệt kê, tải xuống và xóa theo môn trên máy chủ local. Hỗ trợ PDF, Office, TXT, CSV, JSON, ảnh và ZIP; tối đa 25 MB mỗi tệp.
 - **Sao lưu:** xuất/nhập JSON chứa môn, chương, bài lý thuyết đã lưu, câu hỏi và đề; có thêm bản sao tiến độ riêng gồm lịch sử, mục tiêu và dấu nhớ của tất cả môn. Kiểm tra dữ liệu và xác nhận trước khi thay thế.
@@ -98,11 +100,25 @@ Mở **Tìm trong thư viện** từ thanh điều hướng, nút **Tìm thư vi
 
 Tìm đồng thời **câu hỏi và bài lý thuyết đã lưu của mọi môn**, hoặc thu hẹp theo môn và loại nội dung. Chọn một môn để lọc thêm chương; **Lý thuyết chung** chỉ gồm bài không gắn chương. Từ khóa tối đa 300 ký tự và 20 từ, hỗ trợ tiếng Việt có/không dấu, kể cả chữ **đ**. Các từ được kết hợp theo điều kiện cùng xuất hiện trong một kết quả, có thể nằm ở các trường khác nhau: nội dung, lựa chọn, lời giải, nguồn, chủ đề, tiêu đề/thẻ lý thuyết, mã nội dung hoặc tên môn/chương.
 
-Nhấn **Tìm trong thư viện** để áp dụng; sửa biểu mẫu chưa tự thay kết quả bên dưới. Kết quả có nhãn loại nội dung, môn/chương, trường khớp và trích đoạn, ưu tiên khớp nội dung chính rồi chủ đề/thẻ và phần còn lại. Mỗi trang tối đa 12 kết quả. Số câu hỏi/bài lý thuyết được tính trong cùng từ khóa, môn và chương trước khi giới hạn loại nội dung. Để trống từ khóa để duyệt thư viện. Bộ lọc nằm trong URL để nút Quay lại/Tiến tới và tải lại trang phục hồi đúng phạm vi; liên kết chỉ giữ bộ lọc, không chuyển nội dung giữa thiết bị.
+Nhấn **Tìm trong thư viện** để áp dụng; sửa biểu mẫu chưa tự thay kết quả bên dưới. Kết quả có nhãn loại nội dung, môn/chương và trích đoạn, ưu tiên khớp nội dung chính rồi chủ đề/thẻ và phần còn lại. Mỗi trang tối đa 12 kết quả. Số câu hỏi/bài lý thuyết được tính trong cùng từ khóa, môn và chương trước khi giới hạn loại nội dung. Để trống từ khóa để duyệt thư viện. Bộ lọc nằm trong URL để nút Quay lại/Tiến tới và tải lại trang phục hồi đúng phạm vi; liên kết chỉ giữ bộ lọc, không chuyển nội dung giữa thiết bị.
 
 **Xem câu hỏi** mở cửa sổ đọc với đầy đủ bốn lựa chọn; đáp án, giải thích và nguồn mặc định thu gọn. Có thể lưu/bỏ dấu nhớ theo đúng môn, mở **Tra cứu chương** hoặc **Luyện chương này**. Bắt đầu lượt luyện khi còn bài dở vẫn cần xác nhận; hủy giữ nguyên bài cũ. Lỗi lưu dấu nhớ hoặc thay đổi ở cửa sổ khác được báo trong cửa sổ đọc, giữ lựa chọn trước đó. Chọn bài lý thuyết sẽ mở trang đọc của đúng môn; URL bài có mã riêng cũng nhận diện môn khi tải lại hoặc dùng lịch sử điều hướng.
 
 Tìm kiếm và xem nội dung không tự ghi lượt học hay thay đổi lịch ôn. Bản nháp, ghi chú riêng, tệp đính kèm và nội dung chỉ còn trong lịch sử không nằm trong kết quả tìm. Nếu tiến độ bị lỗi, vẫn đọc/tìm được kiến thức nhưng cần khôi phục tiến độ trước khi luyện. Nội dung đã xóa và bộ lọc môn/chương không còn hợp lệ được báo để bạn chọn lại, không tự mở rộng sang toàn bộ thư viện.
+
+## Kiểm tra thư viện
+
+Mở **Kiểm tra thư viện** trong nhóm **Quản lý của bạn** hoặc tìm trang bằng **Ctrl K**. Nút **Kiểm tra môn này** ở **Ngân hàng câu hỏi** mở sẵn phạm vi môn đang xem. Trang cung cấp gợi ý biên soạn, không chấm điểm chất lượng và không kết luận kiến thức hay đáp án đúng/sai.
+
+Sáu loại gợi ý gồm câu thiếu **lời giải**, **nguồn** hoặc **chủ đề**; **nhóm câu trùng khớp**; chương **chưa có câu hỏi** hoặc **chưa có bài lý thuyết đã lưu**. Các trường thông tin này là tùy chọn, nên thiếu thông tin không có nghĩa dữ liệu không hợp lệ. Bài lý thuyết chung của môn không được tính là nội dung của từng chương; bản sao cũ không có lý thuyết vẫn kiểm tra được.
+
+Nhóm trùng chỉ gồm các câu trong **cùng môn và cùng chương**, khớp nội dung, tập lựa chọn và nội dung lựa chọn đúng sau khi chuẩn hóa Unicode NFC và khoảng trắng. Thứ tự lựa chọn có thể khác; dấu tiếng Việt và chữ hoa/thường vẫn được phân biệt. Lời giải, nguồn và chủ đề không quyết định trùng khớp. Ứng dụng không tự gộp hay xóa câu.
+
+Chọn môn và loại gợi ý rồi áp dụng bộ lọc; mỗi trang tối đa 12 gợi ý. Một câu có thể xuất hiện trong nhiều gợi ý, còn một nhóm trùng được tính là một nhóm; số câu liên quan được đếm riêng theo mã duy nhất. Tổng quan và số lượng từng loại tính trong phạm vi môn trước bộ lọc loại. Bộ lọc/trang nằm trong URL để Quay lại, Tiến tới và tải lại khôi phục đúng phạm vi.
+
+**Xem câu hỏi** dùng chung hộp đọc câu hỏi hiện tại; các lối tra cứu chương mở tìm kiếm đã giữ đủ môn, chương và loại nội dung. Quét, lọc, mở xem và xuất báo cáo không ghi thêm lượt học hay sửa thư viện. Nếu bạn chủ động lưu dấu nhớ hoặc bắt đầu luyện trong hộp đọc, ứng dụng dùng các thao tác học tập hiện có; đồng hồ bài thi đang làm vẫn tiếp tục chạy. Khi thư viện trong app thay đổi, báo cáo cũ được đánh dấu cần quét lại và các thao tác dựa trên báo cáo cũ bị chặn đến khi chọn **Quét lại**.
+
+**Tải báo cáo JSON** xuất tất cả các trang của loại gợi ý đang lọc, tối đa 5 MiB. Tệp ghi rõ thời điểm, phạm vi và số lượng; không chứa lịch sử, tiến độ hay bản nháp. Đây là báo cáo biên soạn, không phải bản sao thư viện để nhập vào mục khôi phục.
 
 ## Biên tập nhiều câu hỏi trong ngân hàng
 
@@ -143,7 +159,7 @@ Khi xóa chương, bài lý thuyết của chương được chuyển về **Lý
 
 ## Bản portable và chế độ ngoại tuyến
 
-1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-0.9.0-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
+1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-0.10.0-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
 2. Giải nén toàn bộ gói ZIP, giữ nguyên thư mục `Tram-on-tap` và các tệp bên trong.
 3. Trên Windows, mở `Tram-on-tap/Mo-Tram-On-Tap.cmd`; hoặc mở `Tram-on-tap/app/index.html` bằng Chrome, Edge hay Firefox. Dùng bản portable không cần Node.js hoặc tài khoản.
 
@@ -151,7 +167,7 @@ Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng d�
 
 Dữ liệu gắn với trình duyệt và địa chỉ/đường dẫn mở ứng dụng, không được ghi ngược vào ZIP. Bản web, bản máy chủ local và bản giải nén có vùng lưu dữ liệu riêng; chuyển vị trí thư mục cũng có thể làm trình duyệt dùng vùng lưu khác. Trước khi chuyển, vào **Sao lưu & khôi phục** xuất **thư viện**, **tiến độ học tập** và **bộ công cụ**, rồi nhập các bản tương ứng ở nơi mới (thư viện trước để có đúng mã môn/câu hỏi). Bản nháp lý thuyết chưa lưu không nằm trong các bản sao; hãy lưu bài vào thư viện hoặc giữ nội dung riêng trước khi chuyển. Tệp đính kèm trên ổ đĩa cần máy chủ local và sao lưu riêng thư mục dữ liệu; máy chủ này không được đóng gói trong bản portable.
 
-Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; tên ZIP mặc định tự lấy phiên bản từ `package.json`, theo mẫu `dist/downloads/tram-on-tap-<version>-portable.zip` (bản hiện tại: `tram-on-tap-0.9.0-portable.zip`). Khi tăng phiên bản, lần đóng gói sau tạo tên mới và giữ nguyên các gói có tên phiên bản cũ.
+Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; tên ZIP mặc định tự lấy phiên bản từ `package.json`, theo mẫu `dist/downloads/tram-on-tap-<version>-portable.zip` (bản hiện tại: `tram-on-tap-0.10.0-portable.zip`). Khi tăng phiên bản, lần đóng gói sau tạo tên mới và giữ nguyên các gói có tên phiên bản cũ.
 
 Nếu nhận bản ZIP của mã nguồn, giải nén toàn bộ rồi mở `start-local.cmd` để dùng đầy đủ phần quản lý tệp; máy vẫn cần Node.js như hướng dẫn trên.
 
@@ -211,7 +227,7 @@ Tra cứu và mở lời giải không được tính là hoàn thành bài hay 
 
 Trong **Sổ câu cần nhớ**, phần **Luyện những câu đã lưu** bắt đầu một lượt luyện theo chương, tối đa 12 câu đã lưu hiện còn trong ngân hàng. Không giới hạn thời gian và có lời giải sau lần trả lời đầu. Bạn có thể thêm/bỏ dấu nhớ trong lúc luyện; bài đang làm vẫn giữ câu hỏi đã chọn, còn **Luyện một lượt khác** sẽ lấy danh sách đã lưu mới nhất.
 
-Phiên bản hiện tại: **v0.9.0**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
+Phiên bản hiện tại: **v0.10.0**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
 
 ## Công cụ trong luồng học
 
@@ -287,3 +303,5 @@ Các kiểm tra gồm phân bổ câu theo chương, thời lượng tùy chỉn
 `npm run test:batch:browser` kiểm tra lựa chọn qua phân trang/bộ lọc/môn, tìm kiếm trong nội dung/đáp án/lời giải/nguồn (kể cả không dấu), xem trước, chuyển/sao chép/sửa/xóa, thiếu câu cho đề, hủy xác nhận, lỗi lưu/thử lại và xung đột hai cửa sổ. Kiểm tra dùng dữ liệu tách biệt ở cả bản mở tệp và máy chủ local, bảo toàn bài dở/lịch sử/tiến độ, cùng giao diện sáng/thường và tối/chữ lớn ở 320–1440 px. `tests/unit/question-batch-test.cjs` được chạy cùng `npm test`.
 
 `npm run test:search:browser` kiểm tra tìm kiếm toàn thư viện, lọc môn/chương/loại, phân trang, URL và Back/Forward, xem câu hỏi, lưu dấu nhớ, mở lý thuyết khác môn và luyện chương. Dữ liệu thử tách biệt ở cả bản mở tệp và máy chủ local; kiểm tra giữ nguyên bài dở/tiến độ, lỗi đầy bộ nhớ và nộp bài hết giờ khi hộp xem đang mở. Giao diện được kiểm tra ở 320–1440 px với chế độ sáng/thường và tối/chữ lớn, điều hướng bàn phím và độ tương phản chữ. Có thể chạy từng nhóm bằng `SEARCH_FOCUS` và `SEARCH_CHECK`; lõi tìm kiếm được chạy cùng `npm test`.
+
+`npm run test:health:browser` kiểm tra sáu loại gợi ý biên soạn, số lượng độc lập, nhóm câu trùng, lý thuyết chung, bộ lọc/URL/phân trang, mở đúng câu/chương và xuất báo cáo tất cả các trang. Kiểm tra dùng dữ liệu tách biệt ở cả bản mở tệp và máy chủ local, gồm dữ liệu tiến độ lỗi, báo cáo cũ, nội dung có ký tự HTML, điều hướng bàn phím và giao diện sáng/thường/tối/chữ lớn ở 320–1440 px. `HEALTH_MODE`, `HEALTH_FOCUS` và `HEALTH_CHECK` cho phép chạy nhóm kiểm tra nhỏ khi sửa lỗi; lõi kiểm tra thư viện được chạy cùng `npm test`.
