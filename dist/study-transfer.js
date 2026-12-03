@@ -219,10 +219,17 @@
   function csvRows(rows, delimiter) {
     return '\ufeff' + rows.map((row, index) => row.map((value, column) => csvCell(value, delimiter, index > 0 && column !== 0 && column !== 6 && column !== COLUMNS.length - 1)).join(delimiter)).join('\r\n') + '\r\n';
   }
-  function exportQuestions(library, { subjectId, chapter = null } = {}) {
+  function exportQuestions(library, { subjectId, chapter = null, questionIds } = {}) {
     const subject = checked(library, subjectId);
     if (chapter !== null && (!Number.isInteger(chapter) || !subject.chapters.some(item => item.id === chapter))) throw new Error('Chương cần xuất không còn tồn tại trong môn này.');
-    const questions = library.questions.filter(question => question.subjectId === subjectId && (chapter === null || question.chapter === chapter));
+    let selected = null;
+    if (questionIds !== undefined) {
+      if (!Array.isArray(questionIds) || !questionIds.length || questionIds.length > MAX_ROWS || Array.from(questionIds).some(id => typeof id !== 'string') || new Set(questionIds).size !== questionIds.length) throw new Error('Hãy chọn từ 1 đến 2000 câu hỏi khác nhau để xuất.');
+      selected = new Set(questionIds);
+      const allowed = new Set(library.questions.filter(question => question.subjectId === subjectId && (chapter === null || question.chapter === chapter)).map(question => question.id));
+      if (questionIds.some(id => !allowed.has(id))) throw new Error('Có câu đã chọn không còn trong môn hoặc chương cần xuất. Hãy chọn lại.');
+    }
+    const questions = library.questions.filter(question => question.subjectId === subjectId && (chapter === null || question.chapter === chapter) && (selected === null || selected.has(question.id)));
     if (questions.length > MAX_ROWS) throw new Error('Một lần xuất có tối đa 2000 câu hỏi. Hãy chọn một chương.');
     const rows = questions.map(question => [question.chapter, question.question, ...question.options, 'ABCD'[question.answer], question.explanation || '', question.source || '', question.topic || '', question.level || 'Cơ bản', SAFE_MARKER]);
     const result = csvRows([COLUMNS, ...rows], ','); boundedText(result); return result;

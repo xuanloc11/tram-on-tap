@@ -19,7 +19,7 @@ const { createServer } = require('../../server.cjs');
     const context = await browser.newContext({ viewport: { width: 1440, height: 1050 }, acceptDownloads: true });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const visit = async route => { await page.locator('a[href="#'+route+'"]').first().click(); await page.waitForURL('**/#'+route); await page.locator('a.nav-item[aria-current="page"][href="#'+route+'"]').waitFor(); };
+    const visit = async route => { await page.locator('a.nav-item[href="#'+route+'"]:visible').first().click(); await page.waitForURL('**/#'+route); await page.locator('a.nav-item[aria-current="page"][href="#'+route+'"]:visible').waitFor(); };
     const saveEditor = async () => { await page.locator('#manage-editor button[type="submit"]').click(); await page.locator('#manage-editor').waitFor({ state: 'hidden' }); };
     const confirm = async () => { await page.locator('#confirm-dialog[open] button[value="submit"]').click(); await page.locator('#confirm-dialog').waitFor({ state: 'hidden' }); };
     await page.goto(url);

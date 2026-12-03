@@ -258,4 +258,29 @@ assert.match(T.courseMarkdown(noMaterials, 'alpha'), /Chưa có tài liệu lý 
 assert.throws(() => T.courseMarkdown(original, 'absent'), /Môn học/);
 assert.equal(JSON.stringify(original), rawOriginal, 'All transfer helpers keep the source library unchanged');
 
-console.log('PASS transfer: bounded CSV/TSV parsing, row validation, safe lossless CSV, semantic duplicate gates, immutable imports, global ID allocation, content-only course packs and theory Markdown.');
+// Selection export never widens to the whole subject or leaks another subject.
+const selectedLibrary = L.clone(original);
+selectedLibrary.questions.push({ ...L.clone(original.questions[0]), id: 'q-a-two', chapter: 2, question: '=SUM(1,2)', topic: '+Nhóm mới' });
+const selectedRaw = JSON.stringify(selectedLibrary);
+const selectedCSV = T.exportQuestions(selectedLibrary, { subjectId: 'alpha', questionIds: ['q-a-two'] });
+const selectedReport = T.analyzeQuestions(selectedLibrary, { subjectId: 'alpha', text: selectedCSV, skipDuplicates: false });
+assert.equal(selectedReport.rows.length, 1);
+assert.equal(selectedReport.rows[0].question.question, '=SUM(1,2)');
+assert.equal(selectedReport.rows[0].question.topic, '+Nhóm mới');
+assert(!selectedCSV.includes('Câu hỏi có dấu?'));
+assert(!selectedCSV.includes('Câu hỏi môn B?'));
+assert.equal(T.analyzeQuestions(selectedLibrary, { subjectId: 'alpha', text: T.exportQuestions(selectedLibrary, { subjectId: 'alpha', questionIds: ['q-a-two', 'q-a'] }), skipDuplicates: false }).rows[0].question.question, original.questions[0].question, 'Export follows stable library order rather than selection order');
+for (const questionIds of [[], null, 'q-a', ['q-a', 'q-a'], ['q-b'], ['gone'], [123], Array(1), Array(T.MAX_ROWS + 1).fill('q-a')]) assert.throws(() => T.exportQuestions(selectedLibrary, { subjectId: 'alpha', questionIds }));
+assert.throws(() => T.exportQuestions(selectedLibrary, { subjectId: 'alpha', chapter: 1, questionIds: ['q-a-two'] }), /môn hoặc chương/);
+assert.equal(JSON.stringify(selectedLibrary), selectedRaw, 'Selection export leaves the entire library unchanged');
+const largeSelectionLibrary = L.clone(original);
+largeSelectionLibrary.questions.push(...Array.from({ length: 2000 }, (_, i) => ({ ...L.clone(original.questions[0]), id: 'export-large-' + i, question: 'Câu xuất ' + i })));
+assert(T.exportQuestions(largeSelectionLibrary, { subjectId: 'alpha', questionIds: ['q-a'] }).includes('Câu hỏi có dấu?'), 'One selected question exports even if the subject exceeds 2000 questions');
+const largeIds = largeSelectionLibrary.questions.filter(q => q.subjectId === 'alpha').map(q => q.id);
+assert(T.exportQuestions(largeSelectionLibrary, { subjectId: 'alpha', questionIds: largeIds.slice(0,2000) }).length > 0);
+assert.throws(() => T.exportQuestions(largeSelectionLibrary, { subjectId: 'alpha', questionIds: largeIds }));
+for (const q of largeSelectionLibrary.questions) if (q.subjectId === 'alpha') q.question = 'ế'.repeat(9000);
+assert(T.exportQuestions(largeSelectionLibrary, { subjectId: 'alpha', questionIds: largeIds.slice(0,180) }).length > 0);
+assert.throws(() => T.exportQuestions(largeSelectionLibrary, { subjectId: 'alpha', questionIds: largeIds.slice(0,200) }), /5 MiB/, 'UTF-8 byte limit applies to the completed selected CSV');
+
+console.log('PASS transfer: bounded CSV/TSV parsing, row validation, safe lossless CSV including selected IDs, semantic duplicate gates, immutable imports, global ID allocation, content-only course packs and theory Markdown.');

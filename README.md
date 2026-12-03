@@ -19,6 +19,7 @@ Các lệnh sau chạy từ thư mục gốc của kho mã:
 | `npm run test:portable` | Kiểm tra gói portable |
 | `npm run test:portable:browser` | Kiểm tra tải và dùng gói portable trên trình duyệt thật |
 | `npm run test:transfer:browser` | Kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt thật |
+| `npm run test:batch:browser` | Kiểm tra chọn và biên tập nhiều câu hỏi, gồm giao diện mobile |
 
 ### Cấu trúc kho mã
 
@@ -89,6 +90,20 @@ Trong **Sao lưu & khôi phục**, khối chia sẻ môn học cho phép:
 - Xuất các bài lý thuyết đã lưu của môn thành Markdown, xếp theo chương và phần tài liệu chung.
 
 Gói môn phiên bản 1 dùng định dạng `tram-on-tap-course`, giới hạn 5 MiB và 2.000 câu hỏi/đề/chương; tổng thư viện vẫn tối đa 1.000 bài lý thuyết. Gói chia sẻ **không gồm ngày kiểm tra cá nhân, tiến độ, lịch sử, dấu nhớ, sổ tay, bản nháp hay tệp đính kèm**. Nhập hoặc nhân bản tạo mã môn/câu hỏi mới nên không chuyển tiến độ; muốn chuyển kết quả, dùng bản sao toàn bộ thư viện và bản sao tiến độ có mã tương ứng. Các thao tác nhập/xuất nội dung không ghi thêm lượt học hoặc thay đổi lịch ôn.
+
+## Biên tập nhiều câu hỏi trong ngân hàng
+
+Trong **Ngân hàng câu hỏi**, đánh dấu các câu cần xử lý, chọn các câu ở trang hiện tại hoặc chọn toàn bộ kết quả phù hợp bộ lọc. Lựa chọn được giữ khi phân trang hoặc đổi bộ lọc trong thẻ hiện tại và được tách riêng theo môn; giao diện cho biết có bao nhiêu câu đã chọn nằm ngoài kết quả đang xem. **Bỏ chọn tất cả** để bắt đầu một nhóm mới. Mỗi thao tác tối đa **2.000 câu**.
+
+- **Chuyển chương:** chuyển nhóm câu sang một chương khác trong cùng môn, giữ mã câu và nội dung.
+- **Nhân bản vào chương:** tạo các bản sao có mã mới để biên soạn riêng, giữ nguyên nhóm gốc.
+- **Sửa chủ đề / mức độ:** chỉ áp dụng trường bạn chủ động bật; có thể để chủ đề trống để bỏ chủ đề cũ. Nội dung, đáp án và lời giải được giữ nguyên.
+- **Xuất CSV đã chọn:** tải đúng nhóm đã đánh dấu, kể cả các câu ở trang khác hoặc ngoài bộ lọc hiện tại. Dùng cùng định dạng CSV UTF-8 và dấu bảo vệ công thức như bản xuất cả môn.
+- **Xóa câu đã chọn:** xóa nhóm khỏi ngân hàng sau khi xem trước và xác nhận thêm một lần.
+
+**Xem trước thay đổi** cho biết số câu thực sự thay đổi và tổng câu trước/sau ở các chương liên quan. Nếu chuyển hoặc xóa khiến một đề không đủ số câu đã cấu hình, ứng dụng nêu rõ tên đề, chương, số cần và số còn lại rồi chặn lưu. Hãy giảm số câu trong **Quản lý đề thi**, thêm câu vào chương hoặc chọn lại nhóm trước khi tiếp tục; thao tác hàng loạt không tự sửa hay xóa đề của bạn.
+
+Bản xem trước gắn với đúng môn, nhóm câu, tùy chọn và thư viện lúc kiểm tra. Đổi lựa chọn, sửa tùy chọn hoặc thay đổi thư viện sẽ yêu cầu xem trước lại. Lỗi lưu và xung đột cửa sổ được báo tại biểu mẫu, giữ lựa chọn để bạn xử lý tiếp. Đây là chỉnh sửa thư viện; không tự ghi lượt học hay đổi lịch sử. Chuyển chương và sửa chủ đề/mức độ giữ mã và nội dung nhận diện nên giữ tiến độ tương ứng; bản sao có mã mới bắt đầu với tiến độ riêng. Bài đang làm và lịch sử đã nộp vẫn dùng bản chụp câu hỏi lúc bắt đầu. Hãy xuất bản sao thư viện trước các đợt biên tập lớn nếu cần khôi phục nội dung cũ.
 
 ## Lý thuyết của bạn
 
@@ -255,3 +270,5 @@ Các kiểm tra gồm phân bổ câu theo chương, thời lượng tùy chỉn
 `npm run test:portable:browser` (hoặc `node tests/browser/portable-browser-check.cjs`) kiểm tra nút tải ZIP qua HTTP và nội dung tệp tải, Cài đặt ở 320–1440 px, cùng việc tạo/đọc/tải lại lý thuyết ngoại tuyến từ gói đã giải nén. Chạy `npm run build:portable` trước kiểm tra này.
 
 `npm run test:transfer:browser` kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt với dữ liệu thử riêng, ở chế độ mở tệp và máy chủ local, cùng các kích thước mobile/desktop.
+
+`npm run test:batch:browser` kiểm tra lựa chọn qua phân trang/bộ lọc/môn, tìm kiếm trong nội dung/đáp án/lời giải/nguồn (kể cả không dấu), xem trước, chuyển/sao chép/sửa/xóa, thiếu câu cho đề, hủy xác nhận, lỗi lưu/thử lại và xung đột hai cửa sổ. Kiểm tra dùng dữ liệu tách biệt ở cả bản mở tệp và máy chủ local, bảo toàn bài dở/lịch sử/tiến độ, cùng giao diện sáng/thường và tối/chữ lớn ở 320–1440 px. `tests/unit/question-batch-test.cjs` được chạy cùng `npm test`.

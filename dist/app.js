@@ -19,7 +19,7 @@
   let bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
   let goals = globalThis.StudyGoals.createStore(bookmarkStorage);
   let toolkitStore = globalThis.StudyToolkit.createStore({ storage: bookmarkStorage });
-  let toolkitUI, materialsUI, transferUI;
+  let toolkitUI, materialsUI, transferUI, questionBatchUI;
   let routeTool = '';
   const studyAreas = {
     chapters: { keys: ['random','flash','recall'], title: 'Chọn cách ghi nhớ', copy: 'Luyện theo chương ở trên, hoặc tự kiểm tra, lật thẻ và viết lại ý chính ngay tại đây.' },
@@ -201,7 +201,7 @@
     if (route === selected) content += contextTools(selected);
     mobileUI.beforeRender();
     app.dataset.mobileExam = String(route === 'exam');
-    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.7.0 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
+    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.8.0 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
     mobileUI.afterRender({ route, selected });
   }
   function heading(kicker, title, sub, aside = '') { return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1 tabindex="-1">${title}</h1><p class="page-sub">${sub}</p></div>${aside}</div>`; }
@@ -228,7 +228,7 @@
   function settingsPage() {
     const fromFile = location.protocol === 'file:';
     const transfer = '<a class="btn secondary" href="#manage-data">Sao lưu & chuyển dữ liệu</a>';
-    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-portable.zip" download="tram-on-tap-0.7.0-portable.zip">Tải app cho máy tính · ZIP</a>';
+    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-portable.zip" download="tram-on-tap-0.8.0-portable.zip">Tải app cho máy tính · ZIP</a>';
     return heading('KHÔNG GIAN HỌC CỦA BẠN', 'Cài đặt', 'Chọn cách hiển thị và các phím tắt phù hợp với bạn.') +
       '<section class="study-download" aria-labelledby="download-title"><div><p class="eyebrow">MANG KHÔNG GIAN HỌC THEO BẠN</p><h2 id="download-title">Dùng Trạm ôn tập trên máy tính</h2><p>Giải nén gói tải về rồi mở <strong>Mo-Tram-On-Tap.cmd</strong> trên Windows, hoặc mở <strong>app/index.html</strong> bằng Chrome, Edge hay Firefox. Không cần tài khoản hoặc Node.js.</p><p class="download-note">Bản ZIP chạy bằng trình duyệt, dùng được khi mất mạng với phông chữ dự phòng. Dữ liệu bản web và bản tải về lưu riêng: xuất thư viện, tiến độ và bộ công cụ trong Sao lưu & khôi phục để chuyển sang nơi mới. Tệp đính kèm trên ổ đĩa cần bản máy chủ local.</p></div><div class="download-actions">' + download + transfer + '</div></section>' +
       '<p><a class="btn secondary" href="#toolkit">Tìm tất cả tính năng & ghim lối tắt</a></p>';
@@ -534,7 +534,7 @@
     if (progressBlocked) document.getElementById('main')?.insertAdjacentHTML('afterbegin', `<div class="progress-save-warning" role="alert">${esc(progressFailure)} <a href="#manage-data">Sao lưu & khôi phục</a></div>`);
   }
   function goQuestion(index) { const a = state.active; a.current = Math.max(0, Math.min(a.questions.length-1,index)); save(); exam(); document.getElementById('question-title')?.focus({ preventScroll: true }); if (innerWidth < 850) window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  const managementContext = { getLibrary: () => library, getSubjectId: () => subject().id, isLocalServer: () => localMode, onSave: saveLibrary, renderTransfer: current => transferUI?.render(current) || '', onSelectSubject: selectSubject, exportProgress, validateProgress, restoreProgress, navigate: next => { location.hash = next; }, refresh: render, toast, confirm, esc, icon, heading };
+  const managementContext = { getLibrary: () => library, getSubjectId: () => subject().id, isLocalServer: () => localMode, onSave: saveLibrary, renderTransfer: current => transferUI?.render(current) || '', renderQuestionBatch: options => questionBatchUI?.render(options) || '', renderQuestionSelection: question => questionBatchUI?.selection(question) || '', onSelectSubject: selectSubject, exportProgress, validateProgress, restoreProgress, navigate: next => { location.hash = next; }, refresh: render, toast, confirm, esc, icon, heading };
   globalThis.StudyManagement.mount(managementContext);
   function startToolkitExam(options) {
     const go = () => {
@@ -562,6 +562,8 @@
   materialsUI.mount(app);
   transferUI = globalThis.StudyTransferUI.create({ getLibrary: () => library, getSubject: subject, saveLibrary, refresh: render, toast, esc, icon });
   transferUI.mount(app);
+  questionBatchUI = globalThis.StudyQuestionBatchUI.create({ getLibrary: () => library, getSubject: subject, saveLibrary, refresh: render, toast, confirm, esc });
+  questionBatchUI.mount(app);
   app.addEventListener('click', event => {
     const target = event.target.closest('[data-action]'); if (!target) return;
     const action = target.dataset.action, a = state.active;

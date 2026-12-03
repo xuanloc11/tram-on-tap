@@ -1,0 +1,129 @@
+/* Bulk controls share the study theme and stay inside the question manager. */
+.batch-panel {
+  --batch-meta: .8125rem;
+  --batch-reading: .9375rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid var(--study-line);
+  border-radius: var(--radius, .75rem);
+  background: var(--study-surface);
+  color: var(--study-ink);
+  font-family: var(--font);
+  font-size: var(--batch-reading);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.batch-panel *, .batch-panel *::before, .batch-panel *::after { box-sizing: border-box; min-width: 0; }
+.batch-panel [hidden] { display: none !important; }
+.batch-panel :is(h2, h3, h4, p, ul, dl) { margin: 0; }
+.batch-panel :is(h2, h3, h4) { color: inherit; font-weight: 650; line-height: 1.5; letter-spacing: -.025em; }
+.batch-panel h2 { font-size: 1rem; }
+.batch-panel h3 { font-size: 1rem; }
+.batch-panel h4 { font-size: var(--batch-meta); }
+.batch-panel p { max-width: 75ch; }
+.batch-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: .75rem; }
+.batch-selection-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+.batch-selection-summary > p { font-size: var(--batch-meta); }
+.batch-selection-summary strong { color: var(--study-accent); font-variant-numeric: tabular-nums; }
+.batch-toolbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.batch-panel .batch-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: .625rem .75rem;
+  border: 1px solid var(--study-line);
+  border-radius: .5rem;
+  background: var(--study-surface);
+  color: var(--study-accent);
+  font: inherit;
+  font-size: var(--batch-meta);
+  font-weight: 550;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .16s ease;
+}
+.batch-panel .batch-button.batch-primary { border-color: var(--study-accent); background: var(--study-accent); color: var(--study-surface); }
+.batch-panel .batch-button:hover:not(:disabled) { border-color: var(--study-accent); background: var(--study-soft); color: var(--study-ink); }
+.batch-panel .batch-button:active:not(:disabled), .batch-selection:active { opacity: .75; }
+.batch-panel :is(button, input, select):disabled { opacity: .6; cursor: not-allowed; }
+.batch-panel[aria-busy="true"] .batch-button { cursor: progress; }
+.batch-panel :is(button, input, select, summary, [tabindex]):focus-visible, .batch-selection:focus-within { outline: 3px solid var(--study-accent); outline-offset: 3px; }
+.batch-panel .batch-error:focus, .batch-panel .batch-preview:focus { outline: 3px solid var(--study-accent); outline-offset: 3px; }
+.batch-panel .batch-meta, .batch-panel .batch-status { color: var(--study-muted); font-size: var(--batch-meta); }
+.batch-panel .batch-status:empty { display: none; }
+.batch-panel .batch-error, .batch-panel .batch-warning { max-width: 100%; padding: .75rem; border: 1px solid var(--study-accent); border-radius: .5rem; background: var(--study-soft); color: var(--study-ink); font-size: var(--batch-meta); }
+.batch-panel .batch-error { border-color: var(--study-ink); }
+.batch-panel .batch-warning { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.batch-panel .batch-warning ul { padding-left: 1.25rem; }
+.batch-panel .batch-warning li + li { margin-top: .5rem; }
+.batch-workflow { border-top: 1px solid var(--study-line); }
+.batch-workflow > summary { min-height: 2.75rem; padding: .625rem .25rem; color: var(--study-accent); font-size: var(--batch-meta); font-weight: 550; cursor: pointer; touch-action: manipulation; }
+.batch-workflow-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; padding-top: .25rem; }
+.batch-panel form, .batch-panel fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; min-width: 0; max-width: 100%; margin: 0; padding: 0; border: 0; }
+.batch-form-grid, .batch-metadata { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+.batch-field { display: flex; flex-direction: column; gap: .375rem; font-size: var(--batch-meta); font-weight: 550; }
+.batch-panel input:not([type="checkbox"]), .batch-panel select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--study-line);
+  border-radius: .5rem;
+  background: var(--study-surface);
+  color: var(--study-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.batch-metadata-item { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .5rem; padding: .75rem; border: 1px solid var(--study-line); border-radius: .5rem; }
+.batch-check { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; font-size: var(--batch-meta); cursor: pointer; touch-action: manipulation; }
+.batch-check input { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--study-accent); }
+.batch-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.batch-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-top: .875rem; border-top: 1px solid var(--study-line); }
+.batch-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.batch-counts > div { display: flex; flex-direction: column; gap: .25rem; padding: .75rem; border: 1px solid var(--study-line); border-radius: .5rem; background: var(--study-soft); }
+.batch-counts dt { color: var(--study-muted); font-size: var(--batch-meta); }
+.batch-counts dd { margin: 0; color: var(--study-accent); font-size: 1.5rem; font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.batch-chapter-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.batch-chapters { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: 0; list-style: none; }
+.batch-chapters > li { display: flex; flex-direction: column; gap: .25rem; padding: .625rem .75rem; border: 1px solid var(--study-line); border-radius: .5rem; font-size: var(--batch-meta); }
+.batch-chapters strong { color: var(--study-accent); font-variant-numeric: tabular-nums; }
+.batch-question-index { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .125rem; width: 2.75rem; min-width: 2.75rem; min-height: 2.75rem; height: auto; margin-bottom: .5rem; flex-shrink: 0; background: var(--study-soft); color: var(--study-muted); font-variant-numeric: tabular-nums; }
+.batch-selection { display: flex; align-items: center; justify-content: center; width: 2.75rem; min-width: 2.75rem; min-height: 2.75rem; max-width: 100%; border-radius: .5rem; cursor: pointer; touch-action: manipulation; }
+.batch-selection input[type="checkbox"] { display: block; flex: 0 0 auto; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--study-accent); cursor: pointer; }
+.batch-selection:has(input:checked) { background: var(--study-soft); outline: 1px solid var(--study-accent); outline-offset: -1px; }
+.batch-selection input:disabled { cursor: progress; opacity: .6; }
+.batch-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-toolkit-reading="large"] .batch-panel { --batch-reading: 1.0625rem; --batch-meta: .9375rem; }
+@media (min-width: 650px) {
+  .batch-panel { padding: 1.25rem; }
+  .batch-toolbar-actions { display: flex; flex-wrap: wrap; }
+  .batch-panel .batch-button { width: auto; }
+  .batch-form-grid, .batch-metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .batch-chapters > li { flex-direction: row; justify-content: space-between; gap: 1rem; }
+  .batch-chapters strong { flex: 0 0 auto; }
+}
+@media (min-width: 1050px) {
+  .batch-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem; }
+  .batch-toolbar-actions { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .batch-panel *, .batch-selection { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
