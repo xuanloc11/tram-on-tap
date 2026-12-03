@@ -3,6 +3,32 @@ const B = require('../../dist/bookmarks');
 let value = null;
 const storage = { getItem: () => value, setItem: (_, next) => { value = next; } };
 const store = B.createStore({storage});
+// The global reader opts into strict persistence while legacy toggles retain
+// their existing session-only fallback behavior.
+let strictRaw = JSON.stringify({s:['before']}), denyWrite = false;
+const strictStorage = {getItem:()=>strictRaw,setItem:(_,next)=>{if(denyWrite)throw Error('quota');strictRaw=next;}};
+const strictStore = B.createStore({storage:strictStorage});
+assert.equal(strictStore.toggle('s','added',{strict:true}),true);
+assert.deepEqual(B.createStore({storage:strictStorage}).get('s'),['before','added']);
+const strictBefore = strictRaw;
+denyWrite = true;
+assert.throws(()=>strictStore.toggle('s','added',{strict:true}),/Chưa lưu/);
+assert.deepEqual(strictStore.get('s'),['before','added']); assert.equal(strictRaw,strictBefore);
+assert.throws(()=>strictStore.toggle('new-subject','new-question',{strict:true}),/Chưa lưu/);
+assert.deepEqual(strictStore.get('new-subject'),[]);
+denyWrite = false;
+assert.equal(strictStore.toggle('s','added',{strict:true}),false,'Retry uses the preserved prior selection');
+strictRaw=JSON.stringify({s:['from-other-window']});
+assert.throws(()=>strictStore.toggle('s','new',{strict:true}),/cửa sổ khác/);
+assert.deepEqual(strictStore.get('s'),['before']);
+assert.deepEqual(JSON.parse(strictRaw),{s:['from-other-window']});
+for(const badRaw of ['{bad','[]','null','42','{"s":"wrong"}','{"s":[1]}','{"s":["bad\\n"]}']) {
+  let badWrites=0;
+  const badStore=B.createStore({storage:{getItem:()=>badRaw,setItem:()=>{badWrites++;}}});
+  assert.throws(()=>badStore.toggle('s','q',{strict:true}),/Chưa đọc/);assert.equal(badWrites,0);
+}
+assert.throws(()=>B.createStore().toggle('s','q',{strict:true}),/bộ nhớ/);
+assert.throws(()=>strictStore.toggle('s','q',{strict:'yes'}),/Tùy chọn/);
 assert.equal(store.toggle('s','q'),true); assert.deepEqual(store.get('s'),['q']); assert.deepEqual(store.get('other'),[]);
 const copy = store.get('s'); copy.push('bad'); assert.deepEqual(store.get('s'),['q']);
 assert.deepEqual(B.createStore({storage}).get('s'),['q']);

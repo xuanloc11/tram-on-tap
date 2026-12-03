@@ -155,7 +155,7 @@ async function main() {
             const routes = await page.locator('.sidebar nav a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
             assert.deepEqual(await page.locator('.mobile-menu-link').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), routes, 'Full mobile menu mirrors canonical routes');
             assert.deepEqual(await page.locator('.mobile-tabs>a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), ['#home', '#today', '#roadmap', '#materials']);
-            for (const href of routes) { await open(); await page.locator('.mobile-menu-link[href="' + href + '"]').click(); await ready(); await closed(); assert.equal(new URL(page.url()).hash, href); await focusIs('main h1'); }
+            for (const href of routes) { await open(); await page.locator('.mobile-menu-link[href="' + href + '"]').click(); await ready(); await closed(); assert.equal(new URL(page.url()).hash, href); await focusIs(href === '#library-search' ? '#library-search-query' : 'main h1'); }
             await go('home'); await open('tabs'); await page.locator('.mobile-menu-link[href="#home"]').click(); await closed(); await focusIs('main h1');
             await page.locator('.mobile-tabs>a[href="#roadmap"]').click(); await ready(); await page.goBack(); await ready(); assert.equal(new URL(page.url()).hash, '#home'); await focusIs('main h1');
           });

@@ -16,20 +16,22 @@
     return { version: 1, subjects: Object.fromEntries(Object.entries(next)) };
   }
   function createStore({ storage, key = 'tram-on-tap-bookmarks-v1' } = {}) {
-    let data = Object.create(null), error = null;
+    let data = Object.create(null), error = null, raw = null, readBlocked = false;
     try {
-      const saved = JSON.parse(storage?.getItem(key) || '{}');
+      raw = storage?.getItem(key) ?? null;
+      const saved = JSON.parse(raw || '{}');
       if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
         for (const [subject, ids] of Object.entries(saved)) {
           if (Array.isArray(ids)) data[subject] = [...new Set(ids.filter(id => typeof id === 'string'))];
         }
-      }
-    } catch (e) { error = e; }
+      } else readBlocked = true;
+    } catch (e) { error = e; readBlocked = true; }
     const get = subject => [...(data[subject] || [])];
     function persist() {
       try {
         if (!storage) throw new Error('Storage unavailable');
-        storage.setItem(key, JSON.stringify(data)); error = null;
+        const nextRaw = JSON.stringify(data);
+        storage.setItem(key, nextRaw); raw = nextRaw; error = null; readBlocked = false;
       } catch (e) { error = e; }
     }
     function exportData() {
@@ -47,13 +49,30 @@
       persist();
       return exportData();
     }
-    function toggle(subject, id) {
+    function toggle(subject, id, { strict = false } = {}) {
       if (typeof subject !== 'string' || typeof id !== 'string') return false;
+      if (typeof strict !== 'boolean') throw new Error('Tùy chọn lưu dấu nhớ không hợp lệ.');
+      if (strict) {
+        if (!readBlocked && raw !== null) {
+          try { normalizeData({ version: 1, subjects: JSON.parse(raw) }); }
+          catch { readBlocked = true; }
+        }
+        if (readBlocked) throw new Error('Chưa đọc được sổ câu cần nhớ. Hãy giữ dữ liệu cũ và khôi phục bản sao hợp lệ trước khi lưu.');
+        try {
+          if (!storage) throw new Error('Không truy cập được bộ nhớ dấu nhớ.');
+          if (storage.getItem(key) !== raw) throw new Error('Sổ câu cần nhớ đã thay đổi ở cửa sổ khác. Hãy tải lại trang trước khi lưu.');
+        } catch (caught) { error = caught; throw caught; }
+      }
+      const existed = Object.hasOwn(data, subject), previous = data[subject];
       const ids = new Set(get(subject));
       const added = !ids.has(id);
       if (added) ids.add(id); else ids.delete(id);
       data[subject] = [...ids];
       persist();
+      if (strict && error) {
+        if (existed) data[subject] = previous; else delete data[subject];
+        throw new Error('Chưa lưu được dấu nhớ vào trình duyệt. Lựa chọn cũ được giữ nguyên; hãy giải phóng bộ nhớ hoặc cho phép lưu rồi thử lại.');
+      }
       return added;
     }
     return { get, toggle, exportData, importData, get error() { return error; } };
