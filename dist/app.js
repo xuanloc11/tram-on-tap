@@ -7,17 +7,66 @@
   const L = globalThis.StudyLibrary;
   const LIBRARY_KEY = 'tram-on-tap-library-v2';
   const W07_APPLIED_KEY = 'tram-on-tap-w07-applied';
-  let library = L.createDefault(seedBank, E.CHAPTERS), localMode = false, localRevision = null;
+  let library = L.createDefault(seedBank, E.CHAPTERS), localMode = false, localRevision = null, browserLibraryRaw = null;
   L.mergeBugReportWeek7(library, week7Bank);
   let bank = [], lookup = new Map(), bankSubjectId = null;
   const app = document.getElementById('app');
+  const mobileUI = globalThis.StudyMobile.create({ root: app });
+  mobileUI.mount();
   const dialog = document.getElementById('confirm-dialog');
   const KEY = 'tram-on-tap-v1';
   let bookmarkStorage; try { bookmarkStorage = localStorage; } catch {} 
   let bookmarks = globalThis.StudyBookmarks.createStore({ storage: bookmarkStorage });
   let goals = globalThis.StudyGoals.createStore(bookmarkStorage);
   let toolkitStore = globalThis.StudyToolkit.createStore({ storage: bookmarkStorage });
-  let toolkitUI;
+  let toolkitUI, materialsUI;
+  let routeTool = '';
+  const studyAreas = {
+    chapters: { keys: ['random','flash','recall'], title: 'Chọn cách ghi nhớ', copy: 'Luyện theo chương ở trên, hoặc tự kiểm tra, lật thẻ và viết lại ý chính ngay tại đây.' },
+    exams: { keys: ['custom','print'], title: 'Tạo bài theo nhu cầu', copy: 'Chọn nhóm câu hỏi để tạo đề riêng hoặc chuẩn bị một phiếu ôn tập mang theo.' },
+    notebook: { keys: ['notes','collections'], title: '', copy: '' },
+    focus: { keys: ['focus','pomodoro'], title: '', copy: '' },
+    progress: { keys: ['streak','activity','goal','trend','topics','levels'], title: 'Hiểu nhịp học của bạn', copy: 'Xem mục tiêu tuần, hoạt động và những nhóm kiến thức cần ôn tiếp.' },
+    history: { keys: ['compare','csv'], title: 'Nhìn lại kết quả', copy: 'Đối chiếu hai lượt đã hoàn thành hoặc tải kết quả của môn đang chọn.' },
+    review: { keys: ['calendar'], title: 'Mang lịch ôn theo bạn', copy: 'Xuất lịch đến hạn và ngày kiểm tra sang ứng dụng lịch của bạn.' },
+    settings: { keys: ['preferences'], title: '', copy: '' },
+    'manage-data': { keys: ['backup'], title: 'Ghi chú, bộ sưu tập & tùy chọn', copy: 'Sao lưu thêm dữ liệu cá nhân này cùng thư viện và tiến độ ở trên để chuyển đầy đủ sang nơi khác.' }
+  };
+  const toolRoute = key => Object.keys(studyAreas).find(id => studyAreas[id].keys.includes(key)) || 'home';
+  const toolHref = key => '#'+toolRoute(key)+'?tool='+encodeURIComponent(key);
+  function readRoute() {
+    const [path, query = ''] = location.hash.slice(1).split('?');
+    route = path || 'home';
+    const key = new URLSearchParams(query).get('tool') || '';
+    routeTool = /^[a-z]+$/.test(key) ? key : '';
+  }
+  function focusRoute() {
+    if (routeTool && toolkitUI.focusTool(routeTool)) return;
+    if (route === 'roadmap') {
+      const chapter = new URLSearchParams(location.hash.split('?')[1] || '').get('chapter');
+      const item = /^[1-9]\d*$/.test(chapter || '') ? document.getElementById('roadmap-chapter-' + chapter) : null;
+      if (item) { item.tabIndex = -1; item.focus({ preventScroll: true }); item.scrollIntoView({ block: 'start' }); return; }
+    }
+    document.querySelector('main h1')?.focus({ preventScroll: true });
+    window.scrollTo(0,0);
+  }
+  function navigateTool(key) {
+    const hash = toolHref(key);
+    if (location.hash === hash) { render(); toolkitUI.focusTool(key); }
+    else location.hash = hash;
+  }
+  function contextTools(id) {
+    const area = studyAreas[id];
+    if (!area) return '';
+    return (area.title ? `<section class="study-context-intro"><div><p class="eyebrow">PHỐI HỢP CÁCH HỌC</p><h2>${area.title}</h2><p>${area.copy}</p></div></section>` : '') + toolkitUI.render({keys:area.keys, embedded:true, context:id});
+  }
+  function focusDock() {
+    const timers = ['focus','pomodoro'].map(kind => [kind,toolkitStore.getTimer(kind)]);
+    return `<aside class="study-focus-dock" aria-label="Phiên tập trung" ${timers.some(([,timer]) => timer.running) && route !== 'focus' ? '' : 'hidden'}>${timers.map(([kind,timer]) => `<div data-dock-kind="${kind}" ${timer.running ? '' : 'hidden'}><a href="${toolHref(kind)}"><span data-focus-dock-label="${kind}">${kind === 'focus' ? 'Tập trung' : timer.phase === 'break' ? 'Nghỉ Pomodoro' : 'Pomodoro'}</span><strong data-focus-dock-clock="${kind}">${timeText(Math.ceil(timer.remainingMs/1000))}</strong></a><button type="button" class="btn secondary" data-tk="timer-pause" data-kind="${kind}" aria-label="Tạm dừng ${kind === 'focus' ? 'hẹn giờ tập trung' : 'Pomodoro'}">Tạm dừng</button></div>`).join('')}</aside>`;
+  }
+  function studyStart() {
+    return `<section class="study-start-panel" aria-labelledby="study-start-title"><div class="section-heading"><div><h2 id="study-start-title">Không gian học theo cách của bạn</h2><p>Tạo thư viện riêng cho bất kỳ môn nào. Nội dung mẫu chỉ để bạn thử cách học.</p></div></div><div class="study-start-grid"><a class="study-start-card" href="#manage-subjects">${icon('book')}<strong>Thêm môn của bạn</strong><span>Tạo môn, chia chương rồi thêm câu hỏi và lời giải.</span></a><a class="study-start-card" href="#manage-data">${icon('file')}<strong>Nhập thư viện có sẵn</strong><span>Khôi phục môn và câu hỏi từ tệp JSON của Trạm ôn tập.</span></a><a class="study-start-card" href="#materials">${icon('leaf')}<strong>Viết lý thuyết của bạn</strong><span>Soạn bài, chia theo chương và đọc lại trước khi luyện câu hỏi.</span></a></div></section>`;
+  }
   let editingGoal = false;
   let explorerQuery = '', explorerChapter = '', explorerPage = 1, explorerStatus = 'all', explorerSavedOnly = false;
   let reviewScheduleDay = new Date().toDateString();
@@ -29,12 +78,15 @@
   let state = { active: null, history: [], reviewId: null, subjectId: 'software-testing' }, route = 'home', review = null, reviewFilter = 'all', historyAll = false, confirmAction = null, storageWarning = false;
   try {
     const savedLibrary = localStorage.getItem(LIBRARY_KEY);
+    browserLibraryRaw = savedLibrary;
     if (savedLibrary) {
       const parsed = JSON.parse(savedLibrary);
       L.validate(parsed);
       library = parsed;
       if (!localStorage.getItem(W07_APPLIED_KEY) && L.mergeBugReportWeek7(library, week7Bank)) {
-        localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+        const migratedRaw = JSON.stringify(library);
+        localStorage.setItem(LIBRARY_KEY, migratedRaw);
+        browserLibraryRaw = migratedRaw;
       }
       localStorage.setItem(W07_APPLIED_KEY, '1');
     }
@@ -106,7 +158,15 @@
   async function saveLibrary(next) {
     L.validate(next);
     if (localMode) { const response = await fetch('/api/library', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ library: next, expectedRevision: localRevision }) }); if (!response.ok) { let message = 'Không lưu được dữ liệu. Máy chủ có thể đã dừng.'; try { message = (await response.json()).error || message; } catch {} throw new Error(message); } localRevision = (await response.json()).revision; }
-    else { try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(next)); } catch { throw new Error('Bộ nhớ trình duyệt đã đầy hoặc bị chặn. Hãy xuất bản sao lưu trước khi tiếp tục.'); } }
+    else {
+      let currentRaw;
+      try { currentRaw = localStorage.getItem(LIBRARY_KEY); }
+      catch { throw new Error('Không truy cập được bộ nhớ thư viện. Nội dung đang soạn vẫn được giữ trên màn hình.'); }
+      if (currentRaw !== browserLibraryRaw) throw new Error('Thư viện đã thay đổi ở cửa sổ khác. Hãy giữ bản nháp rồi tải lại trang trước khi lưu.');
+      const nextRaw = JSON.stringify(next);
+      try { localStorage.setItem(LIBRARY_KEY, nextRaw); } catch { throw new Error('Bộ nhớ trình duyệt đã đầy hoặc bị chặn. Hãy xuất bản sao lưu trước khi tiếp tục.'); }
+      browserLibraryRaw = nextRaw;
+    }
     library = L.clone(next); syncBank(); save();
   }
   function selectSubject(id) { if (!library.subjects.some(s => s.id === id)) return; state.subjectId = id; syncBank(); save(); }
@@ -129,10 +189,20 @@
   function learningContext(course = subject()) { return { bank: library.questions, history: state.history, learning: state.learning, subject: course }; }
   function practicePool(kind, course = subject()) { return globalThis.StudyLearningView.selectQuestions(learningContext(course), kind); }
   function shell(content, selected = route) {
-    const navs = [['home', 'grid', 'Góc học tập'], ['today', 'bolt', 'Hôm nay'], ['readiness', 'clock', 'Kế hoạch trước ngày thi'], ['exams', 'file', 'Kho đề thi thử'], ['chapters', 'book', 'Luyện theo bài'], ['review', 'clock', 'Lịch ôn tập'], ['explorer', 'book', 'Tra cứu câu hỏi'], ['bookmarks', 'flag', 'Sổ câu cần nhớ'], ['progress', 'grid', 'Tiến độ ôn tập'], ['history', 'history', 'Lịch sử làm bài'], ['toolkit', 'bolt', 'Bộ công cụ 20 chức năng'], ['sources', 'leaf', 'Phạm vi ôn tập']];
-    const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục']];
-    const nav = items => items.map(([id,i,label]) => `<a href="#${id}" class="nav-item ${selected === id ? 'active' : ''}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'exams' ? `<span class="nav-count">${subjectExams().length}</span>` : ''}</a>`).join('');
-    app.innerHTML = `<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${localMode ? 'Dữ liệu lưu trên máy chủ local' : 'Dữ liệu lưu trong trình duyệt'}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.2.2 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer></div>`;
+    const navs = [['home', 'grid', 'Trạm của bạn'], ['today', 'bolt', 'Hôm nay'], ['roadmap', 'leaf', 'Lộ trình ôn tập'], ['chapters', 'book', 'Luyện tập & ghi nhớ'], ['exams', 'file', 'Kho đề thi thử'], ['review', 'clock', 'Lịch ôn tập'], ['focus', 'clock', 'Tập trung']];
+    const personal = [['materials','book','Lý thuyết'],['notebook','leaf','Sổ tay & bộ sưu tập'],['explorer','book','Tra cứu câu hỏi'],['bookmarks','flag','Sổ câu cần nhớ'],['progress','grid','Tiến độ ôn tập'],['history','history','Lịch sử làm bài'],['readiness','clock','Kế hoạch trước ngày thi'],['sources','leaf','Phạm vi ôn tập']];
+    const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục'],['settings','grid','Cài đặt']];
+    const nav = (items, className = 'nav-item') => items.map(([id,i,label]) => `<a href="#${id}" class="${className} ${selected === id ? 'active' : ''}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'exams' ? `<span class="nav-count">${subjectExams().length}</span>` : ''}</a>`).join('');
+    const storageLabel = localMode ? 'Dữ liệu lưu trên máy chủ local' : 'Dữ liệu lưu trong trình duyệt';
+    const mobileHeader = `<header class="mobile-header"><a href="#home" class="mobile-brand" aria-label="Trạm ôn tập · Trang chủ"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><button type="button" class="mobile-menu-toggle" data-mobile-action="open" data-mobile-entry="header" aria-controls="mobile-menu" aria-expanded="false">${icon('grid')}<span>Menu</span></button></header>`;
+    const quickRoutes = [['home','grid','Trạm'],['today','bolt','Hôm nay'],['roadmap','leaf','Lộ trình'],['materials','book','Lý thuyết']];
+    const mobileTabs = `<nav class="mobile-tabs" aria-label="Điều hướng nhanh" ${route === 'exam' ? 'hidden' : ''}>${quickRoutes.map(([id,i,label]) => `<a class="mobile-tab ${selected === id ? 'active' : ''}" href="#${id}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span></a>`).join('')}<button type="button" class="mobile-tab" data-mobile-action="open" data-mobile-entry="tabs" aria-controls="mobile-menu" aria-expanded="false">${icon('grid')}<span>Menu</span></button></nav>`;
+    const mobileMenu = `<dialog id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-title"><div class="mobile-menu-panel"><header class="mobile-menu-heading"><div><p class="eyebrow">KHÔNG GIAN CỦA BẠN</p><h2 id="mobile-menu-title">Menu Trạm ôn tập</h2></div><button type="button" class="mobile-menu-close" data-mobile-action="close">Đóng</button></header><div class="mobile-menu-body">${[['Học tập',navs],['Thư viện & hành trình',personal],['Quản lý của bạn',management]].map(([label,items]) => `<section class="mobile-menu-group"><h3>${label}</h3><nav aria-label="${label}">${nav(items,'mobile-menu-link')}</nav></section>`).join('')}<p class="mobile-menu-status"><span class="status-dot"></span>${storageLabel}</p></div></div></dialog>`;
+    if (route === selected) content += contextTools(selected);
+    mobileUI.beforeRender();
+    app.dataset.mobileExam = String(route === 'exam');
+    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.6.0 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
+    mobileUI.afterRender({ route, selected });
   }
   function heading(kicker, title, sub, aside = '') { return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1 tabindex="-1">${title}</h1><p class="page-sub">${sub}</p></div>${aside}</div>`; }
   function todaySettings() { return Today.validateSettings(state.todaySettings[subject().id] || Today.DEFAULT_SETTINGS); }
@@ -140,7 +210,7 @@
     const settings = todaySettings(), active = state.active?.status === 'active' && state.active.mode === 'today';
     return `<section class="today-home"><div><span class="eyebrow">MỖI NGÀY MỘT CHÚT</span><h2>Một lượt học cho hôm nay.</h2><p>${active ? 'Tiếp tục lượt học đã lưu, hoặc chuẩn bị lượt tiếp theo.' : `Dành ${settings.durationMinutes} phút ôn câu đến hạn và khám phá câu mới. Số câu là ước tính; bạn chủ động hoàn thành.`}</p></div><a class="btn primary today-home-cta" href="#today">${active ? 'Tiếp tục học Hôm nay' : 'Bắt đầu học Hôm nay'} ${icon('arrow')}</a></section>`;
   }
-  function today() { shell(Today.render({ bank, history: state.history, learning: state.learning, subject: subject(), settings: todaySettings(), active: state.active, esc }), 'today'); }
+  function today() { shell(Today.render({ bank, history: state.history, learning: state.learning, subject: subject(), settings: todaySettings(), active: state.active, esc }) + `<section class="study-context-intro"><div><h2>Chuẩn bị một khoảng học trọn vẹn</h2><p>Mở hẹn giờ tập trung hoặc ghi lại ý chính trong sổ tay của môn.</p></div><div class="tk-actions"><a class="btn secondary" href="#focus">Tập trung</a><a class="btn secondary" href="#notebook">Sổ tay của môn</a></div></section>`, 'today'); }
   function examReadinessHome() { return globalThis.StudyExamReadiness.renderHomeSummary({ ...learningContext(), esc, icon }); }
   function examReadiness() { return globalThis.StudyExamReadiness.render({ ...learningContext(), esc, heading }); }
   function studyPlan() { return globalThis.StudyPlan.render({ ...learningContext(), esc }); }
@@ -153,18 +223,57 @@
     return globalThis.StudyGoals.render({ history: state.history, subject: subject(), goal, esc }) + (editingGoal ? `<form id="goal-form" class="explorer-form"><label>Số câu mỗi ngày<input name="questions" type="number" min="1" max="500" required value="${goal.questions}"></label><label>Số phút mỗi ngày<input name="minutes" type="number" min="1" max="240" required value="${goal.minutes}"></label><button class="btn primary" type="submit">Lưu mục tiêu</button></form>` : '');
   }
   function toolkitPage() {
-    return shell(toolkitUI.render(), 'toolkit');
+    return shell(toolkitUI.render(), 'settings');
+  }
+  function settingsPage() {
+    const fromFile = location.protocol === 'file:';
+    const transfer = '<a class="btn secondary" href="#manage-data">Sao lưu & chuyển dữ liệu</a>';
+    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-portable.zip" download="tram-on-tap-0.6.0-portable.zip">Tải app cho máy tính · ZIP</a>';
+    return heading('KHÔNG GIAN HỌC CỦA BẠN', 'Cài đặt', 'Chọn cách hiển thị và các phím tắt phù hợp với bạn.') +
+      '<section class="study-download" aria-labelledby="download-title"><div><p class="eyebrow">MANG KHÔNG GIAN HỌC THEO BẠN</p><h2 id="download-title">Dùng Trạm ôn tập trên máy tính</h2><p>Giải nén gói tải về rồi mở <strong>Mo-Tram-On-Tap.cmd</strong> trên Windows, hoặc mở <strong>app/index.html</strong> bằng Chrome, Edge hay Firefox. Không cần tài khoản hoặc Node.js.</p><p class="download-note">Bản ZIP chạy bằng trình duyệt, dùng được khi mất mạng với phông chữ dự phòng. Dữ liệu bản web và bản tải về lưu riêng: xuất thư viện, tiến độ và bộ công cụ trong Sao lưu & khôi phục để chuyển sang nơi mới. Tệp đính kèm trên ổ đĩa cần bản máy chủ local.</p></div><div class="download-actions">' + download + transfer + '</div></section>' +
+      '<p><a class="btn secondary" href="#toolkit">Tìm tất cả tính năng & ghim lối tắt</a></p>';
+  }
+  function stationContext(subjectId = subject().id, extra = {}) {
+    const now = Date.now();
+    const model = globalThis.StudyStation.summarize({ library, learning: state.learning, history: state.history, active: state.active, now, progressAvailable: !progressBlocked });
+    return { model, subjectId, active: state.active, now, heading, esc, icon, ...extra };
   }
   function home() {
-    const stats = summary(), course = subject(), config = subjectExams()[0], active = state.active?.status === 'active';
-    const count = config ? config.chapterCounts.reduce((sum,c) => sum+c.count,0) : 0;
-    const date = course.examDate ? new Date(course.examDate+'T12:00:00').toLocaleDateString('vi-VN') : null;
-    shell(`${heading('KHÔNG GIAN HỌC TẬP CỦA BẠN', 'Học điều mới. Chắc từng bước.', 'Chọn môn, luyện đề và tự xây ngân hàng kiến thức của mình.', date ? `<div class="exam-date">${icon('clock')}<div><small>NGÀY KIỂM TRA</small><strong>${esc(date)}</strong></div></div>` : '')}
-      ${todayHome()}${examReadinessHome()}
-      ${dailyGoal()}${reviewSchedule(true)}${studyPlan()}<div class="home-grid"><section class="exam-feature"><div class="feature-content"><span class="pill light"><span class="status-dot"></span>${esc(course.name)}</span><h2>Một đề thử.<br>Thêm một lần tự tin.</h2><p>${config ? `Luyện ${count} câu từ ${config.chapterCounts.length} chương theo cấu trúc bạn chọn.` : 'Thêm câu hỏi và tạo đề đầu tiên cho môn học này.'}<br>Hiểu lời giải, rồi tiến thêm một bước.</p><div class="exam-facts"><div><strong>${count || '—'}</strong><span>câu / đề</span></div><div><strong>${config?.durationMinutes || '—'}</strong><span>phút</span></div><div><strong>${course.chapters.length}</strong><span>chương</span></div></div>${active ? btn('resume','Tiếp tục bài đang làm '+icon('arrow'),'cream') : config ? btn('random','Bắt đầu đề ngẫu nhiên '+icon('arrow'),'cream') : '<a href="#manage-exams" class="btn cream">Tạo đề đầu tiên '+icon('arrow')+'</a>'}<span class="feature-note">${active ? esc(state.active.subjectName || 'Kiểm thử phần mềm')+' · Tiến độ đã được lưu' : 'Có đáp án & giải thích sau khi nộp bài'}</span></div><div class="paper-art" aria-hidden="true"><div class="paper-back"></div><div class="paper-sheet"><div class="paper-top">TRẠM ÔN TẬP <span>✓</span></div><div class="paper-rule"></div><div class="paper-question">Sẵn sàng<br>thử sức?</div><div class="paper-option"><i></i><span></span></div><div class="paper-option checked"><i>✓</i><span></span></div><div class="paper-option"><i></i><span></span></div><div class="paper-option"><i></i><span></span></div><div class="paper-stamp">HỌC CHẮC<br><b>NHỚ LÂU</b></div></div><div class="spark s1">✳</div></div></section><aside class="study-note"><div class="note-pin"></div><span class="eyebrow">THƯ VIỆN CỦA BẠN</span><h2>Thêm môn mới.<br>Mở rộng kiến thức.</h2><p>Tạo môn học, chia chương, thêm câu hỏi và đặt cấu trúc đề theo cách bạn cần.</p><a href="#manage-subjects" class="note-bottom">Quản lý môn học <span>↗</span></a></aside></div>
-      <section class="stats-row" aria-label="Tiến độ học tập"><div>${icon('file')}<span><strong>${stats.count}</strong><small>Bài trong lịch sử còn lưu</small></span></div><div>${icon('bolt')}<span><strong>${stats.best}<em> / 10</em></strong><small>Điểm cao nhất còn lưu</small></span></div><div>${icon('check')}<span><strong>${subjectExams().length}</strong><small>Đề của môn đang chọn</small></span></div><div>${icon('book')}<span><strong>${bank.length}</strong><small>Câu hỏi trong môn</small></span></div></section>
-      <section><div class="section-heading"><div><h2>Ôn chắc từng chương</h2><p>${course.chapters.length} chương · ${esc(course.name)}</p></div><a href="#chapters" class="text-link">Luyện theo chương ${icon('arrow')}</a></div>${chapterList()}</section>
-      <section class="bottom-strip"><div class="strip-icon">${icon('file')}</div><div><h2>Thư viện học tập, do bạn xây dựng</h2><p>${localMode ? 'Tài liệu và ngân hàng câu hỏi được lưu trên máy chủ local của bạn.' : 'Quản lý môn, câu hỏi và đề thi. Xuất bản sao lưu để dùng trên máy khác.'}</p></div><a href="#manage-questions" class="btn secondary">Quản lý câu hỏi ${icon('arrow')}</a></section>`, 'home');
+    const context = stationContext(subject().id, { pinnedHtml: toolkitUI.renderPinned(), startHtml: studyStart(), dailyGoalHtml: progressBlocked ? '' : dailyGoal(), todayHtml: progressBlocked ? '' : todayHome(), readinessHtml: progressBlocked ? '' : examReadinessHome() });
+    shell(globalThis.StudyStationUI.renderHome(context), 'home');
+  }
+  function roadmap() { shell(globalThis.StudyStationUI.renderRoadmap(stationContext()), 'roadmap'); }
+  function stationNavigate(target) {
+    const id = target.dataset.subject, course = library.subjects.find(item => item.id === id);
+    if (!course) { toast('Môn học này không còn tồn tại. Hãy mở lại Trạm ôn tập.'); return; }
+    const destinations = new Set(['roadmap', 'review', 'today', 'materials', 'chapters', 'manage-questions', 'manage-subjects', 'manage-data', 'exams', 'progress', 'explorer']);
+    const destination = target.dataset.destination;
+    if (!destinations.has(destination)) return;
+    const general = destination === 'materials' && target.dataset.chapter === 'general';
+    const chapter = target.dataset.chapter === undefined || general ? null : Number(target.dataset.chapter);
+    if (chapter !== null && !course.chapters.some(item => item.id === chapter)) { toast('Chương này không còn tồn tại. Hãy mở lại lộ trình.'); return; }
+    selectSubject(id);
+    let next = '#' + destination;
+    if (general) next += '?chapter=general';
+    if (chapter !== null && ['materials', 'roadmap'].includes(destination)) next += '?chapter=' + chapter;
+    if (destination === 'explorer') { explorerQuery = ''; explorerChapter = chapter === null ? '' : String(chapter); explorerStatus = 'all'; explorerSavedOnly = false; explorerPage = 1; }
+    if (location.hash === next) { render(); focusRoute(); } else location.hash = next;
+  }
+  function stationMaterial(target) {
+    const course = library.subjects.find(item => item.id === target.dataset.subject);
+    const material = (library.materials || []).find(item => item.id === target.dataset.id && item.subjectId === course?.id);
+    if (!material) { toast('Bài lý thuyết không còn tồn tại trong môn này. Hãy mở lại lộ trình.'); return; }
+    selectSubject(course.id);
+    const next = '#materials?' + new URLSearchParams({ material: material.id });
+    if (location.hash === next) { render(); focusRoute(); } else location.hash = next;
+  }
+  function stationPractice(target) {
+    if (progressBlocked) { toast(progressFailure); return; }
+    const course = library.subjects.find(item => item.id === target.dataset.subject), chapter = Number(target.dataset.chapter), kind = target.dataset.kind;
+    if (!course || !course.chapters.some(item => item.id === chapter) || !['scheduled', 'mistakes', 'unseen', 'practice'].includes(kind)) { toast('Nhóm ôn tập đã thay đổi. Hãy mở lại lộ trình để chọn tiếp.'); return; }
+    if (!library.questions.some(item => item.subjectId === course.id && item.chapter === chapter)) { toast('Chương này chưa có câu hỏi. Hãy thêm câu hỏi trước khi luyện.'); return; }
+    const label = { scheduled: 'Ôn đến hạn', mistakes: 'Ôn câu sai & bỏ trống', unseen: 'Luyện câu chưa trả lời', practice: 'Luyện củng cố' }[kind];
+    start({ subjectId: course.id, seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', practiceKind: kind === 'practice' ? null : kind, chapter, label: label + ' · ' + course.chapters.find(item => item.id === chapter).title });
   }
   function unseenPractice() {
     const unseen = practicePool('unseen');
@@ -176,7 +285,7 @@
   function chapterList() {
     if (!subject().chapters.length) return `<div class="empty-state compact"><h2>Môn học chưa có chương.</h2><p>Thêm chương để sắp xếp câu hỏi trước khi luyện tập.</p><a href="#manage-subjects" class="btn primary">Thêm chương</a></div>`;
     const data = globalThis.StudyProgress.summarize(learningContext());
-    return `<div class="chapter-list">${subject().chapters.map(c => { const stats = data.chapters.find(row => row.id === c.id), progress = { count: stats.correct + stats.wrong, percent: stats.accuracy || 0 }, count = stats.total; return `<div class="chapter-row"><span class="chapter-number ${c.color || 'sage'}">${String(c.id).padStart(2,'0')}</span><div class="chapter-info"><h3>${esc(c.title)}</h3><p>${esc(c.detail || 'Luyện câu hỏi thuộc chương này')}</p></div><span class="question-count">${count} câu hỏi</span><div class="chapter-progress"><span>${progress.count ? progress.percent+'% đúng ở lần gần nhất' : 'Chưa luyện tập'}</span><div class="track"><i style="width:${progress.percent}%"></i></div></div><button class="round-button" data-action="practice" data-chapter="${c.id}" aria-label="Luyện Bài ${c.id}: ${esc(c.title)}" ${count ? '' : 'disabled'}>${icon('arrow')}</button></div>`; }).join('')}</div>`;
+    return `<div class="chapter-list">${subject().chapters.map(c => { const stats = data.chapters.find(row => row.id === c.id), progress = { count: stats.correct + stats.wrong, percent: stats.accuracy || 0 }, count = stats.total, materialCount = (library.materials || []).filter(m => m.subjectId === subject().id && m.chapter === c.id).length; return `<div class="chapter-row"><span class="chapter-number ${c.color || 'sage'}">${String(c.id).padStart(2,'0')}</span><div class="chapter-info"><h3>${esc(c.title)}</h3><p>${esc(c.detail || 'Luyện câu hỏi thuộc chương này')}</p>${materialCount ? `<a class="chapter-material-link" href="#materials?chapter=${c.id}">${materialCount} bài lý thuyết</a>` : ''}</div><span class="question-count">${count} câu hỏi</span><div class="chapter-progress"><span>${progress.count ? progress.percent+'% đúng ở lần gần nhất' : 'Chưa luyện tập'}</span><div class="track"><i style="width:${progress.percent}%"></i></div></div><button class="round-button" data-action="practice" data-chapter="${c.id}" aria-label="Luyện Bài ${c.id}: ${esc(c.title)}" ${count ? '' : 'disabled'}>${icon('arrow')}</button></div>`; }).join('')}</div>`;
   }
   function exams() {
     const configs = subjectExams();
@@ -230,8 +339,10 @@
     if (state.active?.status === 'active') confirm('Bắt đầu bài mới?', 'Bài đang làm chưa được nộp. Lượt luyện từ bộ lọc sẽ thay thế phần làm dở hiện tại.', go, 'Bắt đầu bài mới'); else go();
   }
   function start(options) {
+    if (progressBlocked) { toast(progressFailure); return; }
     const go = () => {
       try {
+        if (progressBlocked) throw new Error(progressFailure);
         const course = library.subjects.find(s => s.id === (options.subjectId || subject().id));
         if (!course) throw new Error('Môn học này đã được xóa. Hãy chọn môn đang có để luyện tiếp.');
         const config = options.config || library.exams.find(e => e.id === options.examId) || library.exams.find(e => e.subjectId === course.id);
@@ -244,7 +355,8 @@
         const questionIds = focused ? focused.map(q => q.id) : options.questionIds;
         const attempt = E.makeAttempt(library.questions.filter(q => q.subjectId === course.id && (!questionIds || questionIds.includes(q.id))), { ...options, subjectId: course.id, subjectName: course.name, chapters: course.chapters, chapterCounts: config?.chapterCounts, durationMinutes: config?.durationMinutes, examId: options.mode === 'practice' ? null : config.id, previousIds: options.previousIds || [] });
         attempt.practiceKind = options.practiceKind || null;
-        state.subjectId = course.id; syncBank(); state.active = attempt; completionFailure = false; save(); route = 'exam'; if (location.hash !== '#exam') location.hash = 'exam'; else render();
+        try { persistState({ ...state, subjectId: course.id, active: attempt }); } catch { throw new Error('Chưa lưu được lượt luyện. Bài đang làm và tiến độ cũ vẫn được giữ. Hãy cho phép lưu hoặc giải phóng bộ nhớ rồi thử lại.'); }
+        syncBank(); completionFailure = false; route = 'exam'; if (location.hash !== '#exam') location.hash = 'exam'; else render();
       } catch (error) { toast(error.message); }
     };
     if (state.active?.status === 'active') confirm('Bắt đầu bài mới?', 'Bài đang làm chưa được nộp. Bắt đầu bài mới sẽ thay thế phần làm dở hiện tại.', go, 'Bắt đầu bài mới'); else go();
@@ -316,7 +428,7 @@
     const day = new Date().toDateString();
     if (day !== reviewScheduleDay && !dialog.open && !(route === 'home' && editingGoal)) {
       reviewScheduleDay = day;
-      if (route === 'home' || route === 'review' || route === 'today') render();
+      if (route === 'home' || route === 'roadmap' || route === 'review' || route === 'today') render();
     }
     if (state.active?.status === 'active' && state.active.mode === 'today') {
       const timer = document.getElementById('today-timer');
@@ -334,7 +446,7 @@
     if (a.mode === 'exam' && E.remaining(a) === 0 && !completionFailure) { finish('timeout'); return; }
     const item = a.questions[a.current], q = (a.questionSnapshots || seedBank).find(q => q.id === item.id), answered = Object.keys(a.answers).length;
     const selected = a.answers[q.id], revealed = a.mode === 'practice' && selected !== undefined;
-    shell(`<div class="exam-heading ${a.practiceKind === "explorer" ? "explorer-practice-heading" : ""}"><div>${a.practiceKind === 'explorer' ? '<a href="#explorer" class="back-link" data-action="explorer-return">← Kết quả tra cứu</a>' : '<a href="#home" class="back-link">← Góc học tập</a>'}<h1 tabindex="-1">${esc(a.label)}</h1><p>${a.mode === 'exam' ? a.questions.length+' câu · '+(esc(a.subjectName || 'Kiểm thử phần mềm'))+' · Mỗi câu một đáp án đúng' : 'Luyện '+a.questions.length+' câu · Không giới hạn thời gian · Giải thích ngay'}</p></div><div class="timer-box ${a.mode === 'practice' ? 'practice-timer' : ''}">${icon(a.mode === 'exam' ? 'clock' : 'book')}<div><small>${a.mode === 'exam' ? 'THỜI GIAN CÒN LẠI' : 'CHẾ ĐỘ LUYỆN TẬP'}</small><strong id="timer" ${a.mode === 'exam' ? 'role="timer" aria-label="Thời gian còn lại"' : ''}>${a.mode === 'exam' ? timeText(E.remaining(a)) : 'Cứ bình tĩnh'}</strong></div></div></div><div class="exam-layout ${a.practiceKind === "explorer" ? "explorer-practice-exam" : ""}"><section class="question-card"><div class="question-top"><button class="btn secondary" data-action="bookmark-toggle" data-id="${esc(q.id)}" aria-pressed="${bookmarks.get(subject().id).includes(q.id)}">${bookmarks.get(subject().id).includes(q.id) ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'}</button><span class="pill">Bài ${q.chapter} · ${esc((a.chapterSnapshots || E.CHAPTERS).find(c => c.id === q.chapter)?.short || (a.chapterSnapshots || E.CHAPTERS).find(c => c.id === q.chapter)?.title || 'Chương '+q.chapter)}</span><button class="flag-button ${a.flags.includes(q.id) ? 'flagged' : ''}" data-action="flag" aria-pressed="${a.flags.includes(q.id)}">${icon('flag')} ${a.flags.includes(q.id) ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}</button></div><p class="question-counter">CÂU ${String(a.current+1).padStart(2,'0')} <span>/ ${a.questions.length}</span></p><fieldset class="answers" ${revealed ? 'disabled' : ''}><legend><h2 id="question-title" tabindex="-1">${esc(q.question)}</h2></legend>${item.order.map((original,i) => `<label class="answer ${selected === original ? 'selected' : ''} ${revealed && original === q.answer ? 'correct' : ''} ${revealed && selected === original && original !== q.answer ? 'incorrect' : ''}"><input type="radio" name="answer" value="${original}" ${selected === original ? 'checked' : ''}><span class="answer-letter">${'ABCD'[i]}</span><span class="answer-text">${esc(q.options[original])}</span>${revealed && original === q.answer ? '<span class="answer-status">✓ Đúng</span>' : revealed && original === selected ? '<span class="answer-status">✕ Sai</span>' : '<span class="radio-mark"></span>'}</label>`).join('')}</fieldset>${revealed ? `<div class="explanation"><strong>${selected === q.answer ? '✓ Chính xác!' : 'Cùng xem lại nhé.'}</strong><p>${esc(q.explanation)}</p><small>${esc(q.source)}</small></div>` : ''}<div class="question-controls">${btn('prev', '← Câu trước', 'secondary', a.current === 0 ? 'disabled' : '')}<span>${a.current+1} / ${a.questions.length}</span>${a.current === a.questions.length-1 ? btn('submit', 'Nộp bài '+icon('check')) : btn('next', 'Câu tiếp '+icon('arrow'))}</div></section><aside class="question-sidebar"><div class="navigator"><h2>Phiếu trả lời</h2><div class="answer-progress"><strong>${answered}<span>/${a.questions.length} câu đã làm</span></strong><span>${Math.round(answered/a.questions.length*100)}%</span></div><div class="track"><i style="width:${answered/a.questions.length*100}%"></i></div><div class="question-grid">${a.questions.map((item,i) => `<button class="q-dot ${a.answers[item.id] !== undefined ? 'answered' : ''} ${i === a.current ? 'current' : ''} ${a.flags.includes(item.id) ? 'has-flag' : ''}" data-action="jump" data-index="${i}" aria-label="Câu ${i+1}${a.answers[item.id] !== undefined ? ', đã trả lời' : ', chưa trả lời'}${a.flags.includes(item.id) ? ', đã đánh dấu' : ''}" ${i === a.current ? 'aria-current="step"' : ''}>${i+1}</button>`).join('')}</div><div class="nav-legend"><span><i class="legend-dot done"></i>Đã trả lời</span><span><i class="legend-dot"></i>Chưa trả lời</span><span><i class="legend-dot marked"></i>Đánh dấu</span></div>${btn('submit', 'Nộp bài & xem kết quả', 'primary wide')}</div><p class="save-hint">${icon('check')} ${storageWarning ? 'Chưa lưu được tiến độ. Hãy giữ trang mở.' : 'Tự động lưu sau mỗi câu trả lời.'}${a.mode === 'exam' ? '<br>Đồng hồ vẫn chạy khi bạn rời trang.' : ''}</p></aside></div>`, a.mode === 'exam' ? 'exams' : a.practiceKind === 'explorer' ? 'explorer' : 'chapters');
+    shell(`<div class="exam-heading ${a.practiceKind === "explorer" ? "explorer-practice-heading" : ""}"><div>${a.practiceKind === 'explorer' ? '<a href="#explorer" class="back-link" data-action="explorer-return">← Kết quả tra cứu</a>' : '<a href="#home" class="back-link">← Góc học tập</a>'}<h1 tabindex="-1">${esc(a.label)}</h1><p>${a.mode === 'exam' ? a.questions.length+' câu · '+(esc(a.subjectName || 'Kiểm thử phần mềm'))+' · Mỗi câu một đáp án đúng' : 'Luyện '+a.questions.length+' câu · Không giới hạn thời gian · Giải thích ngay'}</p></div><div class="timer-box ${a.mode === 'practice' ? 'practice-timer' : ''}">${icon(a.mode === 'exam' ? 'clock' : 'book')}<div><small>${a.mode === 'exam' ? 'THỜI GIAN CÒN LẠI' : 'CHẾ ĐỘ LUYỆN TẬP'}</small><strong id="timer" ${a.mode === 'exam' ? 'role="timer" aria-label="Thời gian còn lại"' : ''}>${a.mode === 'exam' ? timeText(E.remaining(a)) : 'Cứ bình tĩnh'}</strong></div></div></div><div class="exam-layout ${a.practiceKind === "explorer" ? "explorer-practice-exam" : ""}"><section class="question-card"><div class="question-top"><button class="btn secondary" data-action="bookmark-toggle" data-id="${esc(q.id)}" aria-pressed="${bookmarks.get(subject().id).includes(q.id)}">${bookmarks.get(subject().id).includes(q.id) ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'}</button><span class="pill">Bài ${q.chapter} · ${esc((a.chapterSnapshots || E.CHAPTERS).find(c => c.id === q.chapter)?.short || (a.chapterSnapshots || E.CHAPTERS).find(c => c.id === q.chapter)?.title || 'Chương '+q.chapter)}</span><button class="flag-button ${a.flags.includes(q.id) ? 'flagged' : ''}" data-action="flag" aria-pressed="${a.flags.includes(q.id)}">${icon('flag')} ${a.flags.includes(q.id) ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}</button></div><p class="question-counter">CÂU ${String(a.current+1).padStart(2,'0')} <span>/ ${a.questions.length}</span></p><fieldset class="answers" ${revealed ? 'disabled' : ''}><legend><h2 id="question-title" tabindex="-1">${esc(q.question)}</h2></legend>${item.order.map((original,i) => `<label class="answer ${selected === original ? 'selected' : ''} ${revealed && original === q.answer ? 'correct' : ''} ${revealed && selected === original && original !== q.answer ? 'incorrect' : ''}"><input type="radio" name="answer" value="${original}" ${selected === original ? 'checked' : ''}><span class="answer-letter">${'ABCD'[i]}</span><span class="answer-text">${esc(q.options[original])}</span>${revealed && original === q.answer ? '<span class="answer-status">✓ Đúng</span>' : revealed && original === selected ? '<span class="answer-status">✕ Sai</span>' : '<span class="radio-mark"></span>'}</label>`).join('')}</fieldset>${revealed ? `<div class="explanation"><strong>${selected === q.answer ? '✓ Chính xác!' : 'Cùng xem lại nhé.'}</strong><p>${esc(q.explanation)}</p><small>${esc(q.source)}</small></div>` : ''}<div class="question-controls">${btn('prev', '← Câu trước', 'secondary', a.current === 0 ? 'disabled' : '')}<span>${a.current+1} / ${a.questions.length}</span>${a.current === a.questions.length-1 ? btn('submit', 'Nộp bài '+icon('check')) : btn('next', 'Câu tiếp '+icon('arrow'))}</div></section><aside class="question-sidebar"><button type="button" class="mobile-answer-toggle" data-mobile-action="sheet" aria-controls="answer-sheet-panel" aria-expanded="false">${icon('grid')}<span>Phiếu trả lời</span><span class="mobile-answer-count">${answered} / ${a.questions.length}</span></button><div class="navigator" id="answer-sheet-panel"><h2>Phiếu trả lời</h2><div class="answer-progress"><strong>${answered}<span>/${a.questions.length} câu đã làm</span></strong><span>${Math.round(answered/a.questions.length*100)}%</span></div><div class="track"><i style="width:${answered/a.questions.length*100}%"></i></div><div class="question-grid">${a.questions.map((item,i) => `<button class="q-dot ${a.answers[item.id] !== undefined ? 'answered' : ''} ${i === a.current ? 'current' : ''} ${a.flags.includes(item.id) ? 'has-flag' : ''}" data-action="jump" data-index="${i}" aria-label="Câu ${i+1}${a.answers[item.id] !== undefined ? ', đã trả lời' : ', chưa trả lời'}${a.flags.includes(item.id) ? ', đã đánh dấu' : ''}" ${i === a.current ? 'aria-current="step"' : ''}>${i+1}</button>`).join('')}</div><div class="nav-legend"><span><i class="legend-dot done"></i>Đã trả lời</span><span><i class="legend-dot"></i>Chưa trả lời</span><span><i class="legend-dot marked"></i>Đánh dấu</span></div>${btn('submit', 'Nộp bài & xem kết quả', 'primary wide')}</div><p class="save-hint">${icon('check')} ${storageWarning ? 'Chưa lưu được tiến độ. Hãy giữ trang mở.' : 'Tự động lưu sau mỗi câu trả lời.'}${a.mode === 'exam' ? '<br>Đồng hồ vẫn chạy khi bạn rời trang.' : ''}</p></aside></div>`, a.mode === 'exam' ? 'exams' : a.practiceKind === 'explorer' ? 'explorer' : 'chapters');
   }
   function exam() {
     const a = state.active;
@@ -365,19 +477,23 @@
           </div>
           <p class="question-counter">CÂU ${String(a.current+1).padStart(2,'0')} <span>/ ${a.questions.length}</span></p>
           <fieldset class="answers"><legend><h2 id="question-title" tabindex="-1">${esc(q.question)}</h2></legend>${options}</fieldset>
-          <div class="question-nav">${btn('prev','← Câu trước','secondary',a.current === 0 ? 'disabled' : '')}${a.current < a.questions.length-1 ? btn('next','Câu tiếp '+icon('arrow')) : btn('submit','Hoàn thành '+icon('check'))}</div>
+          <div class="question-nav question-controls">${btn('prev','← Câu trước','secondary',a.current === 0 ? 'disabled' : '')}<span>${a.current+1} / ${a.questions.length}</span>${a.current < a.questions.length-1 ? btn('next','Câu tiếp '+icon('arrow')) : btn('submit','Hoàn thành '+icon('check'))}</div>
         </section>
-        <aside class="navigator">
+        <aside class="question-sidebar">
+          <button type="button" class="mobile-answer-toggle" data-mobile-action="sheet" aria-controls="answer-sheet-panel" aria-expanded="false">${icon('grid')}<span>Phiếu trả lời</span><span class="mobile-answer-count">${Object.keys(a.answers).length} / ${a.questions.length}</span></button>
+          <div class="navigator" id="answer-sheet-panel">
           <div class="navigator-heading"><h2>Tiến độ lượt học</h2><span>${Object.keys(a.answers).length}/${a.questions.length}</span></div>
           <div class="question-grid">${navigation}</div>
           <p class="navigator-note">Bạn có thể đổi đáp án đến khi chọn Hoàn thành. Đáp án và giải thích xuất hiện sau khi hoàn thành.</p>
           <div class="today-session-actions">${btn('today-pause','Tạm dừng','secondary')}${btn('submit','Hoàn thành '+icon('check'))}</div>
+          </div>
         </aside>
       </div>`, 'today');
   }
   function results() {
     legacyResults();
     const a = review;
+    if (a && library.subjects.some(course => course.id === a.subjectId)) document.querySelector('.result-overview')?.insertAdjacentHTML('afterend', '<div class="station-page station-result-next">' + globalThis.StudyStationUI.renderNext(stationContext(a.subjectId, { chapter: a.chapter ?? null, lastScore: E.grade(a, bank).score })) + '</div>');
     if (a?.practiceKind === 'explorer') {
       const retry = document.querySelector('[data-action="retry"]');
       if (retry) retry.textContent = 'Luyện tiếp nhóm đã lọc';
@@ -411,7 +527,7 @@
   }
   function render() {
     if (route === 'today') { today(); showProgressWarning(); tick(); return; }
-    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'readiness') shell(examReadiness(), 'readiness'); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'toolkit') toolkitPage(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
+    if (route.startsWith('manage-')) shell(globalThis.StudyManagement.render(route, managementContext), route); else if (route === 'exam') exam(); else if (route === 'exams') exams(); else if (route === 'chapters') chapters(); else if (route === 'readiness') shell(examReadiness(), 'readiness'); else if (route === 'review') shell(reviewSchedule(), 'review'); else if (route === 'explorer') shell(heading('TỰ HỌC THEO CÁCH CỦA BẠN', 'Tra cứu câu hỏi', esc(subject().name)) + globalThis.StudyExplorer.render({ bank, subject: subject(), ...(progressBlocked ? {} : { learning: state.learning }), esc, query: explorerQuery, chapter: explorerChapter, page: explorerPage, learningStatus: explorerStatus, savedOnly: explorerSavedOnly, bookmarks: bookmarks.get(subject().id) }), 'explorer'); else if (route === 'bookmarks') shell(globalThis.StudyBookmarks.render({ bank, subject: subject(), esc, ids: bookmarks.get(subject().id) }), 'bookmarks'); else if (route === 'progress') shell(globalThis.StudyProgress.render({ ...learningContext(), esc }), 'progress'); else if (route === 'history') history(); else if (route === 'roadmap') roadmap(); else if (route === 'materials') shell(materialsUI.render(), 'materials'); else if (route === 'notebook') shell(heading('KIẾN THỨC DO BẠN XÂY DỰNG','Sổ tay & bộ sưu tập',esc(subject().name)+' · Lưu ý chính và gom câu hỏi theo cách của bạn.'), 'notebook'); else if (route === 'focus') shell(heading('MỖI KHOẢNG HỌC ĐỀU CÓ GIÁ TRỊ','Tập trung', 'Hẹn giờ tiếp tục chạy khi chuyển trang. Dùng cùng Hôm nay, luyện tập hoặc sổ tay.'), 'focus'); else if (route === 'settings') shell(settingsPage(), 'settings'); else if (route === 'toolkit') toolkitPage(); else if (route === 'sources') sources(); else if (route === 'result') results(); else home();
     showProgressWarning(); tick();
   }
   function showProgressWarning() {
@@ -432,12 +548,25 @@
     };
     if (state.active?.status === 'active') confirm('Bắt đầu đề tùy chỉnh?', 'Đề mới sẽ thay thế bài đang làm dở. Chỉ khi nộp bài mới cập nhật tiến độ.', go, 'Bắt đầu đề mới'); else go();
   }
-  toolkitUI = globalThis.StudyToolkitUI.create({ store: toolkitStore, getContext: () => ({ bank: library.questions, history: state.history, learning: progressBlocked ? undefined : state.learning, subject: subject(), bookmarks: bookmarks.get(subject().id) }), refresh: render, toast, confirm, heading, startCustom: startToolkitExam });
+  toolkitUI = globalThis.StudyToolkitUI.create({ store: toolkitStore, getContext: () => ({ bank: library.questions, history: state.history, learning: progressBlocked ? undefined : state.learning, subject: subject(), bookmarks: bookmarks.get(subject().id) }), refresh: render, toast, confirm, heading, startCustom: startToolkitExam, navigateTool });
   toolkitUI.mount(app);
+  materialsUI = globalThis.StudyMaterialsUI.create({
+    getLibrary: () => library, getSubject: subject, storage: bookmarkStorage, getStorage: () => bookmarkStorage,
+    saveLibrary, refresh: render, toast, confirm, heading, esc, icon,
+    navigate: params => {
+      const query = new URLSearchParams(params || {}).toString(), next = '#materials' + (query ? '?' + query : '');
+      if (location.hash === next) { render(); document.querySelector('main h1')?.focus(); }
+      else location.hash = next;
+    }
+  });
+  materialsUI.mount(app);
   app.addEventListener('click', event => {
     const target = event.target.closest('[data-action]'); if (!target) return;
     const action = target.dataset.action, a = state.active;
-    if (action === 'today-pause') changeTodayTimer(true);
+    if (action === 'station-open') { event.preventDefault(); stationNavigate(target); }
+    else if (action === 'station-material') { event.preventDefault(); stationMaterial(target); }
+    else if (action === 'station-practice') { event.preventDefault(); stationPractice(target); }
+    else if (action === 'today-pause') changeTodayTimer(true);
     else if (action === 'today-resume') changeTodayTimer(false);
     else if (action === 'today-again') { if (review?.subjectId) selectSubject(review.subjectId); location.hash = 'today'; }
     else if (action === 'goal-edit') { editingGoal = !editingGoal; home(); document.querySelector('#goal-form input')?.focus(); }
@@ -455,6 +584,15 @@
     }
     else if (action === 'unseen') start({ practiceKind: 'unseen', seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter: Number(target.dataset.chapter), questionIds: practicePool('unseen').map(q => q.id), label: target.textContent.trim() });
     else if (action === 'mistakes') start({ practiceKind: 'mistakes', seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter: Number(target.dataset.chapter), questionIds: practicePool('mistakes').map(q => q.id), label: 'Ôn câu sai · '+(subject().chapters.find(c => c.id === Number(target.dataset.chapter))?.title || '') });
+    else if (action === 'material-explore') {
+      explorerQuery = ''; explorerChapter = target.dataset.chapter || ''; explorerPage = 1; explorerStatus = 'all'; explorerSavedOnly = false;
+      location.hash = 'explorer';
+    }
+    else if (action === 'material-practice') {
+      const chapter = Number(target.dataset.chapter), course = subject();
+      if (!course.chapters.some(c => c.id === chapter) || !bank.some(q => q.chapter === chapter)) { toast('Chương này chưa có câu hỏi. Hãy thêm câu hỏi vào ngân hàng để luyện tập.'); return; }
+      start({ seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter, label: 'Ôn sau lý thuyết · '+course.chapters.find(c => c.id === chapter).title });
+    }
     else if (action === 'practice') start({ seed: crypto.getRandomValues(new Uint32Array(1))[0], mode: 'practice', chapter: Number(target.dataset.chapter), label: 'Luyện Bài '+target.dataset.chapter+' · '+(subject().chapters.find(c => c.id === Number(target.dataset.chapter))?.short || 'Luyện tập') });
     else if (action === 'resume') { if (a?.mode === 'today') { changeTodayTimer(false); return; } if (a?.subjectId) selectSubject(a.subjectId); location.hash = 'exam'; }
     else if (action === 'review') { review = state.history.find(x => x.id === target.dataset.id); state.reviewId = review?.id || null; save(); reviewFilter = 'all'; location.hash = 'result'; if (route === 'result') results(); }
@@ -512,7 +650,7 @@
     a.answers[id] = value; save(); exam();
     if (a.mode !== 'practice') app.querySelector(`input[value="${value}"]`)?.focus(); else app.querySelector('[data-action="next"], [data-action="submit"]')?.focus({ preventScroll: true });
   });
-  window.addEventListener('hashchange', () => { route = location.hash.slice(1) || 'home'; render(); document.querySelector('h1')?.focus({ preventScroll: true }); window.scrollTo(0,0); });
+  window.addEventListener('hashchange', () => { readRoute(); render(); focusRoute(); });
   document.querySelector('.skip').addEventListener('click', event => { event.preventDefault(); document.getElementById('main')?.focus(); document.getElementById('main')?.scrollIntoView(); });
   document.addEventListener('keydown', event => {
     const active = state.active;
@@ -524,6 +662,6 @@
   });
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
-  route = location.hash.slice(1) || 'home'; render(); setInterval(tick, 1000);
+  readRoute(); render(); if (routeTool) focusRoute(); setInterval(tick, 1000);
   if (storageWarning) toast(progressBlocked ? progressFailure : 'Một phần dữ liệu trình duyệt không đọc được hoặc chưa lưu được. Hãy giữ bản sao lưu; các dữ liệu đã lưu chưa bị thay thế.');
 })();

@@ -169,7 +169,7 @@ function createServer({ dataDir = path.join(__dirname, 'data'), staticDir = path
       const root = await fs.realpath(staticDir);
       let resolved; try { resolved = await fs.realpath(target); } catch { throw problem(404, 'Không tìm thấy trang.'); }
       if (!resolved.startsWith(root + path.sep) || !(await fs.stat(resolved)).isFile()) throw problem(404, 'Không tìm thấy trang.');
-      const type = STATIC_TYPES[path.extname(resolved).toLowerCase()];
+      const type = STATIC_TYPES[path.extname(resolved).toLowerCase()] || (decoded === '/downloads/tram-on-tap-portable.zip' ? 'application/zip' : undefined);
       if (!type) throw problem(404, 'Không tìm thấy trang.');
       const body = await fs.readFile(resolved);
       res.writeHead(200, { 'Content-Type': type + (['.html', '.css', '.js', '.svg'].includes(path.extname(resolved).toLowerCase()) ? '; charset=utf-8' : ''), 'Content-Length': body.length, 'Cache-Control': 'no-cache' });

@@ -40,7 +40,7 @@
   }
   function backup(ctx) {
     const data = ctx.getLibrary();
-    return heading(ctx, 'Giữ lại công sức học tập.', 'Xuất một bản dữ liệu trước khi đổi máy hoặc nhập một thư viện mới.') + `<div class="manage-backup-grid"><section class="manage-panel"><span class="eyebrow">01 · XUẤT DỮ LIỆU</span><h2>Một bản sao để an tâm.</h2><p>Bản JSON gồm ${data.subjects.length} môn học, ${data.questions.length} câu hỏi và ${data.exams.length} đề thi.</p><p>Các tệp đã tải lên và lịch sử làm bài không nằm trong bản JSON này. Tệp trên máy cần được sao lưu riêng cùng thư mục dữ liệu.</p>${button('export','Tải bản sao JSON ↓','','primary')}</section><section class="manage-panel"><span class="eyebrow">02 · NHẬP DỮ LIỆU</span><h2>Khôi phục thư viện học tập.</h2><p>Chọn bản JSON đã xuất từ Trạm ôn tập. Hệ thống sẽ kiểm tra dữ liệu và hỏi lại trước khi thay thế thư viện hiện tại.</p><form data-manage-form="import" class="manage-import-form"><label class="manage-field"><span>Bản sao lưu JSON (tối đa 5 MB)</span><input type="file" name="backup" accept=".json,application/json" required></label><button class="btn secondary" type="submit">Kiểm tra & nhập dữ liệu</button></form></section></div>${progressBackup()}<div class="manage-panel manage-backup-note"><h2>Không cần tài khoản.</h2><p>Dữ liệu được lưu trên bản ứng dụng bạn đang dùng. Khi chạy máy chủ local, hãy giữ thư mục dữ liệu và xuất bản sao định kỳ. Trên bản website tĩnh, dữ liệu được lưu trong trình duyệt và không tự đồng bộ sang thiết bị khác.</p></div>`;
+    return heading(ctx, 'Giữ lại công sức học tập.', 'Xuất một bản dữ liệu trước khi đổi máy hoặc nhập một thư viện mới.') + `<div class="manage-backup-grid"><section class="manage-panel"><span class="eyebrow">01 · XUẤT DỮ LIỆU</span><h2>Một bản sao để an tâm.</h2><p>Bản JSON gồm ${data.subjects.length} môn học, ${data.questions.length} câu hỏi và ${data.exams.length} đề thi và ${(data.materials || []).length} bài lý thuyết.</p><p>Các tệp đã tải lên và lịch sử làm bài không nằm trong bản JSON này. Tệp trên máy cần được sao lưu riêng cùng thư mục dữ liệu.</p>${button('export','Tải bản sao JSON ↓','','primary')}</section><section class="manage-panel"><span class="eyebrow">02 · NHẬP DỮ LIỆU</span><h2>Khôi phục thư viện học tập.</h2><p>Chọn bản JSON đã xuất từ Trạm ôn tập. Hệ thống sẽ kiểm tra dữ liệu và hỏi lại trước khi thay thế thư viện hiện tại.</p><form data-manage-form="import" class="manage-import-form"><label class="manage-field"><span>Bản sao lưu JSON (tối đa 5 MB)</span><input type="file" name="backup" accept=".json,application/json" required></label><button class="btn secondary" type="submit">Kiểm tra & nhập dữ liệu</button></form></section></div>${progressBackup()}<div class="manage-panel manage-backup-note"><h2>Không cần tài khoản.</h2><p>Dữ liệu được lưu trên bản ứng dụng bạn đang dùng. Khi chạy máy chủ local, hãy giữ thư mục dữ liệu và xuất bản sao định kỳ. Trên bản website tĩnh, dữ liệu được lưu trong trình duyệt và không tự đồng bộ sang thiết bị khác.</p></div>`;
   }
   function progressBackup() {
     return `<section class="manage-progress-backup" aria-labelledby="manage-progress-title">
@@ -117,7 +117,7 @@
   function filesView(ctx) {
     const s = subject(ctx);
     if (files.subjectId !== s.id) { files = { subjectId: s.id, loading: false, items: [], error: '', request: files.request+1 }; queueMicrotask(() => loadFiles(ctx)); }
-    return heading(ctx, 'Tài liệu của môn học', `Môn ${escape(s.name)} · Giữ slide, đề cương và tài liệu ngay trên máy bạn.`, button('refresh-files','↻ Làm mới')) + `<section class="manage-upload"><div><span class="eyebrow">LƯU TRÊN MÁY CHỦ LOCAL</span><h2>Thêm tài liệu cho môn này.</h2><p>PDF, Word, PowerPoint, Excel, văn bản, JSON, ảnh hoặc ZIP. Mỗi tệp tối đa 25 MB.</p></div><form data-manage-form="upload"><label class="manage-field"><span>Chọn tệp tài liệu</span><input type="file" name="document" accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.json,.png,.jpg,.jpeg,.zip" required></label><button type="submit" class="btn primary" ${files.error ? 'disabled' : ''}>Tải lên máy này ↑</button></form></section>${files.error ? `<div class="manage-file-warning" role="status"><h2>Chưa kết nối máy chủ local.</h2><p>${escape(files.error)}</p><p>Mở tệp <b>start-local.cmd</b> trong bản tải về, rồi truy cập địa chỉ ứng dụng hiện trong cửa sổ khởi động. Các phần môn học, câu hỏi và đề thi vẫn dùng được trên bản website tĩnh.</p></div>` : files.loading ? '<div class="manage-loading" role="status">Đang đọc danh sách tài liệu…</div>' : files.items.length ? `<div class="manage-files-list">${files.items.map(f => `<article class="manage-file-item"><span class="manage-file-extension">${escape(f.name.split('.').pop().toUpperCase())}</span><div><h2>${escape(f.name)}</h2><p>${fileSize(f.size)} · ${escape(new Date(f.createdAt).toLocaleString('vi-VN'))}</p></div><div class="manage-item-actions"><a class="btn secondary" href="/api/files/${encodeURIComponent(f.id)}" download>Tải xuống</a>${button('delete-file','Xóa',attrsId(f.id),'danger')}</div></article>`).join('')}</div>` : empty('Chưa có tài liệu trong môn này.', 'Chọn tệp ở phía trên để bắt đầu. Tệp được lưu trên máy chủ local, không gửi lên dịch vụ bên ngoài.')}`;
+    return heading(ctx, 'Tài liệu của môn học', `Môn ${escape(s.name)} · Giữ slide, đề cương và tài liệu ngay trên máy bạn.`, button('refresh-files','↻ Làm mới')) + `<section class="manage-upload"><div><span class="eyebrow">LƯU TRÊN MÁY CHỦ LOCAL</span><h2>Thêm tài liệu cho môn này.</h2><p>PDF, Word, PowerPoint, Excel, văn bản, JSON, ảnh hoặc ZIP. Mỗi tệp tối đa 25 MB.</p></div><form data-manage-form="upload"><label class="manage-field"><span>Chọn tệp tài liệu</span><input type="file" name="document" accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv,.json,.png,.jpg,.jpeg,.zip" required></label><button type="submit" class="btn primary" ${files.error ? 'disabled' : ''}>Tải lên máy này ↑</button></form></section>${files.error ? `<div class="manage-file-warning" role="status"><h2>Chưa kết nối máy chủ local.</h2><p>${escape(files.error)}</p><p>Lưu tệp đính kèm lên ổ đĩa cần bản mã nguồn có máy chủ local: chạy <b>start-local.cmd</b> rồi mở địa chỉ hiện trong cửa sổ khởi động. Gói ZIP portable chỉ gồm app chạy bằng trình duyệt; các phần môn học, lý thuyết, câu hỏi và đề thi vẫn dùng được ở đây.</p></div>` : files.loading ? '<div class="manage-loading" role="status">Đang đọc danh sách tài liệu…</div>' : files.items.length ? `<div class="manage-files-list">${files.items.map(f => `<article class="manage-file-item"><span class="manage-file-extension">${escape(f.name.split('.').pop().toUpperCase())}</span><div><h2>${escape(f.name)}</h2><p>${fileSize(f.size)} · ${escape(new Date(f.createdAt).toLocaleString('vi-VN'))}</p></div><div class="manage-item-actions"><a class="btn secondary" href="/api/files/${encodeURIComponent(f.id)}" download>Tải xuống</a>${button('delete-file','Xóa',attrsId(f.id),'danger')}</div></article>`).join('')}</div>` : empty('Chưa có tài liệu trong môn này.', 'Chọn tệp ở phía trên để bắt đầu. Tệp được lưu trên máy chủ local, không gửi lên dịch vụ bên ngoài.')}`;
   }
   async function api(url, options) {
     const response = await fetch(url, options);
@@ -127,10 +127,16 @@
     return data;
   }
   async function loadFiles(ctx) {
-    const id = subject(ctx).id, request = ++files.request; files.subjectId = id; files.loading = true; files.error = ''; refresh(ctx);
+    const refreshFiles = () => {
+      if (currentRoute !== 'manage-files') return;
+      const restoreHeading = document.activeElement === document.querySelector('main h1');
+      refresh(ctx);
+      if (restoreHeading) document.querySelector('main h1')?.focus({ preventScroll: true });
+    };
+    const id = subject(ctx).id, request = ++files.request; files.subjectId = id; files.loading = true; files.error = ''; refreshFiles();
     try { const data = await api('/api/files?subjectId='+encodeURIComponent(id)); if (files.request !== request) return; if (!Array.isArray(data.files)) throw new Error('Danh sách tệp trả về không hợp lệ.'); files.items = data.files; }
     catch (error) { if (files.request === request) { files.error = error.message; files.items = []; } }
-    finally { if (files.request === request) { files.loading = false; if (currentRoute === 'manage-files') refresh(ctx); } }
+    finally { if (files.request === request) { files.loading = false; refreshFiles(); } }
   }
   function render(route, ctx) {
     context = ctx; currentRoute = route;
@@ -163,7 +169,7 @@
   }
   function chaptersEditor(ctx, id) {
     const s = ctx.getLibrary().subjects.find(x => x.id === id); if (!s) return;
-    openEditor('chapter-list', 'Chương của '+escape(s.name), `<div class="manage-chapter-editor">${s.chapters.map(c => `<div><span class="chapter-number ${colors[(c.id-1)%colors.length]}">${c.id}</span><strong>${escape(c.title)}</strong><div>${button('edit-chapter','Sửa',`data-subject="${escape(id)}" ${attrsId(c.id)}`)}${button('delete-chapter','Xóa',`data-subject="${escape(id)}" ${attrsId(c.id)}`,'danger')}</div></div>`).join('')}</div>${button('new-chapter','+ Thêm chương',`data-subject="${escape(id)}"`)}<p class="manage-help">Xóa chương cũng xóa câu hỏi của chương và điều chỉnh các đề liên quan. Lịch sử bài đã làm được giữ nguyên.</p>`, attrsId(id), 'Đóng');
+    openEditor('chapter-list', 'Chương của '+escape(s.name), `<div class="manage-chapter-editor">${s.chapters.map(c => `<div><span class="chapter-number ${colors[(c.id-1)%colors.length]}">${c.id}</span><strong>${escape(c.title)}</strong><div>${button('edit-chapter','Sửa',`data-subject="${escape(id)}" ${attrsId(c.id)}`)}${button('delete-chapter','Xóa',`data-subject="${escape(id)}" ${attrsId(c.id)}`,'danger')}</div></div>`).join('')}</div>${button('new-chapter','+ Thêm chương',`data-subject="${escape(id)}"`)}<p class="manage-help">Xóa chương cũng xóa câu hỏi của chương và điều chỉnh các đề liên quan. Bài lý thuyết được giữ ở mục Chung của môn. Lịch sử bài đã làm được giữ nguyên.</p>`, attrsId(id), 'Đóng');
   }
   function chapterEditor(ctx, subjectId, chapterId) {
     const s = ctx.getLibrary().subjects.find(x => x.id === subjectId), c = s?.chapters.find(x => x.id === Number(chapterId)); if (!s) return;
@@ -198,13 +204,14 @@
     else if (action === 'delete-subject') {
       if (data.subjects.length <= 1) { ctx.toast('Hãy giữ lại ít nhất một môn học.'); return; }
       const s = data.subjects.find(x => x.id === id); if (!s) return;
-      const next = copy(data); next.subjects = next.subjects.filter(x => x.id !== id); next.questions = next.questions.filter(x => x.subjectId !== id); next.exams = next.exams.filter(x => x.subjectId !== id);
-      confirmDelete(ctx,'Xóa môn '+s.name+'?', 'Môn học, các chương, câu hỏi và đề thi của môn sẽ bị xóa. Lịch sử bài đã làm vẫn được giữ. Nếu môn có tệp tài liệu trên máy chủ local, hãy xóa các tệp trước.', next,'Đã xóa môn học.');
+      const next = copy(data); next.subjects = next.subjects.filter(x => x.id !== id); next.questions = next.questions.filter(x => x.subjectId !== id); next.exams = next.exams.filter(x => x.subjectId !== id); if (Array.isArray(next.materials)) next.materials = next.materials.filter(x => x.subjectId !== id);
+      confirmDelete(ctx,'Xóa môn '+s.name+'?', 'Môn học, các chương, bài lý thuyết, câu hỏi và đề thi của môn sẽ bị xóa. Lịch sử bài đã làm vẫn được giữ. Nếu môn có tệp tài liệu trên máy chủ local, hãy xóa các tệp trước.', next,'Đã xóa môn học.');
     } else if (action === 'delete-chapter') {
       const next = copy(data), s = next.subjects.find(x => x.id === el.dataset.subject), chapterId = Number(id), c = s?.chapters.find(x => x.id === chapterId); if (!c) return;
       s.chapters = s.chapters.filter(x => x.id !== chapterId); next.questions = next.questions.filter(q => q.subjectId !== s.id || q.chapter !== chapterId);
+      if (Array.isArray(next.materials)) next.materials = next.materials.map(m => m.subjectId === s.id && m.chapter === chapterId ? { ...m, chapter: null, updatedAt: Math.max(Date.now(), m.updatedAt + 1) } : m);
       next.exams = next.exams.map(e => e.subjectId !== s.id ? e : { ...e, chapterCounts: e.chapterCounts.filter(x => x.chapterId !== chapterId), presetNumber: undefined, seed: crypto.getRandomValues(new Uint32Array(1))[0] }).filter(e => e.chapterCounts.length);
-      confirmDelete(ctx,'Xóa '+c.title+'?', 'Câu hỏi trong chương sẽ bị xóa. Các đề được bỏ phần chương này; đề không còn câu hỏi sẽ bị xóa. Lịch sử bài đã làm vẫn được giữ.',next,'Đã xóa chương và cập nhật đề liên quan.');
+      confirmDelete(ctx,'Xóa '+c.title+'?', 'Câu hỏi trong chương sẽ bị xóa. Bài lý thuyết được giữ ở mục Chung của môn. Các đề được bỏ phần chương này; đề không còn câu hỏi sẽ bị xóa. Lịch sử bài đã làm vẫn được giữ.',next,'Đã xóa chương và cập nhật đề liên quan.');
     } else if (action === 'delete-question') {
       const next = copy(data); next.questions = next.questions.filter(q => q.id !== id);
       confirmDelete(ctx,'Xóa câu hỏi này?', 'Câu hỏi sẽ không còn được chọn trong lượt làm bài mới. Nếu một đề không còn đủ câu, bạn cần sửa cấu trúc đề trước khi xóa.',next,'Đã xóa câu hỏi.');
@@ -212,7 +219,7 @@
       const next = copy(data); next.exams = next.exams.filter(e => e.id !== id);
       confirmDelete(ctx,'Xóa đề thi này?', 'Đề thi sẽ được xóa khỏi kho đề. Câu hỏi trong ngân hàng và lịch sử bài đã làm vẫn được giữ.',next,'Đã xóa đề thi.');
     } else if (action === 'export') {
-      const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href=url; a.download='tram-on-tap-sao-luu-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); ctx.toast('Đã tạo bản sao lưu môn học, câu hỏi và đề thi.');
+      const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href=url; a.download='tram-on-tap-sao-luu-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); ctx.toast('Đã tạo bản sao lưu thư viện, gồm cả bài lý thuyết.');
     } else if (action === 'export-progress') {
       const panel = el.closest('.manage-progress-panel'); clearProgressError(panel);
       try {
@@ -236,7 +243,7 @@
     if (type === 'filter') { filters = {query: String(values.get('query') || '').trim(),chapter:String(values.get('chapter') || ''),level:String(values.get('level') || '')}; page=1; refresh(ctx); return; }
     if (type === 'import') {
       const file = values.get('backup'); if (!file?.size) return;
-      try { if (file.size > 5*1024*1024) throw new Error('Bản sao JSON vượt quá 5 MB.'); const next = JSON.parse(await file.text()); root.StudyLibrary.validate(next); ctx.confirm('Thay thế thư viện hiện tại?', `Bản nhập có ${next.subjects.length} môn học, ${next.questions.length} câu hỏi và ${next.exams.length} đề thi. Hãy xuất bản sao hiện tại trước nếu bạn muốn giữ lại. Lịch sử làm bài không bị thay thế.`, () => persist(ctx,next,'Đã nhập thư viện học tập.'), 'Nhập & thay thế'); } catch(error) { ctx.toast(error instanceof SyntaxError ? 'Tệp không phải JSON hợp lệ.' : error.message); } return;
+      try { if (file.size > 5*1024*1024) throw new Error('Bản sao JSON vượt quá 5 MB.'); const next = JSON.parse(await file.text()); root.StudyLibrary.validate(next); ctx.confirm('Thay thế thư viện hiện tại?', `Bản nhập có ${next.subjects.length} môn học, ${next.questions.length} câu hỏi và ${next.exams.length} đề thi và ${(next.materials || []).length} bài lý thuyết. Toàn bộ lý thuyết hiện tại cũng được thay thế; bản sao cũ không có lý thuyết sẽ nhập 0 bài. Hãy xuất bản sao hiện tại trước nếu bạn muốn giữ lại. Lịch sử làm bài không bị thay thế.`, () => persist(ctx,next,'Đã nhập thư viện học tập.'), 'Nhập & thay thế'); } catch(error) { ctx.toast(error instanceof SyntaxError ? 'Tệp không phải JSON hợp lệ.' : error.message); } return;
     }
     if (type === 'upload') {
       const file = values.get('document'), id = subject(ctx).id, submit = form.querySelector('[type="submit"]');

@@ -199,7 +199,11 @@ async function readSummary(page, fixture, library = fixture.library, subject = f
 }
 
 async function navigate(page, route, selector) {
-  await page.locator(`a.nav-item[href="#${route}"]`).click();
+  if (await page.locator('.sidebar').isVisible()) await page.locator(`.sidebar a.nav-item[href="#${route}"]`).click();
+  else {
+    await page.locator('.mobile-header [data-mobile-action="open"]').click();
+    await page.locator(`#mobile-menu a[href="#${route}"]`).click();
+  }
   await page.waitForURL(url => url.hash === '#' + route);
   await page.locator(selector).first().waitFor();
   assert.equal(await page.locator(`a.nav-item[href="#${route}"][aria-current="page"]`).count(), 1, route + ' must indicate the current page');

@@ -4,3 +4,5 @@ output/
 *.zip
 node_modules/
 data/
+
+!dist/downloads/tram-on-tap-portable.zip

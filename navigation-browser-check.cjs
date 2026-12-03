@@ -13,11 +13,11 @@ const { chromium } = require('./browser-runtime.cjs');
     await page.keyboard.press('Enter');
     assert(await page.locator('#main').evaluate(el => el === document.activeElement), 'Skip link focuses main');
     for (const route of ['chapters','progress','history','sources','exams','home']) {
-      await page.locator(`nav a[href="#${route}"]`).click();
+      await page.locator(`.sidebar nav a[href="#${route}"]`).click();
       await page.waitForURL('**#'+route);
       assert.equal(await page.locator('h1').count(), 1);
       assert(await page.locator('h1').evaluate(el => el === document.activeElement), route+' navigation focuses heading');
-      assert.equal(await page.locator(`nav a[href="#${route}"][aria-current="page"]`).count(), 1);
+      assert.equal(await page.locator(`.sidebar nav a[href="#${route}"][aria-current="page"]`).count(), 1);
     }
     console.log('PASS navigation: keyboard skip link, main focus, unique heading and current-page indicators across study routes.');
   } finally { await browser.close(); }

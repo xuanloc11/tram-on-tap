@@ -1,0 +1,398 @@
+/* Theory materials share the workspace palette; all rules stay inside this route. */
+.materials-page {
+  --mt-surface: var(--surface);
+  --mt-paper: #fafbf7;
+  --mt-soft: #edf2e6;
+  --mt-text: var(--ink);
+  --mt-muted: var(--muted);
+  --mt-accent: var(--green);
+  --mt-on-accent: #fff;
+  --mt-line: var(--border);
+  --mt-focus: #bd752f;
+  --mt-error: #a13f31;
+  --mt-error-surface: #fff7f3;
+  --mt-elevation: 0 8px 22px rgb(35 56 47 / .055);
+  --mt-gap: 1rem;
+  --mt-panel-padding: 1rem;
+  --mt-reading-size: 1rem;
+  --mt-reading-leading: 1.85;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--mt-text);
+  font-family: var(--font);
+  font-size: .875rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.materials-page *,
+.materials-page *::before,
+.materials-page *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.materials-page [hidden] { display: none !important; }
+
+.materials-page .page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.materials-page .page-heading > div:first-child { flex: 1 1 18rem; }
+.materials-page h1 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.035em; }
+.materials-page h2 { font-size: 1.125rem; letter-spacing: -.02em; }
+.materials-page h3 { font-size: 1rem; }
+.materials-page :is(h1, h2, h3, h4) { line-height: 1.45; overflow-wrap: anywhere; }
+.materials-page .page-sub { max-width: 65ch; color: var(--mt-muted); font-size: .8125rem; }
+.materials-page .eyebrow { color: var(--mt-accent); }
+
+.materials-page .mt-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: var(--mt-panel-padding);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--radius);
+  background: var(--mt-soft);
+}
+
+.materials-page .mt-hero h2 { font-size: 1.25rem; }
+.materials-page .mt-hero p { max-width: 65ch; margin: .5rem 0 0; color: var(--mt-muted); }
+.materials-page .mt-stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--mt-line); }
+.materials-page .mt-stat strong { color: var(--mt-accent); font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.materials-page .mt-stat span { color: var(--mt-muted); font-size: .8125rem; }
+
+/* Controls retain the app font and keep a full touch target in compact mode. */
+.materials-page :is(.btn, button[data-material-action]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 2.75rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .625rem .875rem;
+  border: 1px solid var(--mt-line);
+  border-radius: .5rem;
+  background: var(--mt-surface);
+  color: var(--mt-accent);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 550;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.materials-page :is(.btn.primary, button[data-material-action="new"]) {
+  border-color: var(--mt-accent);
+  background: var(--mt-accent);
+  color: var(--mt-on-accent);
+}
+
+.materials-page .page-heading .btn { white-space: normal; }
+.materials-page :is(.btn.danger, [data-material-action="delete"]) { color: var(--mt-error); }
+.materials-page :is(.btn, button[data-material-action]):hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--mt-accent);
+  background: var(--mt-soft);
+  color: var(--mt-text);
+  transform: none;
+}
+
+.materials-page :is(.btn.danger, [data-material-action="delete"]):hover:not(:disabled) {
+  border-color: var(--mt-error);
+  background: var(--mt-error-surface);
+  color: var(--mt-error);
+}
+
+.materials-page :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--mt-focus);
+  outline-offset: 3px;
+}
+
+.materials-page :is(button, input, select, textarea):disabled,
+.materials-page [aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.materials-page :is(button[aria-busy="true"], [aria-busy="true"] button) { cursor: progress; }
+.materials-page :is(button[aria-pressed="true"], [aria-current="page"]) {
+  border-color: var(--mt-accent);
+  background: var(--mt-soft);
+  color: var(--mt-accent);
+}
+
+.materials-page :is(.mt-actions, .mt-pagination, .mt-editor-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.materials-page :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="hidden"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--mt-line);
+  border-radius: .5rem;
+  background: var(--mt-paper);
+  color: var(--mt-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.materials-page :is(input, textarea)::placeholder { color: var(--mt-muted); opacity: 1; }
+.materials-page textarea { resize: vertical; }
+.materials-page .mt-field {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  font-size: .8125rem;
+  font-weight: 550;
+}
+
+/* A single-column filter is the baseline, including at a 320px viewport. */
+.materials-page .mt-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: .875rem;
+  margin-bottom: 1.25rem;
+  padding: var(--mt-panel-padding);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--radius);
+  background: var(--mt-surface);
+}
+
+.materials-page .mt-filters .mt-actions { grid-column: 1 / -1; }
+.materials-page :is(.mt-results, .mt-meta, .mt-editor-counts) {
+  color: var(--mt-muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.materials-page .mt-results { margin: 0 0 .875rem; }
+.materials-page .mt-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mt-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.materials-page .mt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .75rem;
+  padding: var(--mt-panel-padding);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--radius);
+  background: var(--mt-surface);
+  box-shadow: var(--mt-elevation);
+}
+
+.materials-page .mt-card h2 { font-size: 1.125rem; font-weight: 650; }
+.materials-page .mt-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.materials-page .mt-card h2 a { display: block; min-height: 2.75rem; padding-block: .375rem; text-decoration: underline; text-decoration-color: var(--mt-line); text-underline-offset: .2em; }
+.materials-page .mt-card h2 a:hover { color: var(--mt-accent); text-decoration-color: currentColor; }
+.materials-page .mt-card :is(p, h2, h3) { margin: 0; }
+.materials-page .mt-card .mt-actions { margin-top: auto; padding-top: .25rem; }
+.materials-page .mt-card-excerpt { color: var(--mt-muted); font-size: .875rem; line-height: 1.8; }
+.materials-page .mt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .875rem; }
+.materials-page .mt-tags { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.materials-page .mt-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: .125rem .5rem;
+  border: 1px solid var(--mt-line);
+  border-radius: .375rem;
+  background: var(--mt-paper);
+  color: var(--mt-muted);
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.7;
+  white-space: normal;
+}
+
+.materials-page .mt-card-top > .mt-tag { background: var(--mt-soft); color: var(--mt-accent); }
+.materials-page .mt-pagination { flex-direction: row; justify-content: center; margin-top: 1.5rem; }
+.materials-page .mt-pagination :is(p, span) { color: var(--mt-muted); font-size: .8125rem; text-align: center; }
+.materials-page .mt-empty {
+  padding: 1.5rem var(--mt-panel-padding);
+  border: 1px dashed var(--mt-line);
+  border-radius: var(--radius);
+  background: var(--mt-paper);
+  text-align: center;
+}
+
+.materials-page .mt-empty p { max-width: 55ch; margin: .5rem auto 1rem; color: var(--mt-muted); }
+.materials-page .mt-empty .mt-actions { justify-content: center; }
+
+/* Authoring and reading panels grow with the document rather than clipping it. */
+.materials-page :is(.mt-editor-layout, .mt-reader-layout) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mt-gap);
+}
+
+.materials-page #material-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.materials-page :is(.mt-editor, .mt-editor-preview, .mt-reader, .mt-help, .mt-toc, .mt-related) {
+  padding: var(--mt-panel-padding);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--radius);
+  background: var(--mt-surface);
+}
+
+.materials-page :is(.mt-editor, .mt-editor-preview, .mt-reader) { box-shadow: var(--mt-elevation); }
+.materials-page .mt-editor-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+.materials-page .mt-field small { color: var(--mt-muted); font-size: .75rem; font-weight: 400; line-height: 1.7; }
+.materials-page .mt-editor-toolbar { padding-block: .75rem; border-block: 1px solid var(--mt-line); }
+.materials-page .mt-editor-counts { margin: 0; }
+.materials-page .mt-editor-preview { margin-top: 1rem; background: var(--mt-paper); }
+.materials-page .mt-editor-preview > h2 { margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--mt-line); }
+.materials-page #material-content { min-height: 20rem; font-size: var(--mt-reading-size); line-height: var(--mt-reading-leading); tab-size: 2; }
+.materials-page .mt-help { color: var(--mt-muted); font-size: .8125rem; }
+.materials-page .mt-help h2 { color: var(--mt-text); font-size: 1rem; }
+.materials-page .mt-help p { margin: .5rem 0 .875rem; }
+.materials-page .mt-help p:last-child { margin-bottom: 0; }
+.materials-page .mt-help summary { min-height: 2.75rem; padding-block: .5rem; color: var(--mt-accent); font-weight: 600; cursor: pointer; }
+.materials-page .mt-help code { padding: .125em .375em; border-radius: .25rem; background: var(--mt-soft); color: var(--mt-text); white-space: break-spaces; overflow-wrap: anywhere; }
+.materials-page .mt-draft-status { margin: 0; color: var(--mt-muted); font-size: .8125rem; font-weight: 400; line-height: 1.7; }
+.materials-page .mt-draft-alert { margin-bottom: 1rem; padding: .875rem; border: 1px solid var(--mt-line); border-inline-start: 3px solid var(--mt-focus); border-radius: .5rem; background: var(--mt-paper); }
+.materials-page .mt-draft-alert p { margin: 0 0 .75rem; }
+.materials-page .mt-error { margin: .375rem 0; color: var(--mt-error); font-size: .875rem; font-weight: 500; line-height: 1.7; }
+.materials-page .mt-error:empty { display: none; }
+.materials-page :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--mt-error); }
+.materials-page .mt-error:focus { outline: 3px solid var(--mt-focus); outline-offset: 3px; }
+.materials-page .mt-reader-layout { margin-top: 1.25rem; }
+.materials-page[data-material-mode="reader"] > .mt-tags { margin-top: .875rem; }
+.materials-page .mt-reader > footer { display: block; margin: 1.5rem 0 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--mt-line); background: transparent; color: var(--mt-muted); font-size: .8125rem; }
+.materials-page .mt-reader-layout > aside { display: grid; align-content: start; gap: var(--mt-gap); }
+.materials-page .mt-related h2 { font-size: 1rem; }
+.materials-page .mt-related p { margin: .5rem 0 1rem; color: var(--mt-muted); font-size: .8125rem; }
+.materials-page .mt-related .btn { width: 100%; }
+
+.materials-page .mt-prose {
+  width: 100%;
+  max-width: 70ch;
+  margin-inline: auto;
+  color: var(--mt-text);
+  font-size: var(--mt-reading-size);
+  line-height: var(--mt-reading-leading);
+  overflow-wrap: anywhere;
+}
+
+.materials-page .mt-prose > :first-child { margin-top: 0; }
+.materials-page .mt-prose > :last-child { margin-bottom: 0; }
+.materials-page .mt-prose :is(h2, h3, h4) { margin: 1.75em 0 .625em; font-weight: 650; letter-spacing: -.02em; scroll-margin-top: 1.5rem; }
+.materials-page .mt-prose h2 { padding-bottom: .375em; border-bottom: 1px solid var(--mt-line); font-size: 1.5em; }
+.materials-page .mt-prose h3 { font-size: 1.25em; }
+.materials-page .mt-prose h4 { font-size: 1.0625em; }
+.materials-page .mt-prose :is(p, ul, ol, blockquote, pre) { margin: 0 0 1.125em; }
+.materials-page .mt-prose :is(ul, ol) { padding-inline-start: 1.5em; }
+.materials-page .mt-prose li { padding-inline-start: .125em; margin: .375em 0; }
+.materials-page .mt-prose li::marker { color: var(--mt-accent); }
+.materials-page .mt-prose li > :is(ul, ol) { margin-top: .375em; margin-bottom: .375em; }
+.materials-page .mt-prose blockquote {
+  margin-inline: 0;
+  padding: .875em 1em;
+  border-inline-start: 3px solid var(--mt-accent);
+  border-radius: 0 .5rem .5rem 0;
+  background: var(--mt-soft);
+}
+
+.materials-page .mt-prose blockquote > :last-child { margin-bottom: 0; }
+.materials-page .mt-prose a { color: var(--mt-accent); text-decoration: underline; text-underline-offset: .2em; }
+.materials-page .mt-prose :is(pre, code) { font-family: Consolas, "Liberation Mono", monospace; font-size: .875em; tab-size: 2; }
+.materials-page .mt-prose code { padding: .125em .375em; border-radius: .25rem; background: var(--mt-soft); white-space: break-spaces; overflow-wrap: anywhere; }
+.materials-page .mt-prose pre {
+  max-width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--mt-line);
+  border-radius: .5rem;
+  background: var(--mt-paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.materials-page .mt-prose pre code { padding: 0; border-radius: 0; background: transparent; font-size: 1em; white-space: inherit; }
+.materials-page .mt-prose hr { margin: 1.75em 0; border: 0; border-top: 1px solid var(--mt-line); }
+.materials-page .mt-prose :is(img, video, iframe, svg) { max-width: 100%; }
+.materials-page .mt-prose :is(img, video) { height: auto; }
+
+/* The UI owns TOC disclosure; only roomy desktop viewports make it sticky. */
+.materials-page .mt-toc { display: block; position: static; }
+.materials-page .mt-toc :is(h2, h3) { margin: 0 0 .5rem; font-size: .9375rem; }
+.materials-page .mt-toc summary { min-height: 2.75rem; padding: .5rem 0; color: var(--mt-accent); font-weight: 600; cursor: pointer; }
+.materials-page .mt-toc :is(ul, ol) { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.materials-page .mt-toc li[data-level="3"] { padding-inline-start: .75rem; }
+.materials-page .mt-toc li[data-level="4"] { padding-inline-start: 1.5rem; }
+.materials-page .mt-toc p { margin: .5rem 0 0; color: var(--mt-muted); font-size: .8125rem; }
+.materials-page .mt-toc [data-material-action="toc"] { justify-content: flex-start; width: 100%; border-color: transparent; background: transparent; text-align: left; }
+.materials-page .mt-toc a { display: block; min-height: 2.75rem; padding: .625rem .5rem; border-radius: .375rem; color: var(--mt-muted); font-size: .8125rem; line-height: 1.65; }
+.materials-page .mt-toc a:hover { background: var(--mt-soft); color: var(--mt-accent); text-decoration: underline; text-underline-offset: .2em; }
+
+:root[data-toolkit-theme="dark"] .materials-page {
+  --mt-surface: #24332b;
+  --mt-paper: #1d2b23;
+  --mt-soft: #324d3b;
+  --mt-text: #eff4e9;
+  --mt-muted: #c0cdbb;
+  --mt-accent: #d0e7ae;
+  --mt-on-accent: #1d2b23;
+  --mt-line: #4d6254;
+  --mt-focus: #e5ac70;
+  --mt-error: #ffb4a5;
+  --mt-error-surface: #382c28;
+  --mt-elevation: 0 8px 22px rgb(0 0 0 / .18);
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: #1a271f;
+  color-scheme: dark;
+}
+
+:root[data-toolkit-reading="large"] .materials-page { --mt-reading-size: 1.125rem; --mt-reading-leading: 1.9; }
+:root[data-toolkit-compact="true"] .materials-page { --mt-gap: .75rem; --mt-panel-padding: .875rem; }
+
+@media (min-width: 650px) {
+  .materials-page { --mt-panel-padding: 1.5rem; }
+  .materials-page .mt-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); align-items: center; }
+  .materials-page .mt-stat { flex-direction: column; align-items: flex-start; justify-content: center; gap: .125rem; padding: 0 0 0 1rem; border-top: 0; border-inline-start: 1px solid var(--mt-line); }
+  .materials-page .mt-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .materials-page .mt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .materials-page .mt-editor-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .materials-page .mt-editor-fields > .mt-field:first-child { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1050px) {
+  .materials-page .mt-filters { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+  .materials-page .mt-editor-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); }
+  .materials-page .mt-reader-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 1.5rem; }
+  /* Preview is a sibling of the editor layout in the UI's native markup. */
+  .materials-page[data-material-mode="editor"]:has(> .mt-editor-preview:not([hidden])) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--mt-gap); }
+  .materials-page[data-material-mode="editor"]:has(> .mt-editor-preview:not([hidden])) > .page-heading { grid-column: 1 / -1; margin-bottom: 0; }
+  .materials-page[data-material-mode="editor"]:has(> .mt-editor-preview:not([hidden])) > .mt-editor-layout { grid-template-columns: minmax(0, 1fr); }
+  .materials-page[data-material-mode="editor"]:has(> .mt-editor-preview:not([hidden])) > .mt-editor-preview { margin-top: 0; }
+}
+
+@media (min-width: 1050px) and (min-height: 650px) {
+  .materials-page .mt-reader-layout > aside { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); max-height: calc(100dvh - 3rem); overflow-y: auto; scrollbar-gutter: stable; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .materials-page *, .materials-page *::before, .materials-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .materials-page .btn:hover:not(:disabled) { transform: none; }
+}

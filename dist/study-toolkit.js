@@ -4,6 +4,7 @@
   const E = common ? require('./engine.js') : root.QuizEngine;
   const View = common ? require('./learning-view.js') : root.StudyLearningView;
   const KEY = 'tram-on-tap-toolkit-v1', MAX_BYTES = 2 * 1024 * 1024;
+  const PINNABLE_TOOLS = new Set(['random', 'flash', 'recall', 'custom', 'notes', 'collections', 'focus', 'pomodoro', 'streak', 'activity', 'goal', 'trend', 'topics', 'levels', 'compare', 'calendar', 'csv', 'print', 'preferences', 'backup']);
   const clone = value => JSON.parse(JSON.stringify(value));
   const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
   const id = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value) && !['__proto__', 'constructor', 'prototype'].includes(value);
@@ -15,15 +16,17 @@
   function dayShift(value, days) { const d = new Date(value); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days); return d.getTime(); }
   function newTimer(minutes = 25) { return { minutes, phase: 'focus', running: false, endsAt: null, remainingMs: minutes * 60000, cycles: 0 }; }
   function empty(now = Date.now()) {
-    return { format: 'tram-on-tap-toolkit', version: 1, notes: [], collections: [], weeklyGoals: [], preferences: { theme: 'light', reading: 'normal', compact: false }, timers: { focus: newTimer(), pomodoro: newTimer() }, updatedAt: now };
+    return { format: 'tram-on-tap-toolkit', version: 1, notes: [], collections: [], weeklyGoals: [], preferences: { theme: 'light', reading: 'normal', compact: false, pinnedTools: [] }, timers: { focus: newTimer(), pomodoro: newTimer() }, updatedAt: now };
   }
   function normalize(value) {
     const fail = () => { throw new Error('Bản sao bộ công cụ không hợp lệ. Dữ liệu hiện tại được giữ nguyên.'); };
     if (!plain(value) || value.format !== 'tram-on-tap-toolkit' || value.version !== 1 || !time(value.updatedAt) || !Array.isArray(value.notes) || value.notes.length > 200 || !Array.isArray(value.collections) || value.collections.length > 50 || !Array.isArray(value.weeklyGoals) || value.weeklyGoals.length > 1000 || !plain(value.preferences) || !plain(value.timers)) fail();
     const p = value.preferences;
     if (!['light', 'dark'].includes(p.theme) || !['normal', 'large'].includes(p.reading) || typeof p.compact !== 'boolean') fail();
+    const pinnedTools = Object.hasOwn(p, 'pinnedTools') ? p.pinnedTools : [];
+    if (!Array.isArray(pinnedTools) || pinnedTools.length > PINNABLE_TOOLS.size || new Set(pinnedTools).size !== pinnedTools.length || !Array.from(pinnedTools).every(tool => PINNABLE_TOOLS.has(tool))) fail();
     const result = empty(value.updatedAt);
-    result.preferences = { theme: p.theme, reading: p.reading, compact: p.compact };
+    result.preferences = { theme: p.theme, reading: p.reading, compact: p.compact, pinnedTools: [...pinnedTools] };
     const seen = new Set();
     result.notes = value.notes.map(n => {
       if (!plain(n) || !id(n.id) || seen.has(n.id) || !id(n.subjectId) || !text(n.text, 2000) || !(n.questionId === null || id(n.questionId)) || !time(n.updatedAt)) fail();
@@ -110,9 +113,9 @@
       });
     }
     function syncTimers(at = Date.now()) {
-      const next = clone(data);
-      for (const kind of ['focus', 'pomodoro']) next.timers[kind] = advanceTimer(next.timers[kind], kind, at);
-      if (JSON.stringify(next.timers) !== JSON.stringify(data.timers)) commit(next);
+      const timers = {};
+      for (const kind of ['focus', 'pomodoro']) timers[kind] = advanceTimer(data.timers[kind], kind, at);
+      if (JSON.stringify(timers) !== JSON.stringify(data.timers)) commit({ ...data, timers });
     }
     function getTimer(kind, at = Date.now()) { const t = advanceTimer(data.timers[kind], kind, at); return { ...t, remainingMs: t.running ? Math.max(0, t.endsAt - at) : t.remainingMs }; }
     return { get data() { return clone(data); }, get error() { return error; }, get raw() { return raw; }, saveNote, saveCollection, remove, setWeeklyGoal, setPreferences, timerAction, syncTimers, getTimer, exportData: () => { if (blocked) throw error; return clone(data); }, importData: payload => commit(normalize(payload), true) };
@@ -139,8 +142,9 @@
     const questions = bank.filter(q => q.subjectId === subject.id);
     let rows = null;
     try { rows = View.project({ bank, subject, learning, now }); } catch {}
-    const attempts = [...new Map(history.filter(a => a.subjectId === subject.id && a.status === 'done' && a.finishedAt <= now).map(a => [a.id, a])).values()].sort((a,b) => b.finishedAt - a.finishedAt);
-    const graded = attempts.map(a => { try { return { attempt: a, grade: E.grade(a, questions) }; } catch { return null; } }).filter(Boolean);
+    const candidates = [...new Map(history.filter(a => a && a.subjectId === subject.id && a.status === 'done' && time(a.finishedAt) && a.finishedAt <= now).map(a => [a.id, a])).values()].sort((a,b) => b.finishedAt - a.finishedAt);
+    const graded = candidates.map(a => { try { return { attempt: a, grade: E.grade(a, questions) }; } catch { return null; } }).filter(Boolean);
+    const attempts = graded.map(row => row.attempt);
     const monday = new Date(dayShift(now, 0)); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
     const days = Array.from({ length: 28 }, (_, i) => { const at = dayShift(now, i - 27), key = dayKey(at); const done = attempts.filter(a => dayKey(a.finishedAt) === key); return { key, count: done.length, questions: done.reduce((sum, a) => sum + a.questions.length, 0) }; });
     const dates = new Set(attempts.map(a => dayKey(a.finishedAt)));
@@ -159,7 +163,7 @@
   function csv(history, bank, subject) {
     const cell = value => { let s = String(value ?? ''); if (/^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const rows = [['Môn học', 'Bài làm', 'Ngày nộp (ISO)', 'Chế độ', 'Số câu', 'Đúng', 'Bỏ trống', 'Điểm / 10']];
-    for (const a of history.filter(a => a.status === 'done' && a.subjectId === subject.id).sort((a,b) => b.finishedAt-a.finishedAt)) { let g; try { g = E.grade(a, bank); } catch { continue; } rows.push([a.subjectName, a.label, new Date(a.finishedAt).toISOString(), a.mode, a.questions.length, g.correct, g.unanswered, g.score.toFixed(2)]); }
+    for (const a of history.filter(a => a && a.status === 'done' && a.subjectId === subject.id && time(a.finishedAt)).sort((a,b) => b.finishedAt-a.finishedAt)) { let g; try { g = E.grade(a, bank); } catch { continue; } rows.push([a.subjectName, a.label, new Date(a.finishedAt).toISOString(), a.mode, a.questions.length, g.correct, g.unanswered, g.score.toFixed(2)]); }
     return '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n');
   }
   function calendar({ subject, due = [], now = Date.now() }) {

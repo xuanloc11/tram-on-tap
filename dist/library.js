@@ -42,6 +42,17 @@
       }
       if (total > 200) throw new Error('Một đề thi chỉ được có tối đa 200 câu hỏi.');
     }
+    if (Object.hasOwn(data, 'materials')) {
+      if (!Array.isArray(data.materials) || data.materials.length > 1000) throw new Error('Danh sách tài liệu lý thuyết cần là mảng, tối đa 1000 tài liệu.');
+      for (const material of data.materials) {
+        if (!object(material)) throw new Error('Tài liệu lý thuyết không hợp lệ.');
+        entityId(material.id, 'tài liệu');
+        if (!subjects.has(material.subjectId) || (material.chapter !== null && (!Number.isInteger(material.chapter) || material.chapter < 1 || !chapterMaps.get(material.subjectId).has(material.chapter)))) throw new Error('Tài liệu phải thuộc môn học đang tồn tại; chương cần để trống hoặc thuộc môn đó.');
+        if (!text(material.title, 200, true) || !text(material.content, 100000, true)) throw new Error('Tài liệu cần tiêu đề tối đa 200 ký tự và nội dung tối đa 100000 ký tự.');
+        if (!Number.isSafeInteger(material.createdAt) || material.createdAt < 0 || material.createdAt > 8640000000000000 || !Number.isSafeInteger(material.updatedAt) || material.updatedAt < material.createdAt || material.updatedAt > 8640000000000000) throw new Error('Thời điểm tạo và cập nhật tài liệu không hợp lệ.');
+        if (Object.hasOwn(material, 'tags') && (!Array.isArray(material.tags) || material.tags.length > 12 || !Array.from(material.tags).every(tag => text(tag, 40, true) && tag === tag.trim()) || new Set(material.tags).size !== material.tags.length)) throw new Error('Tài liệu có tối đa 12 nhãn khác nhau, mỗi nhãn 1–40 ký tự và không có khoảng trắng ở hai đầu.');
+      }
+    }
     return true;
   }
   function createDefault(bank, chapters) {

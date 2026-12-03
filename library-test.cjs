@@ -41,6 +41,34 @@ const ids = new Set(original.exams.slice(0,6).flatMap(exam => E.makeAttempt(orig
 assert.equal(ids.size, 168, 'The first six default exams cover the full bank');
 const empty = { version: 2, subjects: [{ id: 'new-subject', name: 'Môn mới', chapters: [] }], questions: [], exams: [] };
 assert.equal(L.validate(empty), true, 'An empty new subject can be saved');
+assert.equal(Object.hasOwn(empty, 'materials'), false, 'Old libraries are valid without a materials field and validation does not rewrite them');
+{
+  const material = { id:'material-valid', subjectId:original.subjects[0].id, chapter:1, title:'Lý thuyết', content:'Nội dung lý thuyết', tags:['Ôn tập'], createdAt:0, updatedAt:1 };
+  const withMaterials = L.clone(original); withMaterials.materials = [material];
+  assert.equal(L.validate(withMaterials), true);
+  const optionalTags = L.clone(withMaterials); delete optionalTags.materials[0].tags;
+  assert.equal(L.validate(optionalTags), true, 'Tags may be absent in imported materials');
+  const noChapter = L.clone(withMaterials); noChapter.materials[0].chapter = null;
+  assert.equal(L.validate(noChapter), true, 'A material may belong to its subject without a chapter');
+  const rejects = change => { const value=L.clone(withMaterials); change(value); assert.throws(()=>L.validate(value)); };
+  for (const value of [null,{},undefined]) rejects(data=>{data.materials=value;});
+  for (const id of [original.subjects[0].id,original.questions[0].id,original.exams[0].id,'__proto__','bad id']) rejects(data=>{data.materials[0].id=id;});
+  rejects(data=>{data.materials.push({...material});});
+  rejects(data=>{data.materials[0].subjectId='missing';});
+  for(const chapter of [0,-1,1.5,'1',99,undefined]) rejects(data=>{data.materials[0].chapter=chapter;});
+  for(const title of ['', ' ', 'x'.repeat(201), null]) rejects(data=>{data.materials[0].title=title;});
+  for(const content of ['', ' ', 'x'.repeat(100001), null]) rejects(data=>{data.materials[0].content=content;});
+  for(const timestamp of [-1,0.5,Infinity,8640000000000001,Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER+1,'1']) rejects(data=>{data.materials[0].createdAt=timestamp;});
+  for(const timestamp of [-1,0.5,Infinity,8640000000000001,Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER+1,'1']) rejects(data=>{data.materials[0].updatedAt=timestamp;});
+  const dateLimit = L.clone(withMaterials); dateLimit.materials[0].createdAt=8640000000000000; dateLimit.materials[0].updatedAt=8640000000000000;
+  assert.equal(L.validate(dateLimit),true,'The exact JS Date boundary remains representable and valid');
+  rejects(data=>{data.materials[0].createdAt=2;});
+  for(const tags of [null,'tag',[''],[' '],[' x'],['x '],['x','x'],['x'.repeat(41)],Array.from({length:13},(_,i)=>String(i)),new Array(2)]) rejects(data=>{data.materials[0].tags=tags;});
+  const many = L.clone(empty); many.materials=Array.from({length:1000},(_,i)=>({...material,id:'material-'+i,subjectId:'new-subject',chapter:null}));
+  assert.equal(L.validate(many),true,'Up to 1000 materials are accepted');
+  many.materials.push({...material,id:'material-over-limit',subjectId:'new-subject',chapter:null});
+  assert.throws(()=>L.validate(many),/1000/);
+}
 assert.throws(() => L.validate({ ...empty, subjects: [] }), /ít nhất một môn/);
 function reject(change, pattern) { const value = L.clone(original); change(value); assert.throws(() => L.validate(value), pattern); }
 reject(data => { data.questions[0].id = data.subjects[0].id; }, /trùng/);

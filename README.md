@@ -1,8 +1,10 @@
 # Trạm ôn tập — nhiều môn học
 
-Không gian ôn trắc nghiệm nhiều môn bằng tiếng Việt. Có sẵn môn Kiểm thử phần mềm với 168 câu và 12 đề để tiếp tục ôn tập.
+Không gian tự học nhiều môn bằng tiếng Việt: người dùng tự tạo môn, chương, bài lý thuyết, ngân hàng câu hỏi và lời giải, rồi chọn cách ôn phù hợp. Môn Kiểm thử phần mềm có sẵn là nội dung mẫu để thử các luồng học; có thể tiếp tục sử dụng cùng thư viện riêng.
 
-## Chạy trên máy
+Định hướng phát hành là một ứng dụng mọi người có thể tải về và tự bổ sung lý thuyết, câu hỏi của họ, không cần tài khoản. Bản hiện tại có gói portable mở bằng trình duyệt, hoặc có thể chạy máy chủ local từ mã nguồn; mục Lý thuyết cho phép soạn và đọc nội dung riêng. Bộ cài native `.exe` và đồng bộ đám mây chưa được triển khai.
+
+## Chạy máy chủ local
 
 1. Máy cần Node.js 20 trở lên. Không cần cài thư viện phụ thuộc.
 2. Mở `start-local.cmd`, hoặc chạy `npm start` trong thư mục dự án.
@@ -13,17 +15,32 @@ Xem [hướng dẫn bản local](LOCAL-SERVER.md) để đổi cổng, sao lưu 
 ## Phần quản lý mới
 
 - **Môn học & chương:** thêm, sửa, xóa môn; chia chương, mô tả và đặt ngày kiểm tra.
+- **Lý thuyết:** soạn, chỉnh sửa, đọc và xóa bài theo môn; gắn với chương hoặc để chung, thêm thẻ, xem trước Markdown và chuyển sang luyện tập.
 - **Ngân hàng câu hỏi:** quản lý nội dung, bốn lựa chọn, đáp án đúng, giải thích, nguồn và mức độ; tìm kiếm, lọc chương và phân trang.
 - **Quản lý đề:** đặt tên, thời gian 1–180 phút và số câu từng chương. Kiểm tra đủ câu trước khi lưu.
 - **Tệp tài liệu:** tải lên, liệt kê, tải xuống và xóa theo môn trên máy chủ local. Hỗ trợ PDF, Office, TXT, CSV, JSON, ảnh và ZIP; tối đa 25 MB mỗi tệp.
-- **Sao lưu:** xuất/nhập JSON chứa môn, chương, câu hỏi và đề; có thêm bản sao tiến độ riêng gồm lịch sử, mục tiêu và dấu nhớ của tất cả môn. Kiểm tra dữ liệu và xác nhận trước khi thay thế.
+- **Sao lưu:** xuất/nhập JSON chứa môn, chương, bài lý thuyết đã lưu, câu hỏi và đề; có thêm bản sao tiến độ riêng gồm lịch sử, mục tiêu và dấu nhớ của tất cả môn. Kiểm tra dữ liệu và xác nhận trước khi thay thế.
 - **Lịch sử:** bài đã làm giữ nguyên nội dung và đáp án dù ngân hàng được sửa hoặc xóa. Giữ 50 lượt gần nhất trong trình duyệt, gồm các môn.
 
 Không có phần tài khoản theo yêu cầu. Máy chủ chỉ nhận kết nối từ chính máy này. Hai cửa sổ lưu cùng lúc sẽ được kiểm tra phiên bản để tránh ghi đè thay đổi mới hơn.
 
-Bản local lưu môn/câu hỏi/đề ở `data/library.json`; tệp ở `data/uploads`, danh sách tệp ở `data/files.json`. Thư mục `data/` được bỏ qua khi đưa mã lên GitHub. Muốn sao lưu đầy đủ thư viện và tệp, dừng máy chủ rồi sao chép toàn bộ thư mục `data/`.
+Bản local lưu môn/lý thuyết/câu hỏi/đề ở `data/library.json`; tệp ở `data/uploads`, danh sách tệp ở `data/files.json`. Thư mục `data/` được bỏ qua khi đưa mã lên GitHub. Muốn sao lưu đầy đủ thư viện và tệp, dừng máy chủ rồi sao chép toàn bộ thư mục `data/`.
 
-JSON thư viện không chứa tệp đính kèm hay lịch sử trình duyệt. Để chuyển cả kết quả học tập, tải thêm **bản sao tiến độ JSON** trong **Sao lưu & khôi phục → Tiến độ học tập**. Bản website tĩnh lưu thư viện trong trình duyệt; phần tải tệp lên ổ đĩa cần bản chạy bằng `start-local.cmd`.
+JSON thư viện không chứa bản nháp lý thuyết, tệp đính kèm hay lịch sử trình duyệt. Để chuyển cả kết quả học tập, tải thêm **bản sao tiến độ JSON** trong **Sao lưu & khôi phục → Tiến độ học tập**. Bản website tĩnh lưu thư viện trong trình duyệt; phần tải tệp lên ổ đĩa cần bản chạy bằng `start-local.cmd`.
+
+## Lý thuyết của bạn
+
+Mở **Lý thuyết** trên thanh điều hướng rồi chọn **Soạn lý thuyết**. Mỗi bài có tiêu đề tối đa 200 ký tự, nội dung tối đa 100.000 ký tự, một chương hoặc **Lý thuyết chung cho môn**, và tối đa 12 thẻ khác nhau, mỗi thẻ 40 ký tự, ngăn cách bằng dấu phẩy. Có thể chỉnh sửa hoặc xóa bài đã lưu; thao tác xóa cần xác nhận và không xóa câu hỏi. Thư viện chứa tối đa 1.000 bài lý thuyết.
+
+Trình soạn hỗ trợ Markdown giới hạn: tiêu đề, in đậm, danh sách, trích dẫn, mã trong dòng và khối mã. Nút **Xem trước** dùng cùng cách hiển thị với trang đọc; HTML được hiện như văn bản, không chạy HTML/JavaScript. Trang đọc có mục lục **Trong bài này** từ các tiêu đề để chuyển nhanh đến từng mục. Với bài gắn chương có câu hỏi, **Luyện tập chương này** mở lượt luyện của chính chương đó, còn **Tra cứu câu hỏi trong chương** mở trang tra cứu đã lọc đúng chương; bài chung hoặc chương chưa có câu hỏi dẫn đến trang luyện theo chương. Đọc hoặc chỉnh sửa lý thuyết không tự cập nhật kết quả học tập hay lịch ôn.
+
+Danh sách lý thuyết tách theo môn, tìm có hoặc không dấu trong tiêu đề, nội dung và thẻ. Kết hợp từ khóa với bộ lọc chương (kể cả **Lý thuyết chung**) và thẻ, rồi nhấn **Tìm & lọc**. Có thể sắp xếp theo lần cập nhật mới nhất hoặc tiêu đề A–Z; danh sách hiển thị 12 bài mỗi trang. Trang luyện theo chương cũng có lối tắt đến các bài lý thuyết đã gắn với chương.
+
+Bản nháp tự lưu riêng theo môn và bài trong trình duyệt hiện tại, kể cả khi dùng máy chủ local. **Để sau · giữ bản nháp** cho phép quay lại soạn tiếp; bản nháp còn khớp phiên bản bài gốc sẽ tự khôi phục khi mở trình soạn. Chỉ **Lưu bài lý thuyết** mới đưa nội dung vào thư viện. Nếu bài gốc đã thay đổi, có thể giữ bản đang soạn hoặc khôi phục bản nháp thành bài mới. Khi bản nháp lỗi hoặc xung đột giữa cửa sổ, ứng dụng ngừng tự ghi đè, giữ nội dung đang nhập và cho tải bản nháp gốc hoặc bỏ bản nháp cũ. Nếu bộ nhớ bị chặn/đầy, hãy lưu bài hoặc sao chép nội dung trước khi rời trình soạn.
+
+Bài đã lưu được lưu bền vững cùng thư viện: trong trình duyệt khi mở `dist/index.html`, hoặc ở `data/library.json` khi chạy máy chủ local. **Sao lưu & khôi phục** xuất/nhập các bài này cùng môn, chương, câu hỏi và đề trong JSON thư viện tối đa 5 MB. Định dạng thư viện vẫn là phiên bản 2, với mảng `materials` tùy chọn; bản sao cũ không có mảng này vẫn nhập được và được hiểu là không có bài lý thuyết. Nhập thư viện thay thế cả lý thuyết hiện tại, không gộp; hãy xuất bản sao hiện tại trước nếu cần giữ lại. Bản nháp chưa lưu không nằm trong JSON thư viện, bản sao tiến độ hay bản sao bộ công cụ.
+
+Khi xóa chương, bài lý thuyết của chương được chuyển về **Lý thuyết chung** của môn. Khi xóa môn, các bài lý thuyết thuộc môn đó bị xóa cùng thư viện của môn. Các thay đổi này đều cần xác nhận trong phần quản lý.
 
 ## Môn Kiểm thử có sẵn
 
@@ -34,11 +51,19 @@ JSON thư viện không chứa tệp đính kèm hay lịch sử trình duyệt.
 - Luyện riêng từng bài: 12 câu, không giới hạn giờ, giải thích sau lần trả lời đầu.
 - Tự lưu bài đang làm và lịch sử trên trình duyệt hiện tại.
 
-## Sử dụng trên máy
+## Bản portable và chế độ ngoại tuyến
 
-Mở `dist/index.html` bằng Chrome hoặc Edge. Toàn bộ logic và câu hỏi nằm trong thư mục `dist`; không cần cài thêm thư viện. Phông chữ trực tuyến là tùy chọn, mất mạng sẽ dùng phông hệ thống.
+1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
+2. Giải nén toàn bộ gói ZIP, giữ nguyên thư mục `Tram-on-tap` và các tệp bên trong.
+3. Trên Windows, mở `Tram-on-tap/Mo-Tram-On-Tap.cmd`; hoặc mở `Tram-on-tap/app/index.html` bằng Chrome, Edge hay Firefox. Dùng bản portable không cần Node.js hoặc tài khoản.
 
-Trong bản ZIP mới, giải nén toàn bộ rồi mở `start-local.cmd` để dùng đầy đủ phần quản lý tệp.
+Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng dụng, và các tệp `Mo-Tram-On-Tap.cmd`, `HUONG-DAN.txt`, `VERSION.txt`, `SHA256SUMS.txt`. Đây là bản chạy trong trình duyệt, không phải bộ cài `.exe`. Logic và nội dung mẫu đi cùng gói nên có thể học khi mất mạng; phông Google trực tuyến cần mạng, còn phông hệ thống dự phòng vẫn dùng được ngoại tuyến.
+
+Dữ liệu gắn với trình duyệt và địa chỉ/đường dẫn mở ứng dụng, không được ghi ngược vào ZIP. Bản web, bản máy chủ local và bản giải nén có vùng lưu dữ liệu riêng; chuyển vị trí thư mục cũng có thể làm trình duyệt dùng vùng lưu khác. Trước khi chuyển, vào **Sao lưu & khôi phục** xuất **thư viện**, **tiến độ học tập** và **bộ công cụ**, rồi nhập các bản tương ứng ở nơi mới (thư viện trước để có đúng mã môn/câu hỏi). Bản nháp lý thuyết chưa lưu không nằm trong các bản sao; hãy lưu bài vào thư viện hoặc giữ nội dung riêng trước khi chuyển. Tệp đính kèm trên ổ đĩa cần máy chủ local và sao lưu riêng thư mục dữ liệu; máy chủ này không được đóng gói trong bản portable.
+
+Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node build-portable.cjs`; vị trí đầu ra mặc định là `dist/downloads/tram-on-tap-portable.zip`.
+
+Nếu nhận bản ZIP của mã nguồn, giải nén toàn bộ rồi mở `start-local.cmd` để dùng đầy đủ phần quản lý tệp; máy vẫn cần Node.js như hướng dẫn trên.
 
 Tiến độ không tự đồng bộ giữa thiết bị hoặc giữa bản ngoại tuyến và bản trực tuyến; có thể chuyển thủ công bằng bản sao tiến độ JSON. Xóa dữ liệu trình duyệt sẽ xóa lịch sử chưa được sao lưu. Bộ đề phủ các chủ đề chính; không bảo đảm mọi chi tiết của tài liệu và không phải đề thi chính thức.
 
@@ -46,9 +71,33 @@ Tiến độ không tự đồng bộ giữa thiết bị hoặc giữa bản ng
 
 Chọn tệp tiến độ JSON tối đa 20 MB rồi **Kiểm tra & khôi phục**. Sau khi xác nhận, tiến độ bền vững, lịch sử đã nộp, mục tiêu và dấu nhớ hiện tại được thay thế; bài đang làm dở (kể cả lượt Hôm nay), cài đặt và thư viện trên trình duyệt đích được giữ lại. Bản sao v1 vẫn nhập được: lịch ôn được dựng lại chỉ từ lịch sử trong tệp, không thể phục hồi các lượt đã bị loại trước đó. Hộp xác nhận nêu rõ giới hạn này. Hãy xuất bản sao hiện tại trước khi thay thế nếu cần giữ cả hai bộ dữ liệu. Tệp sai định dạng bị từ chối trước khi ghi; lỗi ghi bộ nhớ sẽ hoàn tác các khóa đã ghi và báo lỗi. Tính năng dùng được cả khi mở `dist/index.html` và chạy máy chủ local; tiến độ vẫn thuộc bộ nhớ trình duyệt.
 
+## Dùng trên màn hình nhỏ
+
+Ở bề rộng dưới 1.050 px, giao diện web thu gọn thanh thương hiệu và giữ bộ chọn môn ở phía trên. Thanh điều hướng nhanh có bốn lối tắt **Trạm**, **Hôm nay**, **Lộ trình**, **Lý thuyết** và nút **Menu**. Menu mở bảng điều hướng dạng hộp thoại với đầy đủ các trang Học tập, Thư viện & hành trình, Quản lý của bạn; chọn trang cần dùng hoặc đóng bằng **Đóng** / **Escape**.
+
+Trong màn hình làm bài, thanh điều hướng nhanh phía dưới tạm ẩn để nhường chỗ cho câu hỏi. Với thi thử và luyện theo chương, nút **Phiếu trả lời** thu/mở bảng số câu để chuyển nhanh, xem câu đã trả lời và câu đánh dấu. Trạng thái mở/đóng của phiếu được giữ khi chọn đáp án hoặc chuyển câu trong lượt đang mở.
+
+Các điều khiển chính trên màn hình nhỏ được thiết kế với vùng chạm tối thiểu 44 px và chữ trong ô nhập ở cỡ 16 px để dễ chọn và soạn nội dung. Bộ chọn môn vẫn nằm trong phần đầu trang khi dùng thanh điều hướng thu gọn.
+
+Đây là cải tiến giao diện web dùng trên màn hình nhỏ, không yêu cầu tài khoản và không thêm định dạng lưu dữ liệu hay bản sao lưu mới. Chưa cung cấp APK, PWA hoặc bộ cài riêng cho iOS/Android; hướng dẫn portable ở trên dành cho gói chạy bằng trình duyệt trên máy tính. Thư viện, tiến độ và bản nháp vẫn chịu các giới hạn lưu trữ trình duyệt đã nêu.
+
+## Trạm của bạn và lộ trình ôn tập
+
+Trang chủ **Trạm ôn tập của bạn** tổng hợp câu đến hạn, câu sai/bỏ trống cần xem lại, số câu hỏi và bài lý thuyết của tất cả môn. Mục **Ưu tiên cho lượt học tới** gợi ý tối đa ba môn theo thứ tự: có câu đến hạn → có câu sai/bỏ trống → có lịch kiểm tra hôm nay hoặc sắp tới → còn câu chưa trả lời → luyện tập duy trì, đọc lý thuyết hoặc thêm nội dung. Trong các nhóm đến hạn, sai/bỏ trống và chưa trả lời, môn có nhiều câu tương ứng được xếp trước; riêng lịch kiểm tra lấy ngày gần nhất. Ngày kiểm tra tính theo ngày lịch địa phương trên thiết bị; ngày đã qua vẫn có nhãn nhưng không tự nâng mức ưu tiên.
+
+Nếu còn bài dở, **Tiếp tục bài đang làm** đưa bạn trở lại đúng bài và môn, kể cả khi đang chọn môn khác. Khối **Môn đang chọn** giữ các công cụ đã ghim, mục tiêu hôm nay, phiên Hôm nay và lối tắt đến lộ trình của môn. Khi môn có cấu trúc đề, có thể bắt đầu đề ngẫu nhiên hoặc chọn đề trong kho; đề ngẫu nhiên dùng cấu trúc đầu tiên của môn. Môn chưa có câu hỏi được hướng dẫn đọc/soạn lý thuyết, thêm chương hoặc bổ sung câu hỏi.
+
+Mở **Lộ trình ôn tập** trên thanh điều hướng (`#roadmap`), từ thẻ môn trên trang chủ hoặc bằng **Ctrl K** (**⌘ K** trên Mac). Từng chương có liên kết đến bài lý thuyết, mức bao phủ, kết quả gần nhất và số câu trong các nhóm **Ôn câu đến hạn**, **Xem lại câu sai & bỏ trống**, **Khám phá câu chưa trả lời**, **Luyện tập duy trì**. Chọn nhóm có câu để bắt đầu lượt luyện tối đa 12 câu của đúng chương. Lý thuyết chung của môn được đặt riêng; môn chưa có chương vẫn có thể đọc/soạn lý thuyết chung và có lối tắt thêm chương.
+
+Số liệu của Trạm và Lộ trình lấy từ tiến độ bền vững của **nội dung hiện tại**, độc lập với giới hạn 50 lượt lịch sử; câu trả lời trong bài chưa nộp chưa được tính. **Mức bao phủ** là số câu đã từng chọn đáp án chia cho số câu hiện có, còn **tỷ lệ đúng** xét kết quả gần nhất trên các câu đã ôn, gồm cả lần bỏ trống. **Chưa trả lời** bao gồm câu chỉ từng bỏ trống, khác với **chưa gặp** trong Hôm nay là chưa có lượt ôn hoàn thành. Một câu bỏ trống có thể đồng thời đến hạn, sai/bỏ trống và chưa trả lời, nên không cộng các nhóm để tính tổng. Các chỉ số giúp chọn việc cần ôn, không chứng nhận đã nắm vững kiến thức hoặc bảo đảm kết quả thi. Hai màn hình dùng dữ liệu thư viện/tiến độ hiện có, không tạo định dạng lưu hay bản sao lưu riêng.
+
+Sau khi nộp hoặc mở lại kết quả, mục **Bước tiếp theo** liên kết về lộ trình và, khi có nội dung phù hợp, lịch ôn hoặc lý thuyết của môn tương ứng nếu môn còn trong thư viện; bài luyện theo chương giữ ngữ cảnh chương khi mở lộ trình hoặc lý thuyết. Bắt đầu lượt khác khi còn bài dở cần xác nhận thay thế. Hủy xác nhận hoặc lỗi lưu lượt mới sẽ giữ bài dở và môn đang chọn trước đó.
+
+Nếu tiến độ bị lỗi hoặc chưa đọc được, các chỉ số học tập của Trạm/Lộ trình hiện **—** thay vì số 0; nút luyện tạm khóa và có lối tắt **Khôi phục tiến độ**. Số câu hỏi/bài lý thuyết vẫn phản ánh thư viện hiện có, và vẫn có thể đọc lý thuyết trong lúc xử lý dữ liệu tiến độ.
+
 ## Gợi ý ôn tập
 
-**Hôm nay** là nút học chính trên trang chủ và có trang riêng trong điều hướng. Chọn **5, 15 hoặc 30 phút** và tỷ lệ **câu chưa gặp 0–100%**; cài đặt lưu riêng theo môn. Số câu được ghi rõ là **ước tính khoảng 1 câu/phút**, không phải đồng hồ đếm ngược và không tự nộp. Phiên lấy câu sai/bỏ trống đến hạn trước, rồi câu đến hạn khác và phần câu chưa gặp đã chọn, xen kẽ các chương trong từng nhóm. Nhóm thiếu câu sẽ lấy thêm từ nhóm còn lại, kể cả tỷ lệ 0%/100%; câu chưa đến hạn chưa được đưa vào.
+**Hôm nay** có trang riêng trong điều hướng và nằm trong khối môn đang chọn trên Trạm khi môn có câu hỏi và đọc được tiến độ. Chọn **5, 15 hoặc 30 phút** và tỷ lệ **câu chưa gặp 0–100%**; cài đặt lưu riêng theo môn. Số câu được ghi rõ là **ước tính khoảng 1 câu/phút**, không phải đồng hồ đếm ngược và không tự nộp. Phiên lấy câu sai/bỏ trống đến hạn trước, rồi câu đến hạn khác và phần câu chưa gặp đã chọn, xen kẽ các chương trong từng nhóm. Nhóm thiếu câu sẽ lấy thêm từ nhóm còn lại, kể cả tỷ lệ 0%/100%; câu chưa đến hạn chưa được đưa vào.
 
 Trong lượt Hôm nay, có thể đổi đáp án, đánh dấu và chuyển câu trước khi **Hoàn thành**. **Tạm dừng / Tiếp tục học** giữ nguyên câu hỏi, đáp án, vị trí, dấu đánh dấu và thời gian qua tải lại trang. Thời gian vẫn chạy khi rời trang cho đến khi tạm dừng. Chỉ Hoàn thành sau xác nhận mới ghi lịch sử và cập nhật lịch ôn; đáp án, giải thích, số câu đúng/sai/bỏ trống và ngày ôn tiếp theo hiện trong tổng kết. Bắt đầu lượt mới khi còn bài dở cần xác nhận thay thế, giống thi thử/luyện tập. Nếu hết câu đến hạn và câu chưa gặp, trang giải thích và chỉ ngày quay lại.
 
@@ -72,13 +121,52 @@ Tra cứu và mở lời giải không được tính là hoàn thành bài hay 
 
 Trong **Sổ câu cần nhớ**, phần **Luyện những câu đã lưu** bắt đầu một lượt luyện theo chương, tối đa 12 câu đã lưu hiện còn trong ngân hàng. Không giới hạn thời gian và có lời giải sau lần trả lời đầu. Bạn có thể thêm/bỏ dấu nhớ trong lúc luyện; bài đang làm vẫn giữ câu hỏi đã chọn, còn **Luyện một lượt khác** sẽ lấy danh sách đã lưu mới nhất.
 
-Phiên bản hiện tại: **v0.2.2**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
+Phiên bản hiện tại: **v0.6.0**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
 
-Trang **Bộ công cụ 20 chức năng** bổ sung một không gian thao tác riêng trong điều hướng: câu hỏi ngẫu nhiên, câu yếu, câu đến hạn, câu chưa trả lời, chuỗi ngày học, mục tiêu tuần, hẹn giờ tập trung, Pomodoro, ghi chú nhanh, đếm ngược kỳ thi, phân bố độ khó, chủ đề nổi bật, độ chính xác gần đây, xu hướng điểm, lịch học 7 ngày, sao lưu/khôi phục bộ công cụ, giao diện nền tối/gọn và hướng dẫn phím tắt. Các thiết lập, ghi chú và hẹn giờ được lưu bền vững trong trình duyệt hiện tại.
+## Công cụ trong luồng học
+
+Các chức năng được đặt ngay trong màn hình phục vụ công việc tương ứng, theo bảng dưới đây. Thanh điều hướng chia thành học tập, thư viện/hành trình và quản lý. Trên trang chủ, **Thêm môn của bạn**, **Nhập thư viện có sẵn** và **Viết lý thuyết của bạn** dẫn đến nơi tạo thư viện riêng; phần nhập thư viện nhận bản sao JSON của Trạm ôn tập.
+
+Bộ lọc câu hỏi theo từ khóa không dấu, chương, chủ đề, mức độ, câu đã lưu và bộ sưu tập áp dụng cho tự kiểm tra, thẻ ghi nhớ, tự viết, đề tùy chỉnh, tạo bộ sưu tập và phiếu in. Bộ lọc đã áp dụng được giữ khi chuyển giữa các màn hình này trong phiên, đặt lại khi đổi môn hoặc tải lại. Chọn bộ sưu tập trong Sổ tay hoặc nhóm cần ôn trong Tiến độ sẽ mở Thẻ ghi nhớ tại Luyện tập và giữ đúng nhóm câu được chọn.
+
+**Tìm tất cả tính năng & ghim lối tắt** trong **Cài đặt** mở danh mục tùy chọn tại `#toolkit`; liên kết cũ đến trang này vẫn dùng được. Danh mục có tổng quan môn, tìm bằng từ khóa không dấu, bốn nhóm công việc và mục **Đã ghim**. Nhấn ngôi sao để ghim công cụ thường dùng. Đổi nhóm và tìm trong danh mục giữ nội dung đang nhập trên chính trang đó; mỗi màn hình học chính chỉ dựng các công cụ liên quan và không bị nhóm/từ khóa của danh mục che đi.
+
+Danh sách ghim dùng chung giữa các môn trong cùng trình duyệt và nằm trong JSON sao lưu bộ công cụ. Bản sao cũ chưa có danh sách ghim vẫn khôi phục được. Nhóm công cụ và từ khóa của danh mục chỉ giữ trong phiên trang, đặt lại khi tải lại, đổi môn hoặc khôi phục bộ công cụ; phần ghim đã lưu vẫn được giữ theo dữ liệu hiện tại.
+
+Liên kết đến từng công cụ có dạng `#trang?tool=ma`, ví dụ `#chapters?tool=flash`, `#notebook?tool=notes` và `#exams?tool=print`; mở liên kết hoặc tải lại sẽ đưa tiêu điểm đến tiêu đề công cụ trong màn hình tương ứng. **Ctrl K** (**⌘ K** trên Mac) tìm cả trang lẫn công cụ để mở trực tiếp.
+
+| # | Chức năng | Màn hình | Cách dùng |
+| --- | --- | --- | --- |
+| 1 | Tự kiểm tra ngẫu nhiên | Luyện tập & ghi nhớ | Chọn đáp án rồi xem kết quả và lời giải. |
+| 2 | Thẻ ghi nhớ | Luyện tập & ghi nhớ | Lật thẻ, đánh dấu đã nhớ, trộn và học lại các thẻ khó. |
+| 3 | Tự viết đáp án | Luyện tập & ghi nhớ | Viết ý chính rồi tự đối chiếu đáp án; không chấm tự động. |
+| 4 | Đề thi tùy chỉnh | Kho đề thi thử | Chọn 1–200 câu từ nhóm đã lọc, đặt 1–180 phút; nộp để chấm và lưu lịch sử. |
+| 5 | Sổ ghi chú cá nhân | Sổ tay & bộ sưu tập | Thêm, sửa, xóa, tìm ghi chú và gắn với mã câu hỏi. |
+| 6 | Bộ sưu tập câu hỏi | Sổ tay & bộ sưu tập | Lưu danh sách mã câu đã lọc để chọn lại khi học. |
+| 7 | Hẹn giờ tập trung | Tập trung | Đặt 1–120 phút, tạm dừng và tiếp tục. |
+| 8 | Pomodoro 25/5 | Tập trung | Tự chuyển từ 25 phút tập trung sang 5 phút nghỉ, rồi dừng chờ chu kỳ tiếp. |
+| 9 | Chuỗi ngày học | Tiến độ ôn tập | Đếm các ngày liên tiếp có lượt đã nộp của môn đang chọn. |
+| 10 | Lịch hoạt động 28 ngày | Tiến độ ôn tập | Chọn ngày để xem và mở lại kết quả các lượt đã nộp. |
+| 11 | Mục tiêu tuần | Tiến độ ôn tập | Đặt số lượt hoàn thành mỗi tuần, tính từ thứ Hai. |
+| 12 | Xu hướng điểm | Tiến độ ôn tập | Xem tối đa 7 điểm gần nhất, theo thứ tự từ cũ đến mới. |
+| 13 | Phân tích chủ đề | Tiến độ ôn tập | Xem số câu đã ôn, tỷ lệ đúng gần nhất và chọn nhóm để học tiếp. |
+| 14 | Phân tích độ khó | Tiến độ ôn tập | So sánh tiến độ và tỷ lệ đúng theo mức độ câu hỏi. |
+| 15 | So sánh hai lượt học | Lịch sử làm bài | Chọn hai lượt để đối chiếu điểm, số câu đúng và bỏ trống. |
+| 16 | Xuất lịch ôn & ngày thi | Lịch ôn tập | Tải tệp `.ics` gồm ngày thi và các câu đến hạn trong 7 ngày tới. |
+| 17 | Báo cáo kết quả CSV | Lịch sử làm bài | Tải bảng kết quả của môn, chấm bằng bản chụp gốc của bài làm. |
+| 18 | Phiếu ôn tập để in | Kho đề thi thử | Chuẩn bị tối đa 100 câu, tùy chọn đáp án ở trang riêng; in/lưu PDF qua hộp thoại trình duyệt. Đổi số câu hoặc tùy chọn đáp án cần chuẩn bị lại trước khi in. |
+| 19 | Không gian học & phím tắt | Cài đặt | Nền tối, chữ lớn, bảng gọn và điều hướng nhanh bằng `Ctrl K` (`⌘ K` trên Mac). |
+| 20 | Sao lưu bộ công cụ | Sao lưu & khôi phục | Xuất/khôi phục JSON riêng cho ghi chú, bộ sưu tập, mục tiêu tuần, tùy chọn và hẹn giờ. |
+
+Tự kiểm tra, thẻ ghi nhớ và tự viết không cập nhật tiến độ hay lịch ôn; bộ thẻ chỉ giữ trạng thái trong phiên đang mở. Đề tùy chỉnh dùng luồng làm bài, tự lưu bài dở và nộp bài như đề thi thường. Chuỗi ngày, lịch hoạt động, mục tiêu tuần, xu hướng, so sánh và CSV dựa trên tối đa 50 lượt lịch sử còn lưu của tất cả môn, chỉ lấy dữ liệu môn đang chọn. Phân tích chủ đề/độ khó dùng tiến độ bền vững theo nội dung câu hiện tại; các đề khác nhau không phải phép đo độ tiến bộ tương đương.
+
+Ghi chú, bộ sưu tập và mục tiêu tuần được tách theo môn; hai hẹn giờ và tùy chọn dùng chung. Hẹn giờ tính theo thời gian thực, giữ qua chuyển trang/tải lại; thanh phiên tập trung cho phép theo dõi và tạm dừng khi đang ở màn hình khác. Mở lại sau khi đã hết giờ sẽ cập nhật giai đoạn, không phát thông báo khi trình duyệt đã đóng. Bộ sưu tập giữ mã câu, dùng nội dung mới nhất và bỏ qua câu đã xóa. Nền tối và chế độ gọn áp dụng cho các khối công cụ trong màn hình học và danh mục tính năng; chữ lớn áp dụng thêm cho phần đọc câu hỏi khi làm bài/xem kết quả. Khi làm bài, dùng `1–4` để chọn theo thứ tự hiển thị, `←`/`→` để chuyển câu và `F` để đánh dấu; phím làm bài không tác động khi đang nhập văn bản, tạm dừng hoặc có hộp thoại mở.
+
+Dữ liệu bộ công cụ lưu trong `localStorage` của trình duyệt tại khóa `tram-on-tap-toolkit-v1`; không tự đồng bộ giữa thiết bị hoặc địa chỉ mở ứng dụng. Bản sao ghi chú, bộ sưu tập và tùy chọn trong **Sao lưu & khôi phục** tối đa **2 MB**, chứa dữ liệu bộ công cụ của mọi môn và cần xác nhận trước khi thay thế. Nếu dữ liệu lưu lỗi, ứng dụng giữ nguyên dữ liệu gốc để tải ra và khôi phục bản hợp lệ; thay đổi từ cửa sổ khác yêu cầu tải lại trước khi lưu. Bản sao bộ công cụ không chứa thư viện, tệp, dấu nhớ, bài dở hay tiến độ/lịch sử; dùng thêm các bản sao tương ứng trong **Sao lưu & khôi phục** để chuyển đủ dữ liệu.
 
 **Luyện câu chưa trả lời** trong trang luyện theo chương và Tiến độ chọn những nội dung chưa từng được chọn đáp án theo tiến độ bền vững, tối đa 12 câu mỗi lượt trong chương. Câu chỉ từng bỏ trống vẫn được đề xuất. Nếu đã từng chọn đáp án rồi bỏ trống ở lượt sau, câu vẫn tính vào độ phủ đã trả lời và thuộc nhóm cần ôn lại, không quay về nhóm chưa trả lời. Khác với nhóm này, **chưa gặp** trong Hôm nay/lịch ôn nghĩa là chưa từng có lượt ôn hoàn thành.
 
-Trang chủ có mục **Hôm nay ôn gì?** gợi ý tối đa ba chương của môn đang chọn: ưu tiên chương còn câu sai hoặc bỏ trống, sau đó đến chương ít luyện. Có thể bắt đầu luyện ngay từ gợi ý.
+Trên Trạm, **Ưu tiên cho lượt học tới** giúp chọn môn cần ôn; **Lộ trình ôn tập** phân nhóm câu và lý thuyết theo từng chương để chọn bước tiếp theo.
 
 **Lịch ôn tập** trên thanh điều hướng và trang chủ cho biết số câu đến hạn, chưa đến hạn và chưa gặp của môn đang chọn. Sau các lần trả lời đúng liên tiếp ở những ngày khác nhau, câu hỏi được hẹn ôn sau **1, 3, 7, 14 rồi 30 ngày**, tính từ đầu ngày theo giờ trên thiết bị. Một câu chỉ tăng tối đa một mức mỗi ngày; trả lời sai hoặc bỏ trống bắt đầu lại nhịp ôn và cần ôn ngay. Câu chưa gặp sẽ có lịch sau lần làm đầu tiên.
 
@@ -88,10 +176,18 @@ Chọn **Ôn … câu đến hạn** theo chương để luyện tối đa 12 c�
 
 Lịch ôn và Hôm nay dùng tiến độ bền vững từng câu, độc lập với giới hạn 50 lượt lịch sử. Lần mở đầu sau nâng cấp chỉ chuyển những lượt hợp lệ còn có trong bộ nhớ; không suy đoán các lượt đã mất và không cộng lại khi tải trang. Định danh nội dung gồm môn, mã câu, nội dung, lựa chọn theo thứ tự và đáp án: sửa các phần này bắt đầu lịch riêng; sửa lời giải/nguồn/chương không làm mất lịch cũ. Nội dung cũ vẫn được giữ trong tiến độ và lịch sử vẫn chấm bằng bản chụp gốc. Dữ liệu bền vững và bài hoàn thành lưu cùng một lần ghi; lỗi ghi giữ bài dở để thử lại. Dữ liệu lỗi/phiên bản không hỗ trợ được giữ nguyên, hiện cảnh báo và chặn ghi đè cho đến khi khôi phục bản sao hợp lệ. Chi tiết schema, quy tắc chuyển đổi và API: [LEARNING-STATE.md](LEARNING-STATE.md).
 
-Trong **Luyện theo bài**, mục **Ôn câu sai & bỏ trống** tạo lượt luyện tối đa 12 câu mỗi chương, không giới hạn giờ và có giải thích sau khi trả lời. Gợi ý và nút luyện lại dùng lần làm gần nhất trong tiến độ bền vững từng câu, độc lập với giới hạn 50 lượt lịch sử. Trả lời đúng ở lượt mới sẽ loại câu khỏi danh sách; câu đã đổi nội dung, lựa chọn hoặc đáp án không kế thừa lỗi cũ. Dữ liệu ôn tập thuộc trình duyệt hiện tại.
+Trong **Luyện tập & ghi nhớ**, mục **Ôn câu sai & bỏ trống** tạo lượt luyện tối đa 12 câu mỗi chương, không giới hạn giờ và có giải thích sau khi trả lời. Gợi ý và nút luyện lại dùng lần làm gần nhất trong tiến độ bền vững từng câu, độc lập với giới hạn 50 lượt lịch sử. Trả lời đúng ở lượt mới sẽ loại câu khỏi danh sách; câu đã đổi nội dung, lựa chọn hoặc đáp án không kế thừa lỗi cũ. Dữ liệu ôn tập thuộc trình duyệt hiện tại.
 
 ## Kiểm tra
 
-`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs` và `node explorer-practice-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
+`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, lõi lý thuyết (`study-materials-test.cjs`), mô hình Trạm/Lộ trình (`study-station-test.cjs`), chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, bộ công cụ học tập, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs`, `node explorer-practice-browser-check.cjs`, `node study-toolkit-browser-check.cjs`, `node study-workspace-browser-check.cjs`, `node study-materials-browser-check.cjs` và `node study-station-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
+
+`study-workspace-browser-check.cjs` kiểm tra các công cụ trong đúng màn hình, liên kết trực tiếp và tiêu điểm bàn phím, chuyển từ bộ sưu tập/phân tích sang thẻ ghi nhớ, ghi chú theo môn, in, sao lưu và hẹn giờ khi chuyển trang; dùng dữ liệu thử riêng ở cả chế độ mở tệp và máy chủ local.
+
+`node study-mobile-test.cjs` kiểm tra bộ điều khiển Menu/Phiếu trả lời. `node study-mobile-browser-check.cjs` chạy kiểm tra giao diện di động bằng trình duyệt thật với dữ liệu thử riêng, gồm điều hướng, bàn phím, làm bài và bố cục màn hình nhỏ. Hai tệp kiểm tra này không phải thành phần cần cài để sử dụng ứng dụng.
+
+`npm run test:portable` (hoặc `node portable-test.cjs`) chạy kiểm tra gói portable riêng. Tạo lại gói bằng `npm run build:portable` sau khi thay đổi các tệp ứng dụng để cập nhật ZIP được tải trong Cài đặt.
 
 Các kiểm tra gồm phân bổ câu theo chương, thời lượng tùy chỉnh, lịch sử không đổi sau khi sửa đáp án, nhập/xuất JSON, dữ liệu nhập sai, chống ghi đè giữa hai cửa sổ, tải/xóa tệp, bảo toàn dữ liệu lỗi và bố cục 320–1440px.
+
+`npm run test:portable:browser` (hoặc `node portable-browser-check.cjs`) kiểm tra nút tải ZIP qua HTTP và nội dung tệp tải, Cài đặt ở 320–1440 px, cùng việc tạo/đọc/tải lại lý thuyết ngoại tuyến từ gói đã giải nén. Chạy `npm run build:portable` trước kiểm tra này.
