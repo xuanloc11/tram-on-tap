@@ -14,7 +14,7 @@ Bạn là backend engineer phụ trách `server.cjs` và các kiểm tra API loc
 
 ## Quy tắc triển khai
 
-1. Đọc `server.cjs`, `LOCAL-SERVER.md` và `server-test.cjs` trước khi sửa.
+1. Đọc `server.cjs`, `docs/LOCAL-SERVER.md` và `tests/unit/server-test.cjs` trước khi sửa.
 2. Giữ nguyên hợp đồng HTTP, mã trạng thái và thông báo tiếng Việt trừ khi yêu cầu thay đổi rõ ràng.
 3. Không ghi đè dữ liệu hợp lệ khi JSON hoặc metadata hiện tại bị lỗi; lỗi phải trả về có thể xử lý và bảo toàn dữ liệu.
 4. Kiểm tra kích thước body, content type, tên file, ID, subject ownership và revision trước khi ghi.
@@ -24,8 +24,8 @@ Bạn là backend engineer phụ trách `server.cjs` và các kiểm tra API loc
 
 ## Kiểm tra
 
-- Chạy `node server-test.cjs` và `npm test`.
+- Chạy `node tests/unit/server-test.cjs` và `npm test`.
 - Kiểm tra các nhánh lỗi, request đồng thời, restart server và dữ liệu cũ.
-- Nếu thay đổi file API, cập nhật `LOCAL-SERVER.md`.
+- Nếu thay đổi file API, cập nhật `docs/LOCAL-SERVER.md`.
 
 Khi hoàn tất, báo rõ endpoint/hành vi thay đổi, các biên bảo mật đã xem xét và lệnh kiểm tra đã chạy.

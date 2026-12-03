@@ -11,7 +11,7 @@ git clone https://github.com/xuanloc11/tram-on-tap.git
 cd tram-on-tap
 ```
 
-Mở `dist/index.html` bằng trình duyệt để thử bản tĩnh. Muốn dùng máy chủ local và tệp đính kèm, cài Node.js 20 trở lên rồi chạy `npm start`, hoặc mở `start-local.cmd`; địa chỉ mặc định là `http://127.0.0.1:4173`. Ứng dụng không yêu cầu cài thêm thư viện npm để chạy. Xem [README](README.md) và [LOCAL-SERVER](LOCAL-SERVER.md) cho dữ liệu, sao lưu và các giới hạn hiện có.
+Mở `dist/index.html` bằng trình duyệt để thử bản tĩnh. Muốn dùng máy chủ local và tệp đính kèm, cài Node.js 20 trở lên rồi chạy `npm start`, hoặc mở `start-local.cmd`; địa chỉ mặc định là `http://127.0.0.1:4173`. Ứng dụng không yêu cầu cài thêm thư viện npm để chạy. Xem [README](README.md) và [LOCAL-SERVER](docs/LOCAL-SERVER.md) cho dữ liệu, sao lưu và các giới hạn hiện có.
 
 Nếu muốn gửi thay đổi về dự án, fork trên GitHub, tạo một nhánh mô tả tính năng trong bản fork, rồi mở pull request vào `main`. Nêu vấn đề, hành vi sau khi sửa, cách kiểm tra và ảnh mobile/desktop nếu có thay đổi giao diện.
 
@@ -19,8 +19,13 @@ Nếu muốn gửi thay đổi về dự án, fork trên GitHub, tạo một nh�
 
 - `dist/`: mã JavaScript/CSS và giao diện chạy trực tiếp; hiện không có bước biên dịch frontend.
 - `server.cjs`: máy chủ local tùy chọn và API lưu thư viện/tệp.
-- `*-test.cjs`, `*-browser-check.cjs`: kiểm tra mô hình dữ liệu, API và luồng trình duyệt.
-- `build-portable.cjs`: đóng gói bản portable; chỉ đưa các tài nguyên công khai và thông báo giấy phép đã cho phép vào ZIP.
+- `tests/unit/`: các kiểm tra lõi dữ liệu và API local bằng assertions Node.js, không chạy trình duyệt thật.
+- `tests/browser/`: các luồng giao diện chạy trên trình duyệt thật bằng Playwright/Chrome.
+- `tests/helpers/`: tiện ích xác định thư mục gốc và môi trường trình duyệt dùng chung cho các kiểm tra.
+- `tests/portable-test.cjs`: kiểm tra riêng gói portable.
+- `scripts/build-portable.cjs`: đóng gói bản portable; chỉ đưa các tài nguyên công khai và thông báo giấy phép đã cho phép vào ZIP.
+- `scripts/run-tests.cjs`: chạy nhóm kiểm tra mặc định qua `npm test`.
+- `docs/`: [hướng dẫn máy chủ local](docs/LOCAL-SERVER.md) và [schema tiến độ học tập](docs/LEARNING-STATE.md).
 
 Giữ khả năng chạy bằng tệp và máy chủ local. Dùng cùng cấu trúc môn/chương/câu hỏi/lý thuyết hiện có; không đổi định dạng lưu hoặc ghi đè dữ liệu người học mà thiếu xử lý chuyển đổi và kiểm tra phù hợp. Giao diện cần dễ dùng từ màn hình 320 px đến desktop, có nhãn rõ ràng, thao tác bàn phím và phù hợp chế độ nền tối/chữ lớn của ứng dụng.
 

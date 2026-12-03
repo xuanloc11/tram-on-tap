@@ -4,6 +4,41 @@ Không gian tự học nhiều môn bằng tiếng Việt: người dùng tự t
 
 Định hướng phát hành là một ứng dụng mọi người có thể tải về và tự bổ sung lý thuyết, câu hỏi của họ, không cần tài khoản. Bản hiện tại có gói portable mở bằng trình duyệt, hoặc có thể chạy máy chủ local từ mã nguồn; mục Lý thuyết cho phép soạn và đọc nội dung riêng. Bộ cài native `.exe` và đồng bộ đám mây chưa được triển khai.
 
+## Bắt đầu nhanh
+
+- **Dùng bản portable:** xem [cách tải và mở ZIP](#bản-portable-và-chế-độ-ngoại-tuyến); không cần Node.js hoặc tài khoản.
+- **Chạy từ mã nguồn:** cài Node.js 20 trở lên, mở `start-local.cmd` hoặc chạy `npm start`; xem [hướng dẫn local](docs/LOCAL-SERVER.md).
+
+Các lệnh sau chạy từ thư mục gốc của kho mã:
+
+| Lệnh | Mục đích |
+| --- | --- |
+| `npm start` | Chạy máy chủ local tại `http://127.0.0.1:4173` |
+| `npm test` | Chạy các kiểm tra lõi dữ liệu và API bằng assertions Node.js trong `tests/unit/` |
+| `npm run build:portable` | Tạo gói ZIP portable trong `dist/downloads/` |
+| `npm run test:portable` | Kiểm tra gói portable |
+| `npm run test:portable:browser` | Kiểm tra tải và dùng gói portable trên trình duyệt thật |
+| `npm run test:transfer:browser` | Kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt thật |
+
+### Cấu trúc kho mã
+
+```text
+tram-on-tap/
+├── dist/                    # Ứng dụng tĩnh và gói tải xuống
+├── docs/                    # Hướng dẫn local và tiến độ học tập
+├── scripts/                 # Công cụ đóng gói và chạy kiểm tra
+├── tests/
+│   ├── unit/                # Assertions Node.js cho lõi dữ liệu và API
+│   ├── browser/             # Các luồng trên trình duyệt thật
+│   ├── helpers/             # Tiện ích dùng chung cho kiểm tra
+│   └── portable-test.cjs     # Kiểm tra gói phát hành
+├── server.cjs               # Máy chủ local
+├── start-local.cmd          # Mở máy chủ local trên Windows
+└── package.json             # Các lệnh npm
+```
+
+`scripts/build-portable.cjs` tạo ZIP; `scripts/run-tests.cjs` chạy nhóm kiểm tra mặc định. Xem [CONTRIBUTING.md](CONTRIBUTING.md) để chọn vị trí sửa mã và kiểm tra phù hợp.
+
 ## Mã nguồn mở và tùy biến
 
 Dự án dùng **[giấy phép MIT](LICENSE)**. Bạn được tải về, dùng, sao chép, chỉnh sửa, phát triển thêm và phân phối lại, kể cả trong sản phẩm thương mại; khi phân phối mã hoặc một phần đáng kể của mã, giữ thông báo bản quyền và toàn văn giấy phép. Phần mềm được cung cấp theo điều khoản miễn bảo đảm trong LICENSE.
@@ -18,7 +53,7 @@ Dùng **Code → Download ZIP** trên GitHub hoặc clone kho mã để tự s�
 2. Mở `start-local.cmd`, hoặc chạy `npm start` trong thư mục dự án.
 3. Mở **http://127.0.0.1:4173** và giữ cửa sổ máy chủ mở khi dùng.
 
-Xem [hướng dẫn bản local](LOCAL-SERVER.md) để đổi cổng, sao lưu và tìm vị trí tệp.
+Xem [hướng dẫn bản local](docs/LOCAL-SERVER.md) để đổi cổng, sao lưu và tìm vị trí tệp.
 
 ## Phần quản lý mới
 
@@ -88,7 +123,7 @@ Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng d�
 
 Dữ liệu gắn với trình duyệt và địa chỉ/đường dẫn mở ứng dụng, không được ghi ngược vào ZIP. Bản web, bản máy chủ local và bản giải nén có vùng lưu dữ liệu riêng; chuyển vị trí thư mục cũng có thể làm trình duyệt dùng vùng lưu khác. Trước khi chuyển, vào **Sao lưu & khôi phục** xuất **thư viện**, **tiến độ học tập** và **bộ công cụ**, rồi nhập các bản tương ứng ở nơi mới (thư viện trước để có đúng mã môn/câu hỏi). Bản nháp lý thuyết chưa lưu không nằm trong các bản sao; hãy lưu bài vào thư viện hoặc giữ nội dung riêng trước khi chuyển. Tệp đính kèm trên ổ đĩa cần máy chủ local và sao lưu riêng thư mục dữ liệu; máy chủ này không được đóng gói trong bản portable.
 
-Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node build-portable.cjs`; vị trí đầu ra mặc định là `dist/downloads/tram-on-tap-portable.zip`.
+Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; vị trí đầu ra mặc định là `dist/downloads/tram-on-tap-portable.zip`.
 
 Nếu nhận bản ZIP của mã nguồn, giải nén toàn bộ rồi mở `start-local.cmd` để dùng đầy đủ phần quản lý tệp; máy vẫn cần Node.js như hướng dẫn trên.
 
@@ -201,22 +236,22 @@ Chọn **Ôn … câu đến hạn** theo chương để luyện tối đa 12 c�
 
 **Dự báo ôn tập 7 ngày** nằm trong Lịch ôn tập, gồm hôm nay và sáu ngày tiếp theo theo lịch địa phương trên thiết bị. Mỗi câu đã có lịch xuất hiện đúng một lần: câu quá hạn gộp vào hôm nay; câu hẹn muộn hơn hôm nay được nêu riêng với câu đến hạn ngay. Các ngày sau dùng ranh giới đầu ngày đến trước đầu ngày kế tiếp, kể cả nơi đổi giờ DST. Câu hẹn sau khoảng này được đếm riêng; câu chưa gặp chưa có lịch. Đây là ảnh chụp lịch hiện tại, không phải lịch sử đã học, kế hoạch cố định hay dự đoán các lần ôn lặp tương lai. Hoàn thành bài, khôi phục tiến độ hoặc thay đổi nội dung ngân hàng sẽ cập nhật dự báo.
 
-Lịch ôn và Hôm nay dùng tiến độ bền vững từng câu, độc lập với giới hạn 50 lượt lịch sử. Lần mở đầu sau nâng cấp chỉ chuyển những lượt hợp lệ còn có trong bộ nhớ; không suy đoán các lượt đã mất và không cộng lại khi tải trang. Định danh nội dung gồm môn, mã câu, nội dung, lựa chọn theo thứ tự và đáp án: sửa các phần này bắt đầu lịch riêng; sửa lời giải/nguồn/chương không làm mất lịch cũ. Nội dung cũ vẫn được giữ trong tiến độ và lịch sử vẫn chấm bằng bản chụp gốc. Dữ liệu bền vững và bài hoàn thành lưu cùng một lần ghi; lỗi ghi giữ bài dở để thử lại. Dữ liệu lỗi/phiên bản không hỗ trợ được giữ nguyên, hiện cảnh báo và chặn ghi đè cho đến khi khôi phục bản sao hợp lệ. Chi tiết schema, quy tắc chuyển đổi và API: [LEARNING-STATE.md](LEARNING-STATE.md).
+Lịch ôn và Hôm nay dùng tiến độ bền vững từng câu, độc lập với giới hạn 50 lượt lịch sử. Lần mở đầu sau nâng cấp chỉ chuyển những lượt hợp lệ còn có trong bộ nhớ; không suy đoán các lượt đã mất và không cộng lại khi tải trang. Định danh nội dung gồm môn, mã câu, nội dung, lựa chọn theo thứ tự và đáp án: sửa các phần này bắt đầu lịch riêng; sửa lời giải/nguồn/chương không làm mất lịch cũ. Nội dung cũ vẫn được giữ trong tiến độ và lịch sử vẫn chấm bằng bản chụp gốc. Dữ liệu bền vững và bài hoàn thành lưu cùng một lần ghi; lỗi ghi giữ bài dở để thử lại. Dữ liệu lỗi/phiên bản không hỗ trợ được giữ nguyên, hiện cảnh báo và chặn ghi đè cho đến khi khôi phục bản sao hợp lệ. Chi tiết schema, quy tắc chuyển đổi và API: [LEARNING-STATE.md](docs/LEARNING-STATE.md).
 
 Trong **Luyện tập & ghi nhớ**, mục **Ôn câu sai & bỏ trống** tạo lượt luyện tối đa 12 câu mỗi chương, không giới hạn giờ và có giải thích sau khi trả lời. Gợi ý và nút luyện lại dùng lần làm gần nhất trong tiến độ bền vững từng câu, độc lập với giới hạn 50 lượt lịch sử. Trả lời đúng ở lượt mới sẽ loại câu khỏi danh sách; câu đã đổi nội dung, lựa chọn hoặc đáp án không kế thừa lỗi cũ. Dữ liệu ôn tập thuộc trình duyệt hiện tại.
 
 ## Kiểm tra
 
-`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, lõi nhập/xuất (`study-transfer-test.cjs`), lõi lý thuyết (`study-materials-test.cjs`), mô hình Trạm/Lộ trình (`study-station-test.cjs`), chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, bộ công cụ học tập, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node browser-check.cjs`, `node browser-management-check.cjs`, `node progress-backup-browser-check.cjs`, `node review-schedule-browser-check.cjs`, `node milestone-browser-check.cjs`, `node durable-views-browser-check.cjs`, `node explorer-learning-browser-check.cjs`, `node explorer-practice-browser-check.cjs`, `node study-toolkit-browser-check.cjs`, `node study-workspace-browser-check.cjs`, `node study-materials-browser-check.cjs` và `node study-station-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
+`npm test` chạy kiểm tra ngân hàng gốc, mô hình nhiều môn, lõi nhập/xuất (`tests/unit/study-transfer-test.cjs`), lõi lý thuyết (`tests/unit/study-materials-test.cjs`), mô hình Trạm/Lộ trình (`tests/unit/study-station-test.cjs`), chuyển dữ liệu cũ, tiến độ bền vững, Hôm nay, lịch ôn, kế hoạch trước ngày thi, luyện câu đã lưu, bộ công cụ học tập, sao lưu v1/v2 và API local thật. Kiểm tra trình duyệt bổ sung bằng `node tests/browser/browser-check.cjs`, `node tests/browser/browser-management-check.cjs`, `node tests/browser/progress-backup-browser-check.cjs`, `node tests/browser/review-schedule-browser-check.cjs`, `node tests/browser/milestone-browser-check.cjs`, `node tests/browser/durable-views-browser-check.cjs`, `node tests/browser/explorer-learning-browser-check.cjs`, `node tests/browser/explorer-practice-browser-check.cjs`, `node tests/browser/study-toolkit-browser-check.cjs`, `node tests/browser/study-workspace-browser-check.cjs`, `node tests/browser/study-materials-browser-check.cjs` và `node tests/browser/study-station-browser-check.cjs` trong môi trường có Playwright/Chrome. Công cụ kiểm tra tiến độ, lịch ôn và milestone chạy cả bản mở tệp trực tiếp và máy chủ local với dữ liệu thử riêng; hỗ trợ `CHROME_PATH` và `PLAYWRIGHT_MODULE` để chỉ định môi trường. Bản ứng dụng không phụ thuộc các công cụ này. Kiểm tra milestone dùng thư mục tạm riêng và ghi ảnh 320/1440px, không dùng `data/` của người học.
 
-`study-workspace-browser-check.cjs` kiểm tra các công cụ trong đúng màn hình, liên kết trực tiếp và tiêu điểm bàn phím, chuyển từ bộ sưu tập/phân tích sang thẻ ghi nhớ, ghi chú theo môn, in, sao lưu và hẹn giờ khi chuyển trang; dùng dữ liệu thử riêng ở cả chế độ mở tệp và máy chủ local.
+`tests/browser/study-workspace-browser-check.cjs` kiểm tra các công cụ trong đúng màn hình, liên kết trực tiếp và tiêu điểm bàn phím, chuyển từ bộ sưu tập/phân tích sang thẻ ghi nhớ, ghi chú theo môn, in, sao lưu và hẹn giờ khi chuyển trang; dùng dữ liệu thử riêng ở cả chế độ mở tệp và máy chủ local.
 
-`node study-mobile-test.cjs` kiểm tra bộ điều khiển Menu/Phiếu trả lời. `node study-mobile-browser-check.cjs` chạy kiểm tra giao diện di động bằng trình duyệt thật với dữ liệu thử riêng, gồm điều hướng, bàn phím, làm bài và bố cục màn hình nhỏ. Hai tệp kiểm tra này không phải thành phần cần cài để sử dụng ứng dụng.
+`node tests/unit/study-mobile-test.cjs` kiểm tra bộ điều khiển Menu/Phiếu trả lời. `node tests/browser/study-mobile-browser-check.cjs` chạy kiểm tra giao diện di động bằng trình duyệt thật với dữ liệu thử riêng, gồm điều hướng, bàn phím, làm bài và bố cục màn hình nhỏ. Hai tệp kiểm tra này không phải thành phần cần cài để sử dụng ứng dụng.
 
-`npm run test:portable` (hoặc `node portable-test.cjs`) chạy kiểm tra gói portable riêng. Tạo lại gói bằng `npm run build:portable` sau khi thay đổi các tệp ứng dụng để cập nhật ZIP được tải trong Cài đặt.
+`npm run test:portable` (hoặc `node tests/portable-test.cjs`) chạy kiểm tra gói portable riêng. Tạo lại gói bằng `npm run build:portable` sau khi thay đổi các tệp ứng dụng để cập nhật ZIP được tải trong Cài đặt.
 
 Các kiểm tra gồm phân bổ câu theo chương, thời lượng tùy chỉnh, lịch sử không đổi sau khi sửa đáp án, nhập/xuất JSON, dữ liệu nhập sai, chống ghi đè giữa hai cửa sổ, tải/xóa tệp, bảo toàn dữ liệu lỗi và bố cục 320–1440px.
 
-`npm run test:portable:browser` (hoặc `node portable-browser-check.cjs`) kiểm tra nút tải ZIP qua HTTP và nội dung tệp tải, Cài đặt ở 320–1440 px, cùng việc tạo/đọc/tải lại lý thuyết ngoại tuyến từ gói đã giải nén. Chạy `npm run build:portable` trước kiểm tra này.
+`npm run test:portable:browser` (hoặc `node tests/browser/portable-browser-check.cjs`) kiểm tra nút tải ZIP qua HTTP và nội dung tệp tải, Cài đặt ở 320–1440 px, cùng việc tạo/đọc/tải lại lý thuyết ngoại tuyến từ gói đã giải nén. Chạy `npm run build:portable` trước kiểm tra này.
 
 `npm run test:transfer:browser` kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt với dữ liệu thử riêng, ở chế độ mở tệp và máy chủ local, cùng các kích thước mobile/desktop.

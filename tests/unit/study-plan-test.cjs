@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const P = require('../../dist/study-plan.js');
+const subject = { id: 's', chapters: [{ id: 1, title: '<Chương một>' }, { id: 2, title: 'Hai' }, { id: 3, title: 'Ba' }, { id: 4, title: 'Trống' }] };
+const bank = [1,2,3].map(id => ({ id: 'q'+id, subjectId: 's', chapter: id, question: 'Câu '+id, options: ['a','b','c','d'], answer: 0 }));
+const history = [{ status: 'done', subjectId: 's', finishedAt: 100, questions: [{ id: 'q2', order: [0,1,2,3] }], questionSnapshots: [bank[1]], chapterSnapshots: [subject.chapters[1]], answers: { q2: 1 } }];
+const context = { bank, history, subject };
+assert.deepEqual(P.recommend(context).map(x => x.chapter.id), [2,1,3]);
+assert.equal(P.recommend(context)[0].action, 'mistakes');
+assert.equal(P.recommend(context)[1].action, 'unseen');
+assert(P.render(context).includes('&lt;Chương một&gt;'));
+assert(!P.render(context).includes('<Chương một>'));
+const corrected = structuredClone(history[0]); corrected.finishedAt = 200; corrected.answers.q2 = 0;
+assert.equal(P.recommend({ ...context, history: [...history, corrected] }).find(x => x.chapter.id === 2).action, 'practice');
+assert.equal(P.recommend({ ...context, subject: { id: 'other', chapters: subject.chapters } }).length, 0);
+assert(P.render({ ...context, bank: [] }).includes('Thêm câu hỏi'));
+console.log('PASS study plan: priority, unseen coverage, corrected answers, subject isolation, escaping and empty state.');
