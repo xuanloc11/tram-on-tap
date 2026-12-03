@@ -4,6 +4,14 @@ Không gian tự học nhiều môn bằng tiếng Việt: người dùng tự t
 
 Định hướng phát hành là một ứng dụng mọi người có thể tải về và tự bổ sung lý thuyết, câu hỏi của họ, không cần tài khoản. Bản hiện tại có gói portable mở bằng trình duyệt, hoặc có thể chạy máy chủ local từ mã nguồn; mục Lý thuyết cho phép soạn và đọc nội dung riêng. Bộ cài native `.exe` và đồng bộ đám mây chưa được triển khai.
 
+## Mã nguồn mở và tùy biến
+
+Dự án dùng **[giấy phép MIT](LICENSE)**. Bạn được tải về, dùng, sao chép, chỉnh sửa, phát triển thêm và phân phối lại, kể cả trong sản phẩm thương mại; khi phân phối mã hoặc một phần đáng kể của mã, giữ thông báo bản quyền và toàn văn giấy phép. Phần mềm được cung cấp theo điều khoản miễn bảo đảm trong LICENSE.
+
+MIT áp dụng cho mã nguồn, tài liệu và nội dung gốc do người đóng góp dự án tạo ra, trừ phần có giấy phép riêng. Phông Be Vietnam Pro giữ giấy phép OFL-1.1; xem [thông báo thành phần bên thứ ba](THIRD_PARTY_NOTICES.md) và [toàn văn OFL](licenses/BeVietnamPro-OFL.txt). Tài liệu tham khảo và dữ liệu người dùng tự thêm không tự được cấp lại MIT khi dùng app. Bản gốc giấy phép tiếng Anh nằm trong các tệp giấy phép; đoạn này là hướng dẫn đọc.
+
+Dùng **Code → Download ZIP** trên GitHub hoặc clone kho mã để tự sửa. Xem [CONTRIBUTING.md](CONTRIBUTING.md) cho cấu trúc mã, cách chạy, kiểm thử và gửi pull request. Gói portable cũng kèm LICENSE cùng các thông báo giấy phép để giữ lại khi chia sẻ bản đã chỉnh sửa.
+
 ## Chạy máy chủ local
 
 1. Máy cần Node.js 20 trở lên. Không cần cài thư viện phụ thuộc.
@@ -76,7 +84,7 @@ Khi xóa chương, bài lý thuyết của chương được chuyển về **Lý
 2. Giải nén toàn bộ gói ZIP, giữ nguyên thư mục `Tram-on-tap` và các tệp bên trong.
 3. Trên Windows, mở `Tram-on-tap/Mo-Tram-On-Tap.cmd`; hoặc mở `Tram-on-tap/app/index.html` bằng Chrome, Edge hay Firefox. Dùng bản portable không cần Node.js hoặc tài khoản.
 
-Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng dụng, và các tệp `Mo-Tram-On-Tap.cmd`, `HUONG-DAN.txt`, `VERSION.txt`, `SHA256SUMS.txt`. Đây là bản chạy trong trình duyệt, không phải bộ cài `.exe`. Logic và nội dung mẫu đi cùng gói nên có thể học khi mất mạng; phông Google trực tuyến cần mạng, còn phông hệ thống dự phòng vẫn dùng được ngoại tuyến.
+Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng dụng, và các tệp `Mo-Tram-On-Tap.cmd`, `HUONG-DAN.txt`, `VERSION.txt`, `SHA256SUMS.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/BeVietnamPro-OFL.txt`. Đây là bản chạy trong trình duyệt, không phải bộ cài `.exe`. Logic và nội dung mẫu đi cùng gói nên có thể học khi mất mạng; phông Google trực tuyến cần mạng, còn phông hệ thống dự phòng vẫn dùng được ngoại tuyến.
 
 Dữ liệu gắn với trình duyệt và địa chỉ/đường dẫn mở ứng dụng, không được ghi ngược vào ZIP. Bản web, bản máy chủ local và bản giải nén có vùng lưu dữ liệu riêng; chuyển vị trí thư mục cũng có thể làm trình duyệt dùng vùng lưu khác. Trước khi chuyển, vào **Sao lưu & khôi phục** xuất **thư viện**, **tiến độ học tập** và **bộ công cụ**, rồi nhập các bản tương ứng ở nơi mới (thư viện trước để có đúng mã môn/câu hỏi). Bản nháp lý thuyết chưa lưu không nằm trong các bản sao; hãy lưu bài vào thư viện hoặc giữ nội dung riêng trước khi chuyển. Tệp đính kèm trên ổ đĩa cần máy chủ local và sao lưu riêng thư mục dữ liệu; máy chủ này không được đóng gói trong bản portable.
 

@@ -6,6 +6,7 @@ const zlib = require('node:zlib');
 
 const ROOT_FOLDER = 'Tram-on-tap';
 const DEFAULT_OUTPUT = 'dist/downloads/tram-on-tap-portable.zip';
+const LEGAL_FILES = ['LICENSE','THIRD_PARTY_NOTICES.md','licenses/BeVietnamPro-OFL.txt'];
 const ASSET_EXTENSIONS = new Set(['.html','.css','.js','.mjs','.svg','.png','.jpg','.jpeg','.gif','.webp','.avif','.ico','.woff','.woff2','.ttf','.otf']);
 const PRIVATE_SEGMENTS = new Set(['downloads','data','output','node_modules','credentials','secrets']);
 const crcTable = Uint32Array.from({length:256}, (_, value) => {
@@ -161,8 +162,17 @@ Khi đang dùng bản ngoại tuyến, hãy quay lại website phát hành để
 
 5. KIỂM TRA PHIÊN BẢN
 VERSION.txt chứa đúng phiên bản ứng dụng. SHA256SUMS.txt ghi SHA-256 từng
-tệp app/, dùng để kiểm tra toàn vẹn, không phải chữ ký xác thực nhà phát hành.
+tệp trong gói, trừ chính SHA256SUMS.txt, dùng để kiểm tra toàn vẹn, không phải
+chữ ký xác thực nhà phát hành.
 Giữ một bản sao lưu dữ liệu của bạn ở nơi an toàn trước mọi lần cập nhật.
+
+6. GIẤY PHÉP VÀ NỘI DUNG CỦA BẠN
+Mã nguồn ứng dụng được cấp phép MIT: bạn có thể dùng, sửa đổi và phân phối
+lại, kể cả thương mại, khi giữ thông báo bản quyền và giấy phép theo LICENSE.
+Đọc LICENSE và THIRD_PARTY_NOTICES.md ở thư mục chính của gói. Phông
+Be Vietnam Pro có giấy phép OFL riêng tại licenses/BeVietnamPro-OFL.txt.
+Bạn giữ quyền đối với nội dung tự thêm mà bạn sở hữu; giấy phép ứng dụng
+không chuyển quyền sở hữu hay tự cấp phép lại nội dung đó.
 `;
 }
 function buildPortable({rootDir = __dirname, outputPath} = {}) {
@@ -178,9 +188,19 @@ function buildPortable({rootDir = __dirname, outputPath} = {}) {
   entries.push(
     {name:ROOT_FOLDER+'/Mo-Tram-On-Tap.cmd',bytes:Buffer.from(launcher,'ascii')},
     {name:ROOT_FOLDER+'/HUONG-DAN.txt',bytes:Buffer.from(instructions(version),'utf8')},
-    {name:ROOT_FOLDER+'/VERSION.txt',bytes:Buffer.from(version+'\n','utf8')},
-    {name:ROOT_FOLDER+'/SHA256SUMS.txt',bytes:Buffer.from(files.map(name=>sha256(assets.get(name))+'  app/'+name+'\n').join(''),'utf8')}
+    {name:ROOT_FOLDER+'/VERSION.txt',bytes:Buffer.from(version+'\n','utf8')}
   );
+  for (const name of LEGAL_FILES) {
+    const filename = path.join(rootDir,...name.split('/'));
+    assertNoSymlinks(filename);
+    if (!fs.lstatSync(filename).isFile()) throw new Error('Tệp giấy phép cần là tệp thường: ' + name);
+    const bytes = fs.readFileSync(filename);
+    if (!bytes.length) throw new Error('Tệp giấy phép không được để trống: ' + name);
+    entries.push({name:ROOT_FOLDER+'/'+name,bytes});
+  }
+  entries.sort((a,b)=>compareNames(a.name,b.name));
+  const manifest = entries.map(entry=>sha256(entry.bytes)+'  '+entry.name.slice(ROOT_FOLDER.length+1)+'\n').join('');
+  entries.push({name:ROOT_FOLDER+'/SHA256SUMS.txt',bytes:Buffer.from(manifest,'utf8')});
   entries.sort((a,b)=>compareNames(a.name,b.name));
   const bytes = zip(entries);
   outputPath = path.resolve(rootDir,outputPath || DEFAULT_OUTPUT);

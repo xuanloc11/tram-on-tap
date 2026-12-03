@@ -24,7 +24,8 @@ with zipfile.ZipFile(args['archive']) as archive:
     assert len(names) == len(set(names)), 'Duplicate entries'
     assert names == sorted(names, key=lambda name: name.encode('utf-8')), 'Unstable entry order'
     expected = {prefix + 'app/' + name for name in args['files']}
-    expected.update(prefix + name for name in ['Mo-Tram-On-Tap.cmd','HUONG-DAN.txt','VERSION.txt','SHA256SUMS.txt'])
+    legal_files = ['LICENSE','THIRD_PARTY_NOTICES.md','licenses/BeVietnamPro-OFL.txt']
+    expected.update(prefix + name for name in ['Mo-Tram-On-Tap.cmd','HUONG-DAN.txt','VERSION.txt','SHA256SUMS.txt',*legal_files])
     assert set(names) == expected, 'Archive contains unexpected or missing files'
     for info in archive.infolist():
         p = pathlib.PurePosixPath(info.filename)
@@ -39,20 +40,28 @@ with zipfile.ZipFile(args['archive']) as archive:
     assert archive.testzip() is None, 'CRC failure'
     assert archive.read(prefix+'VERSION.txt') == (args['version']+'\n').encode(), 'Wrong exact package version'
     manifest = archive.read(prefix+'SHA256SUMS.txt').decode('utf-8').splitlines()
-    assert len(manifest) == len(args['files'])
+    payload_names = {name.removeprefix(prefix) for name in names if name != prefix+'SHA256SUMS.txt'}
+    assert len(manifest) == len(payload_names)
     declared = {}
     for line in manifest:
         digest, name = line.split('  ',1)
-        assert name.startswith('app/') and name not in declared
+        assert name in payload_names and name not in declared
         actual = archive.read(prefix+name)
         assert hashlib.sha256(actual).hexdigest() == digest, 'Manifest mismatch: '+name
-        source = pathlib.Path(args['source']) / name.removeprefix('app/')
-        assert actual == source.read_bytes(), 'App file changed: '+name
+        if name.startswith('app/'):
+            source = pathlib.Path(args['source']) / 'dist' / name.removeprefix('app/')
+            assert actual == source.read_bytes(), 'App file changed: '+name
         declared[name] = digest
-    assert set(declared) == {'app/'+name for name in args['files']}
+    assert list(declared) == sorted(declared, key=lambda name: name.encode('utf-8')), 'Unstable manifest order'
+    assert set(declared) == payload_names
+    for name in legal_files:
+        actual = archive.read(prefix+name)
+        assert actual and actual == (pathlib.Path(args['source']) / name).read_bytes(), 'Legal file changed: '+name
     guide = archive.read(prefix+'HUONG-DAN.txt').decode('utf-8')
     for phrase in ['Không cần cài Node.js','Thư viện JSON','Tiến độ JSON','JSON bộ công cụ','Bản nháp','file://','KHÔNG kèm']:
         assert phrase in guide, 'Missing honest usage guidance: '+phrase
+    for phrase in ['trừ chính SHA256SUMS.txt','MIT','LICENSE','THIRD_PARTY_NOTICES.md','licenses/BeVietnamPro-OFL.txt','Bạn giữ quyền']:
+        assert phrase in guide, 'Missing license or integrity guidance: '+phrase
     launcher = archive.read(prefix+'Mo-Tram-On-Tap.cmd').decode('ascii')
     assert 'setlocal DisableDelayedExpansion\r\n' in launcher
     assert 'start "" "%~dp0app\\index.html"\r\n' in launcher, 'Unsafe Windows launcher target'
@@ -64,7 +73,7 @@ print(json.dumps({'entries':len(names),'appFiles':len(args['files']),'independen
 function independentCheck(result,rootDir,extract) {
   const {command,prefix} = python();
   const checked = spawnSync(command,[...prefix,'-c',PYTHON_ZIP_CHECK],{
-    input:JSON.stringify({archive:result.outputPath,source:path.join(rootDir,'dist'),files:result.files,version:result.version,extract}),
+    input:JSON.stringify({archive:result.outputPath,source:rootDir,files:result.files,version:result.version,extract}),
     encoding:'utf8',timeout:30000,maxBuffer:1024*1024,windowsHide:true,
     env:{...process.env,PYTHONIOENCODING:'utf-8'}
   });
@@ -75,6 +84,9 @@ function fixture() {
   const rootDir = path.join(temporary,'fixture');
   const files = {
     'package.json':JSON.stringify({version:'1.2.3-test+portable'}),
+    'LICENSE':'Fixture MIT license\n',
+    'THIRD_PARTY_NOTICES.md':'# Fixture third-party notices\n',
+    'licenses/BeVietnamPro-OFL.txt':'Fixture font OFL license\n',
     'dist/index.html':'<!doctype html><link rel="stylesheet" href="assets/base.css"><script defer src="app.js"></script><a download href="downloads/old.zip">Download</a>',
     'dist/app.js':'globalThis.fixture = "public application";\n',
     'dist/assets/base.css':'@import "second.css"; body{background-image:url("mark.svg")}\n',
@@ -98,10 +110,31 @@ function builderChecks() {
   assert.deepEqual(result.files,['app.js','assets/base.css','assets/mark.svg','assets/second.css','index.html']);
   const first=fs.readFileSync(result.outputPath);
   fs.utimesSync(path.join(rootDir,'dist/app.js'),new Date(1000),new Date(2000));
+  fs.utimesSync(path.join(rootDir,'LICENSE'),new Date(3000),new Date(4000));
   const again=buildPortable({rootDir,outputPath:path.join(temporary,'fixture-again.zip')});
   assert.deepEqual(fs.readFileSync(again.outputPath),first,'Identical source bytes produce identical ZIP independent of file timestamps and output path');
   assert.equal(again.sha256,result.sha256);
   independentCheck(result,rootDir,path.join(temporary,'fixture-extracted'));
+  for (const name of ['LICENSE','THIRD_PARTY_NOTICES.md','licenses/BeVietnamPro-OFL.txt']) {
+    const filename=path.join(rootDir,...name.split('/')), original=fs.readFileSync(filename);
+    fs.unlinkSync(filename);
+    assert.throws(()=>buildPortable({rootDir}),/ENOENT/,'Missing legal files must fail: '+name);
+    assert.deepEqual(fs.readFileSync(result.outputPath),first,'Missing legal files preserve the previous download');
+    fs.mkdirSync(filename);
+    assert.throws(()=>buildPortable({rootDir}),/tệp thường/,'Directories cannot stand in for legal files: '+name);
+    assert.deepEqual(fs.readFileSync(result.outputPath),first,'Non-regular legal files preserve the previous download');
+    fs.rmdirSync(filename);
+    fs.writeFileSync(filename,'');
+    assert.throws(()=>buildPortable({rootDir}),/để trống/,'Empty legal files must fail: '+name);
+    assert.deepEqual(fs.readFileSync(result.outputPath),first,'Empty legal files preserve the previous download');
+    fs.writeFileSync(filename,original);
+  }
+  const legalDirectory=path.join(rootDir,'licenses'), savedLegalDirectory=path.join(rootDir,'licenses-original');
+  fs.renameSync(legalDirectory,savedLegalDirectory);
+  fs.symlinkSync(savedLegalDirectory,legalDirectory,process.platform==='win32'?'junction':'dir');
+  assert.throws(()=>buildPortable({rootDir}),/liên kết tượng trưng/,'Legal files cannot be read through symlinks/junctions');
+  assert.deepEqual(fs.readFileSync(result.outputPath),first,'Linked legal files preserve the previous download');
+  fs.unlinkSync(legalDirectory);fs.renameSync(savedLegalDirectory,legalDirectory);
   const index=path.join(rootDir,'dist/index.html'), original=fs.readFileSync(index,'utf8');
   for (const ref of ['missing.js','../data/learner.json','%2e%2e/outside.js','%2fapp.js','assets%5cbase.css','/app.js','downloads/old.zip','data/learner.js','.env']) {
     fs.writeFileSync(index,'<script src="'+ref+'"></script>');
