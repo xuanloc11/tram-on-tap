@@ -1,5 +1,7 @@
 (async () => {
   'use strict';
+  // A slow or offline font host must not delay the first usable screen.
+  window.addEventListener('load', () => { document.getElementById('study-font').rel = 'stylesheet'; }, { once: true });
   const E = globalThis.QuizEngine;
   const Learning = globalThis.StudyLearningState, Today = globalThis.StudyTodaySession;
   const seedBank = [...(globalThis.QUESTION_PART_12 || []), ...(globalThis.QUESTION_PART_3 || []), ...(globalThis.QUESTION_PART_45 || [])];
@@ -32,10 +34,11 @@
     settings: { keys: ['preferences'], title: '', copy: '' },
     'manage-data': { keys: ['backup'], title: 'Ghi chú, bộ sưu tập & tùy chọn', copy: 'Sao lưu thêm dữ liệu cá nhân này cùng thư viện và tiến độ ở trên để chuyển đầy đủ sang nơi khác.' }
   };
-  const appRoutePaths = new Set([
-    ...Object.keys(studyAreas), 'home', 'today', 'roadmap', 'library-search', 'library-health', 'materials', 'explorer', 'bookmarks', 'readiness', 'sources', 'toolkit', 'exam', 'result',
-    'manage-subjects', 'manage-questions', 'manage-exams', 'manage-files'
-  ]);
+  const navs = [['home', 'grid', 'Trạm của bạn'], ['today', 'bolt', 'Hôm nay'], ['roadmap', 'leaf', 'Lộ trình ôn tập'], ['chapters', 'book', 'Luyện tập & ghi nhớ'], ['exams', 'file', 'Kho đề thi thử'], ['review', 'clock', 'Lịch ôn tập'], ['focus', 'clock', 'Tập trung']];
+  const personal = [['library-search','search','Tìm trong thư viện'],['materials','book','Lý thuyết'],['notebook','leaf','Sổ tay & bộ sưu tập'],['explorer','book','Tra cứu câu hỏi'],['bookmarks','flag','Sổ câu cần nhớ'],['progress','grid','Tiến độ ôn tập'],['history','history','Lịch sử làm bài'],['readiness','clock','Kế hoạch trước ngày thi'],['sources','leaf','Phạm vi ôn tập']];
+  const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['library-health','check','Kiểm tra thư viện'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục'],['settings','grid','Cài đặt']];
+  const navigation = [...navs, ...personal, ...management].map(([id, , label]) => [id, label]);
+  const appRoutePaths = new Set([...navigation.map(([id]) => id), 'toolkit', 'exam', 'result']);
   let lastRoutedHash = location.hash;
   const toolRoute = key => Object.keys(studyAreas).find(id => studyAreas[id].keys.includes(key)) || 'home';
   const toolHref = key => '#'+toolRoute(key)+'?tool='+encodeURIComponent(key);
@@ -203,9 +206,6 @@
   function practicePool(kind, course = subject()) { return globalThis.StudyLearningView.selectQuestions(learningContext(course), kind); }
   function shell(content, selected = route) {
     if (selected !== 'library-search') librarySearchUI?.close();
-    const navs = [['home', 'grid', 'Trạm của bạn'], ['today', 'bolt', 'Hôm nay'], ['roadmap', 'leaf', 'Lộ trình ôn tập'], ['chapters', 'book', 'Luyện tập & ghi nhớ'], ['exams', 'file', 'Kho đề thi thử'], ['review', 'clock', 'Lịch ôn tập'], ['focus', 'clock', 'Tập trung']];
-    const personal = [['library-search','search','Tìm trong thư viện'],['materials','book','Lý thuyết'],['notebook','leaf','Sổ tay & bộ sưu tập'],['explorer','book','Tra cứu câu hỏi'],['bookmarks','flag','Sổ câu cần nhớ'],['progress','grid','Tiến độ ôn tập'],['history','history','Lịch sử làm bài'],['readiness','clock','Kế hoạch trước ngày thi'],['sources','leaf','Phạm vi ôn tập']];
-    const management = [['manage-subjects','book','Môn học & chương'],['manage-questions','grid','Ngân hàng câu hỏi'],['library-health','check','Kiểm tra thư viện'],['manage-exams','file','Quản lý đề thi'],['manage-files','file','Tệp tài liệu'],['manage-data','history','Sao lưu & khôi phục'],['settings','grid','Cài đặt']];
     const nav = (items, className = 'nav-item') => items.map(([id,i,label]) => `<a href="#${id}" class="${className} ${selected === id ? 'active' : ''}" ${selected === id ? 'aria-current="page"' : ''}>${icon(i)}<span>${label}</span>${id === 'exams' ? `<span class="nav-count">${subjectExams().length}</span>` : ''}</a>`).join('');
     const storageLabel = localMode ? 'Dữ liệu lưu trên máy chủ local' : 'Dữ liệu lưu trong trình duyệt';
     const mobileHeader = `<header class="mobile-header"><a href="#home" class="mobile-brand" aria-label="Trạm ôn tập · Trang chủ"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><button type="button" class="mobile-menu-toggle" data-mobile-action="open" data-mobile-entry="header" aria-controls="mobile-menu" aria-expanded="false">${icon('grid')}<span>Menu</span></button></header>`;
@@ -215,7 +215,7 @@
     if (route === selected) content += contextTools(selected);
     mobileUI.beforeRender();
     app.dataset.mobileExam = String(route === 'exam');
-    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><a class="library-search-shortcut" href="#library-search" aria-keyshortcuts="Control+Shift+F Meta+Shift+F">${icon('search')}<span>Tìm thư viện</span></a><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.10.1 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
+    app.innerHTML = `${mobileHeader}<aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark">${icon('check')}</span><span>trạm ôn tập<span class="brand-sub">HỌC CHẮC, THI TỰ TIN.</span></span></a><div class="course-label">KHÔNG GIAN HỌC TẬP</div><nav aria-label="Điều hướng học tập">${nav(navs)}</nav><div class="course-label">THƯ VIỆN & HÀNH TRÌNH</div><nav aria-label="Điều hướng cá nhân">${nav(personal)}</nav><div class="course-label management-label">QUẢN LÝ CỦA BẠN</div><nav aria-label="Điều hướng quản lý">${nav(management)}</nav><div class="sidebar-bottom"><span class="status-dot"></span>${storageLabel}</div></aside><div class="workspace"><header class="topbar"><label class="subject-picker">${icon('book')}<span class="sr-only">Môn học đang chọn</span><select id="subject-select" aria-label="Chọn môn học">${library.subjects.map(s => `<option value="${esc(s.id)}" ${s.id === subject().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><a class="library-search-shortcut" href="#library-search" aria-keyshortcuts="Control+Shift+F Meta+Shift+F">${icon('search')}<span>Tìm thư viện</span></a><span class="language">${localMode ? 'LOCAL' : 'VI'} <span>${localMode ? 'Trên máy bạn' : 'Tiếng Việt'}</span></span></header><main id="main" tabindex="-1">${content}</main><footer><span>trạm ôn tập v0.10.2 <span class="footer-dot">·</span> Một lần luyện, một bước chắc hơn.</span><span>${library.subjects.length} môn học · ${library.questions.length} câu hỏi</span></footer>${focusDock()}</div>${mobileTabs}${mobileMenu}`;
     mobileUI.afterRender({ route, selected });
   }
   function heading(kicker, title, sub, aside = '') { return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1 tabindex="-1">${title}</h1><p class="page-sub">${sub}</p></div>${aside}</div>`; }
@@ -242,7 +242,7 @@
   function settingsPage() {
     const fromFile = location.protocol === 'file:';
     const transfer = '<a class="btn secondary" href="#manage-data">Sao lưu & chuyển dữ liệu</a>';
-    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-0.10.1-portable.zip" download="tram-on-tap-0.10.1-portable.zip">Tải app cho máy tính · ZIP</a>';
+    const download = fromFile ? '<p class="download-status">Bạn đang mở app trực tiếp từ tệp trên máy.</p>' : '<a class="btn primary" href="downloads/tram-on-tap-0.10.2-portable.zip" download="tram-on-tap-0.10.2-portable.zip">Tải app cho máy tính · ZIP</a>';
     return heading('KHÔNG GIAN HỌC CỦA BẠN', 'Cài đặt', 'Chọn cách hiển thị và các phím tắt phù hợp với bạn.') +
       '<section class="study-download" aria-labelledby="download-title"><div><p class="eyebrow">MANG KHÔNG GIAN HỌC THEO BẠN</p><h2 id="download-title">Dùng Trạm ôn tập trên máy tính</h2><p>Giải nén gói tải về rồi mở <strong>Mo-Tram-On-Tap.cmd</strong> trên Windows, hoặc mở <strong>app/index.html</strong> bằng Chrome, Edge hay Firefox. Không cần tài khoản hoặc Node.js.</p><p class="download-note">Bản ZIP chạy bằng trình duyệt, dùng được khi mất mạng với phông chữ dự phòng. Dữ liệu bản web và bản tải về lưu riêng: xuất thư viện, tiến độ và bộ công cụ trong Sao lưu & khôi phục để chuyển sang nơi mới. Tệp đính kèm trên ổ đĩa cần bản máy chủ local.</p></div><div class="download-actions">' + download + transfer + '</div></section>' +
       '<p><a class="btn secondary" href="#toolkit">Tìm tất cả tính năng & ghim lối tắt</a></p>';
@@ -547,7 +547,20 @@
   function showProgressWarning() {
     if (progressBlocked) document.getElementById('main')?.insertAdjacentHTML('afterbegin', `<div class="progress-save-warning" role="alert">${esc(progressFailure)} <a href="#manage-data">Sao lưu & khôi phục</a></div>`);
   }
-  function goQuestion(index) { const a = state.active; a.current = Math.max(0, Math.min(a.questions.length-1,index)); save(); exam(); document.getElementById('question-title')?.focus({ preventScroll: true }); if (innerWidth < 850) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function goQuestion(index) {
+    const a = state.active;
+    a.current = Math.max(0, Math.min(a.questions.length - 1, index));
+    save(); exam();
+    const title = document.getElementById('question-title');
+    if (!title) return;
+    title.focus({ preventScroll: true });
+    const bounds = title.getBoundingClientRect();
+    const controls = app.querySelector('.question-controls');
+    const visibleBottom = Math.min(innerHeight, controls.getBoundingClientRect().top);
+    if (bounds.top < 0 || bounds.bottom > visibleBottom) {
+      app.querySelector('.question-counter').scrollIntoView({ block: 'start', behavior: routeScrollBehavior() });
+    }
+  }
   const managementContext = { getLibrary: () => library, getSubjectId: () => subject().id, isLocalServer: () => localMode, onSave: saveLibrary, renderTransfer: current => transferUI?.render(current) || '', renderQuestionBatch: options => questionBatchUI?.render(options) || '', renderQuestionSelection: question => questionBatchUI?.selection(question) || '', onSelectSubject: selectSubject, exportProgress, validateProgress, restoreProgress, navigate: next => { location.hash = next; }, refresh: render, toast, confirm, esc, icon, heading };
   globalThis.StudyManagement.mount(managementContext);
   function startToolkitExam(options) {
@@ -562,7 +575,7 @@
     };
     if (state.active?.status === 'active') confirm('Bắt đầu đề tùy chỉnh?', 'Đề mới sẽ thay thế bài đang làm dở. Chỉ khi nộp bài mới cập nhật tiến độ.', go, 'Bắt đầu đề mới'); else go();
   }
-  toolkitUI = globalThis.StudyToolkitUI.create({ store: toolkitStore, getContext: () => ({ bank: library.questions, history: state.history, learning: progressBlocked ? undefined : state.learning, subject: subject(), bookmarks: bookmarks.get(subject().id) }), refresh: render, toast, confirm, heading, startCustom: startToolkitExam, navigateTool });
+  toolkitUI = globalThis.StudyToolkitUI.create({ store: toolkitStore, navigation, getContext: () => ({ bank: library.questions, history: state.history, learning: progressBlocked ? undefined : state.learning, subject: subject(), bookmarks: bookmarks.get(subject().id) }), refresh: render, toast, confirm, heading, startCustom: startToolkitExam, navigateTool });
   toolkitUI.mount(app);
   materialsUI = globalThis.StudyMaterialsUI.create({
     getLibrary: () => library, getSubject: subject, storage: bookmarkStorage, getStorage: () => bookmarkStorage,
@@ -708,6 +721,16 @@
     lastRoutedHash = location.hash;
     readRoute(); render(); focusRoute();
   }
+  function pushRoute(nextHash) {
+    if (nextHash === (location.hash || '#home')) return;
+    const oldURL = location.href;
+    window.history.pushState(null, '', nextHash);
+    // pushState avoids native fragment scrolling but does not notify the
+    // draft, preview and search listeners. Use the same path as a hash edit.
+    window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: location.href }));
+  }
+  // Let the active dialog close and feature-specific actions run before
+  // replacing the shell. A modal makes the new heading inert until it closes.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href^="#"]');
@@ -715,20 +738,16 @@
     const nextHash = link.getAttribute('href');
     const path = nextHash.slice(1).split('?')[0];
     if (!appRoutePaths.has(path)) return;
-    // Keep the mobile dialog's existing same-route close and focus behavior.
-    if (nextHash === location.hash && link.closest('#mobile-menu')) return;
     event.preventDefault();
-    if (nextHash === location.hash) return;
-    window.history.pushState(null, '', nextHash);
-    routeChanged();
-  }, true);
+    pushRoute(nextHash);
+  });
   window.addEventListener('hashchange', routeChanged);
   window.addEventListener('popstate', routeChanged);
   document.querySelector('.skip').addEventListener('click', event => { event.preventDefault(); document.getElementById('main')?.focus(); document.getElementById('main')?.scrollIntoView(); });
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && !event.repeat && !event.isComposing && event.key.toLowerCase() === 'f' && !document.querySelector('dialog[open]') && !event.target.closest('input,textarea,select,[contenteditable="true"]')) {
       event.preventDefault();
-      if (location.hash === '#library-search') focusRoute(); else location.hash = 'library-search';
+      if (location.hash === '#library-search') focusRoute(); else pushRoute('#library-search');
       return;
     }
     const active = state.active;

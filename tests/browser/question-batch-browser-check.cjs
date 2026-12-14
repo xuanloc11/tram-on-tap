@@ -133,6 +133,11 @@ async function searchChecks(h) {
 async function previewChecks(h) {
   const { page } = h; await h.reset(); await choose(page, ['bq00', 'bq01']);
   await operation(page, 'copy', 3); await analyze(h); await ready(page);
+  await page.locator('.manage-tabs a[href="#manage-exams"]').click();
+  await page.locator('.manage-tabs a[href="#manage-questions"]').click();
+  await selected(page, 2); await openForm(page);
+  assert.equal(await disabledApply(page), true, 'Leaving the bank via navigation invalidates the preview, preserving selection');
+  await analyze(h); await ready(page);
   await field(page, 'batchChapter').selectOption('2'); assert.equal(await disabledApply(page), true, 'Changing target invalidates preview');
   await analyze(h); await ready(page); await checkbox(page, 'bq01').uncheck(); await selected(page, 1); assert.equal(await disabledApply(page), true, 'Changing selection invalidates preview');
   await analyze(h); await ready(page); await field(page, 'batchOperation').selectOption('update'); assert.equal(await disabledApply(page), true, 'Changing operation invalidates preview');

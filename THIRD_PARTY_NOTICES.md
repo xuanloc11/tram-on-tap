@@ -10,7 +10,7 @@ Giấy phép MIT tại [LICENSE](LICENSE) áp dụng cho phần mã nguồn, tà
 - Toàn văn được giữ nguyên tại [licenses/BeVietnamPro-OFL.txt](licenses/BeVietnamPro-OFL.txt).
 - Bản upstream: https://github.com/google/fonts/blob/main/ofl/bevietnampro/OFL.txt.
 
-Ứng dụng hiện tham chiếu phông bằng Google Fonts trong `dist/styles.css`; không kèm tệp phông nhị phân trong kho mã hoặc ZIP portable. Khi không có mạng, ứng dụng dùng phông hệ thống dự phòng. Bản sao OFL được cung cấp để ghi nhận nguồn và giữ điều kiện sử dụng rõ ràng. Nếu đưa phông vào bản phân phối hoặc sửa phông, hãy thực hiện các điều kiện của OFL tương ứng; giấy phép MIT của mã ứng dụng không cấp lại quyền đối với phông.
+Ứng dụng tham chiếu Google Fonts trong `dist/index.html` và chỉ áp dụng biểu định kiểu phông chữ sau khi trang đã tải. Khi mạng chậm hoặc ngoại tuyến, ứng dụng dùng phông hệ thống dự phòng. Kho mã và ZIP portable không kèm tệp phông nhị phân. Bản sao OFL được cung cấp để ghi nhận nguồn và giữ điều kiện sử dụng rõ ràng. Nếu đưa phông vào bản phân phối hoặc sửa phông, hãy thực hiện các điều kiện của OFL tương ứng; giấy phép MIT của mã ứng dụng không cấp lại quyền đối với phông.
 
 ## Nội dung học tập và tài liệu được dẫn nguồn
 

@@ -273,7 +273,7 @@ async function draftBackChecks(h) {
   const { page } = h; await h.reset(); const before = await h.personal();
   await h.go({ subjectId: MAIN, kind: 'question', chapter: '1', query: 'cau', page: '2' }); const applied = page.url(), ids = await resultIds(page);
   await field(page, 'query').fill('Bản nháp rời trang chưa gửi'); await field(page, 'kind').selectOption('material');
-  await page.goto(h.base + '#home'); await page.locator('main h1').waitFor(); await page.goBack(); await root(page).waitFor();
+  await page.locator('.sidebar a.nav-item[href="#home"]').click(); await page.locator('main h1').waitFor(); await page.goBack(); await root(page).waitFor();
   assert.equal(page.url(), applied); assert.equal(await field(page, 'query').inputValue(), 'cau', 'Back restores the applied query after leaving a dirty search form'); assert.equal(await field(page, 'kind').inputValue(), 'question'); assert.equal(await field(page, 'subjectId').inputValue(), MAIN); assert.equal(await field(page, 'chapter').inputValue(), '1'); assert.deepEqual(await resultIds(page), ids);
   await page.reload(); await root(page).waitFor(); assert.equal(await field(page, 'query').inputValue(), 'cau'); assert.deepEqual(await resultIds(page), ids); await unchanged(h, before);
   console.log('PASS ' + h.mode + ' dirty search leave/Back: URL query/kind/course/chapter/page replace abandoned draft and survive reload without personal writes.');

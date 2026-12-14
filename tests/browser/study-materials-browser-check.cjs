@@ -248,7 +248,13 @@ async function runChecks(h) {
 
   await go(); await page.locator('#subject-select').selectOption('materials-other'); await page.locator('.mt-empty').waitFor();
   const foreign = await createMaterial(h, { title: 'Đặc tả riêng môn khác', content: 'Nội dung môn khác không được rò sang môn chính.', chapter: 1, tags: ['Đặc tả'] });
-  await go(); assert.deepEqual(await cardIds(h), [foreign.id]); await page.goto(h.base + '#materials?material=' + main.id); await page.locator('main h1').waitFor(); assert.match(await page.locator('main h1').innerText(), /Không tìm thấy/); assert.equal(await page.locator('.mt-prose').count(), 0);
+  await go(); assert.deepEqual(await cardIds(h), [foreign.id]);
+  // A saved article link resolves its own subject, just like opening it from global search.
+  await page.goto(h.base + '#materials?material=' + main.id); await page.locator('.mt-reader-layout').waitFor();
+  assert.equal(await page.locator('#subject-select').inputValue(), main.subjectId);
+  assert.equal(await page.locator('main h1').innerText(), main.title);
+  await page.goto(h.base + '#materials?material=missing-article');
+  assert.match(await page.locator('main h1').innerText(), /Không tìm thấy/); assert.equal(await page.locator('.mt-prose').count(), 0);
   await go(); await page.locator('#subject-select').selectOption('materials-empty'); await page.locator('.mt-empty').waitFor(); await surface(h, 'new=1', 'editor'); assert.deepEqual(await page.locator('#material-chapter option').evaluateAll(options => options.map(option => option.value)), ['']);
   const empty = await createMaterial(h, { title: 'Lý thuyết chung không chương', content: 'Môn chưa có chương vẫn lưu được lý thuyết.', tags: ['Chung'] }); assert.equal(empty.chapter, null); assert.equal(await page.locator('.mt-related a[href="#chapters"]').count(), 1); assert.equal(await page.locator('[data-action=material-practice]').count(), 0);
   await go(); await page.locator('#subject-select').selectOption('materials-main'); await page.locator('#material-filter').waitFor(); assert.equal(await page.locator('.mt-card').count(), 3);

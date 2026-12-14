@@ -62,10 +62,32 @@
 .tk-file-label:focus-within{outline:3px solid #bd752f;outline-offset:3px}
 .toolkit-page kbd{font-family:inherit;border:1px solid var(--tk-line);border-bottom-width:2px;background:var(--tk-faint);padding:.125rem .375rem;border-radius:.25rem;white-space:nowrap}
 .toolkit-print{display:none}
-#tk-command-dialog{width:min(36rem,calc(100% - 2rem));max-height:85dvh;background:var(--surface);color:var(--ink);border:1px solid var(--border);overflow-y:auto}
-#tk-command-dialog .tk-field{margin:1rem 0}#tk-command-results{display:grid;gap:.5rem}
-#tk-command-results a{justify-content:flex-start;min-height:2.75rem;font-size:.875rem}
-#tk-command-dialog form{margin-top:1rem}
+#tk-command-dialog[open] {
+  --command-top:clamp(1rem,10dvh,6rem);
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); gap:.875rem;
+  width:min(32rem,calc(100% - 2rem)); margin:var(--command-top) auto auto; max-height:calc(100dvh - var(--command-top) - 1rem); padding:1rem;
+  background:var(--study-surface); color:var(--study-ink); border:1px solid var(--study-line);
+}
+#tk-command-dialog form { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+#tk-command-title { font-size:1.125rem; margin:0; overflow-wrap:anywhere; }
+#tk-command-query {
+  width:100%; min-width:0; min-height:2.75rem; font-size:1rem; color:var(--study-ink);
+  background:var(--study-surface); border:1px solid var(--study-line);
+}
+#tk-command-results {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; min-height:0; max-height:50dvh;
+  overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:.5rem;
+}
+#tk-command-dialog .btn {
+  min-height:2.75rem; padding:.625rem .75rem; font-size:.875rem; white-space:normal; text-align:left;
+  background:var(--study-soft); color:var(--study-ink); border-color:var(--study-line);
+}
+#tk-command-results .btn { justify-content:flex-start; background:transparent; border-color:transparent; }
+#tk-command-dialog .btn:is(:hover,:focus-visible,[aria-current]) {
+  background:var(--study-soft); color:var(--study-accent); border-color:var(--study-line);
+}
+#tk-command-results a:focus-visible { outline-offset:-3px; }
+#tk-command-results p { color:var(--study-muted); }
 :root[data-toolkit-theme=dark] .toolkit-page{
   --tk-surface:#24332b;--tk-soft:#324d3b;--tk-faint:#1d2b23;--tk-accent:#d0e7ae;
   --tk-line:#4d6254;--tk-text:#eff4e9;--tk-muted:#c0cdbb;background:#1a271f;padding:1rem;border-radius:var(--radius);

@@ -182,6 +182,24 @@ async function main() {
           await page.setViewportSize({ width: 1050, height: 812 }); assert(await page.locator('#answer-sheet-panel').isVisible(), 'Desktop sheet is always visible');
           assert.equal(await page.locator('[data-mobile-action=sheet]').isVisible(), false); assert.equal(await page.locator('.mobile-tabs').isVisible(), false);
         });
+        if (sections.includes('exam')) await check('jump brings the new question into view above the answer controls', async () => {
+          await seed({ clean: true, route: 'exam', theme: 'dark', reading: 'large' });
+          for (const width of [320, 920, 1280]) {
+            await page.setViewportSize({ width, height: 510 });
+            const toggle = page.locator('[data-mobile-action=sheet]');
+            if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+            await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+            const target = width === 920 ? 1 : 2;
+            await page.locator('[data-action=jump][data-index="' + target + '"]').click();
+            await ready(); await focusIs('#question-title');
+            const bounds = await page.locator('#question-title').evaluate(title => {
+              const rect = title.getBoundingClientRect(), controls = document.querySelector('.question-controls').getBoundingClientRect();
+              return { top: rect.top, bottom: rect.bottom, limit: Math.min(innerHeight, controls.top) };
+            });
+            assert(bounds.top >= 0 && bounds.bottom <= bounds.limit, width + ' visible question in reduced motion: ' + JSON.stringify(bounds));
+            assert.equal((await state()).active.current, target);
+          }
+        });
         if (sections.includes('files')) await check('asynchronous file-management route preserves main heading focus', async () => {
           await seed({ active: false }); await page.setViewportSize({ width: 375, height: 812 });
           await open(); await page.locator('.mobile-menu-link[href="#manage-files"]').click(); await ready(); await closed();

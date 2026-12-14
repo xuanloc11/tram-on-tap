@@ -302,7 +302,10 @@ async function main() {
         // A v1 backup without pinnedTools can be restored while only Backup is visible.
         await pin('backup').click(); await group('pinned').click(); await visibleTools(['backup']);
         delete replacement.preferences.pinnedTools;
-        await upload(replacement); await confirm(); assert.equal((await saved(TK)).notes[0].text, replacement.notes[0].text);
+        await upload(replacement); await confirm();
+        // Native dialog.close removes [open] before the queued close handler imports the backup.
+        await page.locator('[data-tk="workspace-group"][data-group="all"][aria-pressed="true"]').waitFor();
+        assert.equal((await saved(TK)).notes[0].text, replacement.notes[0].text);
         await visibleTools(allTools); assert.equal(await group('all').getAttribute('aria-pressed'), 'true');
         assert.equal(await page.locator('#tk-tool-search').inputValue(), ''); assert.equal(await page.evaluate(() => document.activeElement.id), 'tk-import');
         assert.deepEqual((await saved(TK)).preferences.pinnedTools, [], 'Legacy import normalizes missing pins to an empty array');

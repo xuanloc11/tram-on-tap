@@ -18,6 +18,7 @@ Các lệnh sau chạy từ thư mục gốc của kho mã:
 | `npm run build:portable` | Tạo gói ZIP portable trong `dist/downloads/` |
 | `npm run test:portable` | Kiểm tra gói portable |
 | `npm run test:portable:browser` | Kiểm tra tải và dùng gói portable trên trình duyệt thật |
+| `npm run test:navigation:browser` | Kiểm tra vị trí cuộn của trang, thanh bên và Menu, điều hướng bàn phím và lịch sử trình duyệt |
 | `npm run test:transfer:browser` | Kiểm tra nhập/xuất và chia sẻ môn trên trình duyệt thật |
 | `npm run test:batch:browser` | Kiểm tra chọn và biên tập nhiều câu hỏi, gồm giao diện mobile |
 | `npm run test:search:browser` | Kiểm tra tìm kiếm toàn thư viện, mở nội dung và chuyển sang luyện tập |
@@ -159,7 +160,7 @@ Khi xóa chương, bài lý thuyết của chương được chuyển về **Lý
 
 ## Bản portable và chế độ ngoại tuyến
 
-1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-0.10.1-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
+1. Trong **Cài đặt**, tìm thẻ **Dùng Trạm ôn tập trên máy tính** và chọn **Tải app cho máy tính · ZIP**. Liên kết tải dùng tệp `downloads/tram-on-tap-0.10.2-portable.zip`; khi đang mở trực tiếp từ tệp trên máy, thẻ hiển thị trạng thái đang dùng bản trên máy.
 2. Giải nén toàn bộ gói ZIP, giữ nguyên thư mục `Tram-on-tap` và các tệp bên trong.
 3. Trên Windows, mở `Tram-on-tap/Mo-Tram-On-Tap.cmd`; hoặc mở `Tram-on-tap/app/index.html` bằng Chrome, Edge hay Firefox. Dùng bản portable không cần Node.js hoặc tài khoản.
 
@@ -167,7 +168,7 @@ Gói có thư mục `app/` chứa `index.html` cùng các tài nguyên ứng d�
 
 Dữ liệu gắn với trình duyệt và địa chỉ/đường dẫn mở ứng dụng, không được ghi ngược vào ZIP. Bản web, bản máy chủ local và bản giải nén có vùng lưu dữ liệu riêng; chuyển vị trí thư mục cũng có thể làm trình duyệt dùng vùng lưu khác. Trước khi chuyển, vào **Sao lưu & khôi phục** xuất **thư viện**, **tiến độ học tập** và **bộ công cụ**, rồi nhập các bản tương ứng ở nơi mới (thư viện trước để có đúng mã môn/câu hỏi). Bản nháp lý thuyết chưa lưu không nằm trong các bản sao; hãy lưu bài vào thư viện hoặc giữ nội dung riêng trước khi chuyển. Tệp đính kèm trên ổ đĩa cần máy chủ local và sao lưu riêng thư mục dữ liệu; máy chủ này không được đóng gói trong bản portable.
 
-Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; tên ZIP mặc định tự lấy phiên bản từ `package.json`, theo mẫu `dist/downloads/tram-on-tap-<version>-portable.zip` (bản hiện tại: `tram-on-tap-0.10.1-portable.zip`). Khi tăng phiên bản, lần đóng gói sau tạo tên mới và giữ nguyên các gói có tên phiên bản cũ.
+Nếu dùng trực tiếp mã nguồn, cũng có thể mở `dist/index.html` bằng trình duyệt để học ngoại tuyến. Để tạo ZIP phân phối từ mã nguồn, chạy `npm run build:portable` hoặc `node scripts/build-portable.cjs`; tên ZIP mặc định tự lấy phiên bản từ `package.json`, theo mẫu `dist/downloads/tram-on-tap-<version>-portable.zip` (bản hiện tại: `tram-on-tap-0.10.2-portable.zip`). Khi tăng phiên bản, lần đóng gói sau tạo tên mới và giữ nguyên các gói có tên phiên bản cũ.
 
 Nếu nhận bản ZIP của mã nguồn, giải nén toàn bộ rồi mở `start-local.cmd` để dùng đầy đủ phần quản lý tệp; máy vẫn cần Node.js như hướng dẫn trên.
 
@@ -177,11 +178,15 @@ Tiến độ không tự đồng bộ giữa thiết bị hoặc giữa bản ng
 
 Chọn tệp tiến độ JSON tối đa 20 MB rồi **Kiểm tra & khôi phục**. Sau khi xác nhận, tiến độ bền vững, lịch sử đã nộp, mục tiêu và dấu nhớ hiện tại được thay thế; bài đang làm dở (kể cả lượt Hôm nay), cài đặt và thư viện trên trình duyệt đích được giữ lại. Bản sao v1 vẫn nhập được: lịch ôn được dựng lại chỉ từ lịch sử trong tệp, không thể phục hồi các lượt đã bị loại trước đó. Hộp xác nhận nêu rõ giới hạn này. Hãy xuất bản sao hiện tại trước khi thay thế nếu cần giữ cả hai bộ dữ liệu. Tệp sai định dạng bị từ chối trước khi ghi; lỗi ghi bộ nhớ sẽ hoàn tác các khóa đã ghi và báo lỗi. Tính năng dùng được cả khi mở `dist/index.html` và chạy máy chủ local; tiến độ vẫn thuộc bộ nhớ trình duyệt.
 
-## Dùng trên màn hình nhỏ
+## Điều hướng trên máy tính và điện thoại
+
+Thanh bên trên máy tính giữ vị trí khi chọn mục ở cuối danh sách. Khi mở lại **Menu** trên điện thoại, bạn sẽ thấy mục đang dùng. Chọn lại đúng trang hiện tại sẽ giữ vị trí đọc, kể cả khi mới mở Trạm và địa chỉ chưa có phần `#home`.
+
+Nhấn **Ctrl K** (**⌘ K** trên Mac) để tìm trong 23 trang và 20 công cụ. Có thể gõ không dấu, chẳng hạn `tep tai lieu`, rồi nhấn **Enter** để mở kết quả đầu tiên. Dùng **↓** và **↑** để chọn kết quả khác hoặc quay lại ô tìm. Nhấn **Escape** để đóng. Ô tìm và nút **Đóng** luôn hiển thị khi cuộn danh sách.
 
 Ở bề rộng dưới 1.050 px, giao diện web thu gọn thanh thương hiệu và giữ bộ chọn môn ở phía trên. Thanh điều hướng nhanh có bốn lối tắt **Trạm**, **Hôm nay**, **Lộ trình**, **Lý thuyết** và nút **Menu**. Menu mở bảng điều hướng dạng hộp thoại với đầy đủ các trang Học tập, Thư viện & hành trình, Quản lý của bạn; chọn trang cần dùng hoặc đóng bằng **Đóng** / **Escape**.
 
-Trong màn hình làm bài, thanh điều hướng nhanh phía dưới tạm ẩn để nhường chỗ cho câu hỏi. Với thi thử và luyện theo chương, nút **Phiếu trả lời** thu/mở bảng số câu để chuyển nhanh, xem câu đã trả lời và câu đánh dấu. Trạng thái mở/đóng của phiếu được giữ khi chọn đáp án hoặc chuyển câu trong lượt đang mở.
+Trong màn hình làm bài, thanh điều hướng nhanh phía dưới tạm ẩn để nhường chỗ cho câu hỏi. Nút **Phiếu trả lời** thu/mở bảng số câu để chuyển nhanh, xem câu đã trả lời và câu đánh dấu. Khi chuyển câu, ứng dụng giữ trạng thái đóng/mở của phiếu và chỉ cuộn khi cần để bạn nhìn thấy câu mới. Nếu thiết bị bật giảm chuyển động, ứng dụng chuyển ngay đến câu hỏi.
 
 Các điều khiển chính trên màn hình nhỏ được thiết kế với vùng chạm tối thiểu 44 px và chữ trong ô nhập ở cỡ 16 px để dễ chọn và soạn nội dung. Bộ chọn môn vẫn nằm trong phần đầu trang khi dùng thanh điều hướng thu gọn.
 
@@ -227,7 +232,7 @@ Tra cứu và mở lời giải không được tính là hoàn thành bài hay 
 
 Trong **Sổ câu cần nhớ**, phần **Luyện những câu đã lưu** bắt đầu một lượt luyện theo chương, tối đa 12 câu đã lưu hiện còn trong ngân hàng. Không giới hạn thời gian và có lời giải sau lần trả lời đầu. Bạn có thể thêm/bỏ dấu nhớ trong lúc luyện; bài đang làm vẫn giữ câu hỏi đã chọn, còn **Luyện một lượt khác** sẽ lấy danh sách đã lưu mới nhất.
 
-Phiên bản hiện tại: **v0.10.1**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
+Phiên bản hiện tại: **v0.10.2**. Trang **Tiến độ ôn tập** cho biết độ phủ câu hỏi, tỷ lệ đúng ở lần làm gần nhất và chương cần củng cố theo môn đang chọn. Độ phủ và kết quả gần nhất dùng tiến độ bền vững theo nội dung hiện tại, không mất khi lượt cũ bị loại khỏi lịch sử. Số lượt hoàn thành, điểm cao nhất và mục tiêu hằng ngày vẫn chỉ dựa trên tối đa 50 lượt lịch sử còn lưu; giao diện ghi rõ phạm vi này.
 
 ## Công cụ trong luồng học
 

@@ -39,7 +39,7 @@
     const { store, toast, confirm, getContext } = ctx;
     let subjectId = null, filters = {}, quick = null, quickAnswer = null, flash = null, recall = null, recallRevealed = false, recallDraft = '';
     let noteEdit = null, noteQuery = '', selectedDay = null, comparisons = [], printQuestions = [], printAnswers = false;
-    let lastTimerPhase = '', paletteReturn = null;
+    let lastTimerPhase = '';
     let workspaceGroup = 'all', toolQuery = '', activeTools = new Set(features.map(([key]) => key));
     let permittedTools = new Set(activeTools), embeddedMode = false;
     const context = () => ({ ...getContext(), store });
@@ -316,19 +316,47 @@
       if(before!==JSON.stringify(store.data.timers))toast('Hẹn giờ đã chuyển giai đoạn. Mở Tập trung để xem.');
     }
     function commandItems() {
-      const routes=[['library-search','Tìm trong thư viện'],['library-health','Kiểm tra thư viện'],['home','Trạm của bạn'],['today','Hôm nay'],['roadmap','Lộ trình ôn tập'],['chapters','Luyện theo chương'],['exams','Kho đề thi'],['review','Lịch ôn tập'],['materials','Lý thuyết'],['notebook','Sổ tay & bộ sưu tập'],['focus','Tập trung'],['explorer','Tra cứu câu hỏi'],['bookmarks','Sổ câu cần nhớ'],['progress','Tiến độ'],['history','Lịch sử'],['settings','Cài đặt'],['manage-questions','Ngân hàng câu hỏi'],['manage-subjects','Môn học & chương'],['manage-data','Sao lưu & khôi phục'],...features.map(([key,label])=>[destination(key)+'?tool='+key,label])];
-      return routes.filter(([,label])=>T.fold(label).includes(T.fold(document.getElementById('tk-command-query')?.value||'')));
+      const routes = [...ctx.navigation, ...features.map(([key,label]) => [destination(key)+'?tool='+key,label])];
+      const query = T.fold(document.getElementById('tk-command-query')?.value || '');
+      return routes.filter(([id,label]) => T.fold(label).includes(query) || (id === 'chapters' && T.fold('Luyện theo chương').includes(query)));
     }
-    function updatePalette() {const el=document.getElementById('tk-command-results');if(el)el.innerHTML=commandItems().map(([route,label])=>'<a class="btn secondary" href="#'+route+'" data-command-link>'+label+'</a>').join('')||'<p>Chưa có trang phù hợp.</p>';}
+    function updatePalette() {
+      const results = document.getElementById('tk-command-results');
+      const current = root.location.hash || '#home';
+      results.innerHTML = commandItems().map(([route, label]) =>
+        '<a class="btn secondary" href="#'+esc(route)+'" data-command-link'+(current === '#'+route ? ' aria-current="page"' : '')+'>'+esc(label)+'</a>'
+      ).join('') || '<p role="status">Chưa có trang phù hợp.</p>';
+      results.scrollTop = 0;
+    }
     function openPalette() {
       if(document.querySelector('dialog[open]'))return;
-      paletteReturn=document.activeElement;
       document.getElementById('tk-command-dialog')?.remove();
       const dialog=document.createElement('dialog');dialog.id='tk-command-dialog';dialog.setAttribute('aria-labelledby','tk-command-title');
-      dialog.innerHTML='<h2 id="tk-command-title">Điều hướng nhanh</h2><label class="tk-field">Tìm trang<input id="tk-command-query" autocomplete="off"></label><div id="tk-command-results"></div><form method="dialog"><button class="btn secondary">Đóng</button></form>';
-      document.body.append(dialog);updatePalette();dialog.querySelector('input').addEventListener('input',updatePalette);
+      dialog.innerHTML = '<form method="dialog"><h2 id="tk-command-title">Điều hướng nhanh</h2><button class="btn secondary">Đóng</button></form>' +
+        '<label class="tk-field">Tìm trang hoặc công cụ<input id="tk-command-query" type="search" autocomplete="off" aria-controls="tk-command-results" autofocus></label>' +
+        '<div id="tk-command-results"></div>';
+      document.body.append(dialog);
+      const input = dialog.querySelector('input');
+      updatePalette();
+      input.addEventListener('input', updatePalette);
+      dialog.addEventListener('keydown', event => {
+        if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === 'Escape') { event.preventDefault(); dialog.close(); return; }
+        const link = event.target.closest('[data-command-link]');
+        if (event.target !== input && !link) return;
+        const first = dialog.querySelector('[data-command-link]');
+        if (event.key === 'Enter' && !link && !event.repeat && input.value.trim() && first) {
+          event.preventDefault(); first.click(); return;
+        }
+        if (event.key === 'ArrowDown' && first) {
+          event.preventDefault(); (link ? link.nextElementSibling : first)?.focus();
+        } else if (event.key === 'ArrowUp' && link) {
+          event.preventDefault(); (link.previousElementSibling || input).focus();
+        }
+      });
       dialog.addEventListener('click',e=>{if(e.target.closest('[data-command-link]'))dialog.close();});
-      dialog.addEventListener('close',()=>{paletteReturn?.focus?.();dialog.remove();});dialog.showModal();dialog.querySelector('input').focus();
+      dialog.addEventListener('close', () => dialog.remove());
+      dialog.showModal();
     }
     function keydown(event) {
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();openPalette();}

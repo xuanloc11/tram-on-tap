@@ -5,6 +5,7 @@
     const doc = root.ownerDocument || host.document, win = doc?.defaultView || host;
     const media = typeof win.matchMedia === 'function' ? win.matchMedia('(min-width:1050px)') : null;
     let mounted = false, menu = null, opener = null, opened = false, route = '', sheetExpanded = false;
+    let sidebarTop = 0, menuTop = 0, selected = '';
     const desktop = () => media ? media.matches : Number(win.innerWidth) >= 1050;
     const controls = () => Array.from(root.querySelectorAll('[data-mobile-action="open"]'));
     const findMenu = () => root.querySelector('#mobile-menu');
@@ -21,6 +22,19 @@
       if (heading && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
       focus(heading);
     }
+    // The shell replaces both navigation lists on render. Restore each list
+    // independently, without scrolling the document or moving a visible link.
+    function restoreList(list, top, reveal) {
+      if (!list) return;
+      list.scrollTop = top;
+      const active = reveal && list.querySelector('[aria-current="page"]');
+      if (!active) return;
+      const bounds = list.getBoundingClientRect(), item = active.getBoundingClientRect();
+      if (item.top < bounds.top || item.bottom > bounds.bottom) {
+        list.scrollTop += item.top - bounds.top - (list.clientHeight - item.height) / 2;
+      }
+      return active;
+    }
     function expanded(value) {
       for (const control of controls()) control.setAttribute('aria-expanded', String(value));
       doc?.documentElement?.classList.toggle('mobile-menu-open', value);
@@ -31,6 +45,7 @@
     }
     function closeMenu(restore = true) {
       if (menu?.open) {
+        menuTop = root.querySelector('.mobile-menu-body')?.scrollTop || 0;
         try { menu.close(); }
         catch (_) { menu.removeAttribute('open'); }
       }
@@ -44,7 +59,8 @@
       if (menu.open) return;
       opener = control;
       try { menu.showModal(); opened = true; expanded(true); }
-      catch (_) { finishClose(false); }
+      catch (_) { finishClose(false); return; }
+      focus(restoreList(root.querySelector('.mobile-menu-body'), menuTop, true));
     }
     function updateSheet() {
       const panel = sheet(), toggle = sheetToggle(); if (!panel) return;
@@ -72,7 +88,7 @@
       const hash = link.getAttribute('href');
       closeMenu(false);
       // A real hash change belongs to the app router. Same-route links need no history entry.
-      if (hash?.startsWith('#') && hash === win.location?.hash) { event.preventDefault(); focusMain(); }
+      if (hash === (win.location?.hash || '#home')) { event.preventDefault(); focusMain(); }
     }
     function onClose(event) {
       // A queued close from an old render, or a menu reopened before that event, is obsolete.
@@ -89,6 +105,8 @@
         const hiddenControl = controls().includes(active) && !visible(active);
         if (wasOpen) { closeMenu(false); if (!focus(previous)) focusMain(); }
         else { expanded(false); if (hiddenControl) focusMain(); }
+        const sidebar = root.querySelector('.sidebar');
+        restoreList(sidebar, sidebar?.scrollTop || sidebarTop, true);
       }
       updateSheet();
     }
@@ -102,6 +120,7 @@
       else if (typeof win.addEventListener === 'function') win.addEventListener('resize', onBreakpoint);
     }
     function beforeRender() {
+      if (desktop()) sidebarTop = root.querySelector('.sidebar')?.scrollTop || 0;
       closeMenu(false); menu = null;
     }
     function afterRender(options = {}) {
@@ -112,6 +131,8 @@
       if (desktop() && (opened || menu?.open)) closeMenu(false);
       else expanded(opened && Boolean(menu?.open));
       updateSheet();
+      if (desktop()) restoreList(root.querySelector('.sidebar'), sidebarTop, selected !== options.selected);
+      selected = options.selected;
     }
     return { mount, beforeRender, afterRender };
   }
